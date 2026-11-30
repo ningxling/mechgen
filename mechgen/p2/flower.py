@@ -52,6 +52,7 @@ RDLogger.DisableLog("rdApp.*")
 
 import mechgen.core as C
 from mechgen.p2.schema import expect_of
+from mechgen.p2.normalize_h import align_h_labels
 
 PS = Chem.SmilesParserParams()
 PS.removeHs = False
@@ -140,6 +141,7 @@ class ChainDiag:
     n_bridge_steps: int = 0      # 插入的桥接步数量
     bridge_atoms: int = 0        # 桥接步的总变化数（原子+键）
     bridge_fail: int = 0         # 无法表达/应用的桥接次数
+    n_h_normalized: int = 0      # H 等价类归一化重标号的原子数（阶段3）
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -153,6 +155,7 @@ class ChainDiag:
             "n_bridge_steps": self.n_bridge_steps,
             "bridge_atoms": self.bridge_atoms,
             "bridge_fail": self.bridge_fail,
+            "n_h_normalized": self.n_h_normalized,
         }
 
 
@@ -278,7 +281,8 @@ def _g(smi: str) -> Optional[C.Graph]:
 
 def parse_chain(chain_id: str, lines: List[str], first_line: int,
                 check_continuity: bool = True,
-                chain_num: str = ""
+                chain_num: str = "",
+                normalize_h: bool = True
                 ) -> Tuple[Optional[C.Graph], List[Tuple[C.Delta, str, str]],
                            ChainDiag]:
     """把一条原始链解析成 (graph0, [(delta, expect, kind)], diag)。
@@ -413,8 +417,15 @@ def parse_chain(chain_id: str, lines: List[str], first_line: int,
                         diag.breaks.append(bridge_kind)
 
                 # 算桥接 Δ，并验证可应用
+                # ★ H 等价类归一化（阶段 3，2026-12-01）：
+                #   同一重原子上的 H 化学等价，RXNMapper 编号任意。
+                #   先把 rg 的 H 标号对齐到 cur，避免虚假的 H 增删。
+                rg_use = rg
+                if normalize_h:
+                    rg_use, _rl = align_h_labels(cur, rg)
+                    diag.n_h_normalized += len(_rl)
                 try:
-                    d_b = C.diff(cur, rg)
+                    d_b = C.diff(cur, rg_use)
                 except C.ElementMismatchError:
                     # 元素不同 → 无法用 Δ 表达，截断（保留已积累的前缀）
                     diag.bridge_fail += 1
@@ -437,15 +448,21 @@ def parse_chain(chain_id: str, lines: List[str], first_line: int,
                     diag.status = "delta_fail"
                     return None, [], diag
 
-                deltas.append((d_b, expect_of(rg), "bridge"))
+                deltas.append((d_b, expect_of(rg_use), "bridge"))
                 diag.n_bridge_steps += 1
                 diag.bridge_atoms += sum(d_b.size())
-                cur = rg                      # ← 对齐到这一步的原始反应物
-                cur_sig = rg.signature()
+                cur = rg_use                  # ← 对齐到这一步的原始反应物
+                cur_sig = rg_use.signature()
 
         # ★ 现在 cur 一定等于 rg（要么本来就等，要么刚被桥接对齐），
         #   所以这个 Δ 是**纯原始步**。
-        d = C.diff(cur, pg)
+        # ★ H 等价类归一化：把 pg 的 H 标号对齐到 cur。
+        #   实测 val：515/17,652 步受益，Δ≥9 的步从 314 降到 134（−57%）。
+        pg_use = pg
+        if normalize_h:
+            pg_use, _rl = align_h_labels(cur, pg)
+            diag.n_h_normalized += len(_rl)
+        d = C.diff(cur, pg_use)
         nxt, _ = C.apply_checked(cur, d, strict_valence=False)
         if nxt is None:
             if deltas:
@@ -459,9 +476,9 @@ def parse_chain(chain_id: str, lines: List[str], first_line: int,
             diag.status = "delta_fail"
             return None, [], diag
         # 目标状态的 signature 只算一次，同时供 expect 和下一步的连续性比较用
-        new_sig = pg.signature()
-        deltas.append((d, expect_of(pg, signature=new_sig), "original"))
-        cur = pg
+        new_sig = pg_use.signature()
+        deltas.append((d, expect_of(pg_use, signature=new_sig), "original"))
+        cur = pg_use
         cur_sig = new_sig
         prev_p_smi = pair_smis[idx][1]
 
