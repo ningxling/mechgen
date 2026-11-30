@@ -1,0 +1,383 @@
+{
+  "stat": {
+    "unreached": 25,
+    "no_change": 10
+  },
+  "chains": [
+    {
+      "idx": 1,
+      "flow_id": "373",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 7,
+          "n_lost_bonds": 4,
+          "n_new_bonds": 3,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 7,
+          "n_lost_bonds": 3,
+          "n_new_bonds": 4,
+          "is_last_noop": false
+        },
+        {
+          "step": 4,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "flow_id": "7226",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "flow_id": "5049",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 4,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 4,
+      "flow_id": "2721",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 4,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 5,
+      "flow_id": "782",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 6,
+      "flow_id": "6729",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 7,
+      "flow_id": "5249",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 8,
+      "flow_id": "2746",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 9,
+      "flow_id": "3368",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 4,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    },
+    {
+      "idx": 10,
+      "flow_id": "10549",
+      "steps": [
+        {
+          "step": 1,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 2,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 3,
+          "n_lost_bonds": 1,
+          "n_new_bonds": 1,
+          "is_last_noop": false
+        },
+        {
+          "step": 3,
+          "status": "unreached",
+          "how": null,
+          "n_changed_atoms": 2,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": false
+        },
+        {
+          "step": 4,
+          "status": "no_change",
+          "how": null,
+          "n_changed_atoms": 0,
+          "n_lost_bonds": 0,
+          "n_new_bonds": 0,
+          "is_last_noop": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[B:20](C1=C(N=CC=C1)Cl)(OC(C)C)OC(C)C.[OH-:10].[Li+].CC(C)[O-].[Na+]>>[B-:20](C1=C(N=CC=C1)Cl)([OH:10])(OC(C)C)OC(C)C.[Li+].CC(C)[O-].[Na+] 10=20,
+C[CH+:20]C.C1=CN[CH:10]=[CH:11]1>>C[CH:20](C)[CH:10]1[CH+:11]C=CN1 10,11=10,20
+[H:20][O+:21](CC)C(C)([O-])OC(=O)C.[OH2:10]>>[H:20][OH2+:10].CC[O:21]C(C)([O-])OC(=O)C 10=20;20,21=21
+C[C+:20]=[CH:10][Si-:11](C)(C)(C)OC>>C[C:20]#[CH:10].CO[Si:11](C)(C)C 10,11=10,20
+[H:20][C:21](CC(C(=O)OC)Br)([C:22](=[O:23])C)C(=O)OC.C1CCC2=[N:10]CCCN2CC1>>[H:20][N+:10]1=C2CCCCCN2CCC1.C[C:22](=[C:21](CC(C(=O)OC)Br)C(=O)OC)[O-:23] 10=20;22,23=23;20,21=21,22

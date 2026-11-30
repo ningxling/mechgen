@@ -1,0 +1,28 @@
+# 数据与大文件（不进 git，靠 checkpoint 管理）
+data/flower/*.zst
+data/flower/*.json
+data/diagnosis/
+data/checkpoints/
+*.zst
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 临时与中间产物
+_parts_*/
+_bak_*/
+_flagged_*/
+*.tmp
+*.log
+.tmp/
+
+# 图片产物（大 Δ 图示等，体积大且可重生成）
+docs/大Δ图示/*.png
+
+# 环境
+.venv*/
+node_modules/

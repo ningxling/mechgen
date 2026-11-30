@@ -1,0 +1,1350 @@
+{
+  "sha": "39c5f5a5f590ece76e74c673da1c9a79b302ed28",
+  "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/39c5f5a5f590ece76e74c673da1c9a79b302ed28",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bb168f1bfb17ffa093ad93ccf522a6b08579d03",
+      "size": 26,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/3bb168f1bfb17ffa093ad93ccf522a6b08579d03"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "381f4efdd752bbfbdf6b6812d0f674cf0e4e40f7",
+      "size": 1066,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/381f4efdd752bbfbdf6b6812d0f674cf0e4e40f7"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdcac1bb699aeafca1aa40960232085bfbecb631",
+      "size": 3670,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/cdcac1bb699aeafca1aa40960232085bfbecb631"
+    },
+    {
+      "path": "data",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3756f657b63a7a767c5bb8a7e9e4d24efa307779",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/3756f657b63a7a767c5bb8a7e9e4d24efa307779"
+    },
+    {
+      "path": "data/mc_train_fold0",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bc854555105545257c0dc7d129cf0ffcb1c1c8c1",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/bc854555105545257c0dc7d129cf0ffcb1c1c8c1"
+    },
+    {
+      "path": "data/mc_train_fold0/raw",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7b683965d9d57a99f60c0ddd61035b4d00585d06",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/7b683965d9d57a99f60c0ddd61035b4d00585d06"
+    },
+    {
+      "path": "data/mc_train_fold0/raw/test.txt",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c42ba861ad3b26fc755b5b7c4134ae67182bb014",
+      "size": 185408,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/c42ba861ad3b26fc755b5b7c4134ae67182bb014"
+    },
+    {
+      "path": "data/mc_train_fold0/raw/train.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb58ff3267f87b399c835b14dd326e60644b4719",
+      "size": 1465422,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/fb58ff3267f87b399c835b14dd326e60644b4719"
+    },
+    {
+      "path": "data/mc_train_fold0/raw/val.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc6a529895e2c99f04969667af03ac6163f7bfa5",
+      "size": 195904,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/bc6a529895e2c99f04969667af03ac6163f7bfa5"
+    },
+    {
+      "path": "data/mc_train_fold0/reformatted",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "91a8590e35ae258b0d3a3dac1f9d60b8bae1d9e1",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/91a8590e35ae258b0d3a3dac1f9d60b8bae1d9e1"
+    },
+    {
+      "path": "data/mc_train_fold0/reformatted/test.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2d0f204cc29c5511f685b25a387a4a5eca79cde",
+      "size": 260537,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f2d0f204cc29c5511f685b25a387a4a5eca79cde"
+    },
+    {
+      "path": "data/mc_train_fold0/reformatted/train.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "42b3576a2c9ba50baf67cec56307c3ddad6e0226",
+      "size": 2068282,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/42b3576a2c9ba50baf67cec56307c3ddad6e0226"
+    },
+    {
+      "path": "data/mc_train_fold0/reformatted/val.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "231c354898ef66683fd978ecff848ee306afc6ba",
+      "size": 274954,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/231c354898ef66683fd978ecff848ee306afc6ba"
+    },
+    {
+      "path": "data/mc_train_fold0/with_quotes",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "38c77430566d26467216d4b45ef6b47a7647c59f",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/38c77430566d26467216d4b45ef6b47a7647c59f"
+    },
+    {
+      "path": "data/mc_train_fold0/with_quotes/test.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fe3669b61b40623990460812967417be0a59805",
+      "size": 188082,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/0fe3669b61b40623990460812967417be0a59805"
+    },
+    {
+      "path": "data/mc_train_fold0/with_quotes/train.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29fc3e3aa285cb5ee954702ccc79b0324c4e58ba",
+      "size": 1486282,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/29fc3e3aa285cb5ee954702ccc79b0324c4e58ba"
+    },
+    {
+      "path": "data/mc_train_fold0/with_quotes/train_val_combined.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09105ac1e9e83a80fe15896d42e932e774efc868",
+      "size": 1684860,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/09105ac1e9e83a80fe15896d42e932e774efc868"
+    },
+    {
+      "path": "data/mc_train_fold0/with_quotes/val.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8696c85915a42e2a26cd78461b1347b8b31d3291",
+      "size": 198578,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/8696c85915a42e2a26cd78461b1347b8b31d3291"
+    },
+    {
+      "path": "model_configs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c5923e04c284fd3b52c09600cfeb14cef21c1e9a",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/c5923e04c284fd3b52c09600cfeb14cef21c1e9a"
+    },
+    {
+      "path": "model_configs/atom_config.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5eb52bf4978c92521335f3f7fad9d9c12460999c",
+      "size": 272,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5eb52bf4978c92521335f3f7fad9d9c12460999c"
+    },
+    {
+      "path": "model_configs/ranker_config.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a051d39171186214cc18366741250f8603e92fdc",
+      "size": 324,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/a051d39171186214cc18366741250f8603e92fdc"
+    },
+    {
+      "path": "openeye_license_agreement.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86b9878895de7037f2170f10d170b7a413f19ee9",
+      "size": 1475,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/86b9878895de7037f2170f10d170b7a413f19ee9"
+    },
+    {
+      "path": "output",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "59c5f829696f38f3f2a33488286b1f96e79fbf37",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/59c5f829696f38f3f2a33488286b1f96e79fbf37"
+    },
+    {
+      "path": "output/demo",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5a8d20d5a5ef0bcf7e3e82987c425d7e07003396",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/5a8d20d5a5ef0bcf7e3e82987c425d7e07003396"
+    },
+    {
+      "path": "output/demo/preds",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "73747f1a708c4d79090f375b34975344dbbdd067",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/73747f1a708c4d79090f375b34975344dbbdd067"
+    },
+    {
+      "path": "output/demo/preds/bad.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20b4b2e43df3e5465bc2089cbb2e45c2781bb456",
+      "size": 46,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/20b4b2e43df3e5465bc2089cbb2e45c2781bb456"
+    },
+    {
+      "path": "output/demo/preds/preds_ascending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "182258038be54b54a599eabf66ba4df01432f723",
+      "size": 16004,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/182258038be54b54a599eabf66ba4df01432f723"
+    },
+    {
+      "path": "output/demo/preds/preds_descending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ded51729feef07a142caac4a0f975bf71bfb592",
+      "size": 14430,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9ded51729feef07a142caac4a0f975bf71bfb592"
+    },
+    {
+      "path": "output/mc_train_fold0",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1ccce9425c45306c5f33cd9140c6aa5ad31a4115",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/1ccce9425c45306c5f33cd9140c6aa5ad31a4115"
+    },
+    {
+      "path": "output/mc_train_fold0/allid",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6f0275f2cbef3f63620661f7a3d42c86669c650e",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/6f0275f2cbef3f63620661f7a3d42c86669c650e"
+    },
+    {
+      "path": "output/mc_train_fold0/allid/train_val_combined_allids.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8c637f00dc534ee351d1fe035b7a1cbffdd41e5",
+      "size": 181896,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/c8c637f00dc534ee351d1fe035b7a1cbffdd41e5"
+    },
+    {
+      "path": "output/mc_train_fold0/models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ba6b9867b117e88fef692f43a629e5105d4e8e23",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/ba6b9867b117e88fef692f43a629e5105d4e8e23"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e7b854fd73767186327847a140ed3ed73bbea848",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/e7b854fd73767186327847a140ed3ed73bbea848"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/sink_plots",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3b217ab77891667e6482abdd0802bb2c46061bb2",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/3b217ab77891667e6482abdd0802bb2c46061bb2"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/sink_plots/config_used.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d2c6ca9ba044ece5b792db7929cc1d878fcefbc",
+      "size": 246,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5d2c6ca9ba044ece5b792db7929cc1d878fcefbc"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/sink_plots/history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb154873ac608f9ad13ea1a3a5f7f5b6b3073ce3",
+      "size": 9773,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/fb154873ac608f9ad13ea1a3a5f7f5b6b3073ce3"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/sink_plots/training_acc.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5d1307f7dd43978ad6fcbca7bca997c70b64a1c",
+      "size": 67168,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/a5d1307f7dd43978ad6fcbca7bca997c70b64a1c"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/sink_plots/training_loss.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa0a5a4784e88b091fd64a5d93011d8076114d70",
+      "size": 46342,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/fa0a5a4784e88b091fd64a5d93011d8076114d70"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/source_plots",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8428c2f4d55426dbfbee958ac3c72b7734a063f8",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/8428c2f4d55426dbfbee958ac3c72b7734a063f8"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/source_plots/config_used.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d2c6ca9ba044ece5b792db7929cc1d878fcefbc",
+      "size": 246,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5d2c6ca9ba044ece5b792db7929cc1d878fcefbc"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/source_plots/history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20ed4849eb124d0539f03527b031fa163bd92a4a",
+      "size": 9764,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/20ed4849eb124d0539f03527b031fa163bd92a4a"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/source_plots/training_acc.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4243651d9fb52b426c436b3a4b8677b4a150e88",
+      "size": 67349,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f4243651d9fb52b426c436b3a4b8677b4a150e88"
+    },
+    {
+      "path": "output/mc_train_fold0/models/atom/source_plots/training_loss.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b976a6c997fb2bdf2dc18e4215e2e09b09827981",
+      "size": 46304,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/b976a6c997fb2bdf2dc18e4215e2e09b09827981"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "899878790292701b937e6945bd7a271be4b449ee",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/899878790292701b937e6945bd7a271be4b449ee"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker/accuracy.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cd3229a276812c2beb33e869f2f5501895a8448",
+      "size": 24104,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9cd3229a276812c2beb33e869f2f5501895a8448"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker/history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38822e73e4bd84cd7674035955a8dfebf517f991",
+      "size": 8122,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/38822e73e4bd84cd7674035955a8dfebf517f991"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker/loss.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98f3b18bd16a7930b84e28ac2add79a25e67f6a1",
+      "size": 22433,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/98f3b18bd16a7930b84e28ac2add79a25e67f6a1"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker/single_run_log.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dd4b040b6281f85dae282e2422499e063ec8d75",
+      "size": 953,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/7dd4b040b6281f85dae282e2422499e063ec8d75"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_reproduce",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b3f28c2a553fcb7a32ef14872325e1d25c8ad0cc",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/b3f28c2a553fcb7a32ef14872325e1d25c8ad0cc"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_reproduce/accuracy.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cd3229a276812c2beb33e869f2f5501895a8448",
+      "size": 24104,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9cd3229a276812c2beb33e869f2f5501895a8448"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_reproduce/history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38822e73e4bd84cd7674035955a8dfebf517f991",
+      "size": 8122,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/38822e73e4bd84cd7674035955a8dfebf517f991"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_reproduce/loss.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98f3b18bd16a7930b84e28ac2add79a25e67f6a1",
+      "size": 22433,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/98f3b18bd16a7930b84e28ac2add79a25e67f6a1"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_reproduce/single_run_log.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdd7ea824545edac358876466462a1012a0d3893",
+      "size": 994,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/cdd7ea824545edac358876466462a1012a0d3893"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_with_logits",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ed1ec3cbd0d0537f41b2397d252e2cfa4fbd1b9a",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/ed1ec3cbd0d0537f41b2397d252e2cfa4fbd1b9a"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_with_logits/accuracy.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0d35c16f1f3c2f8152c68b665f38700a8437131",
+      "size": 17822,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f0d35c16f1f3c2f8152c68b665f38700a8437131"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_with_logits/history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae5c4e432acb3e8ff7bd0fb34b122a21099c223e",
+      "size": 5817,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/ae5c4e432acb3e8ff7bd0fb34b122a21099c223e"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_with_logits/loss.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb42880c1589e827bca6b8742b6f1565d84de200",
+      "size": 17831,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/eb42880c1589e827bca6b8742b6f1565d84de200"
+    },
+    {
+      "path": "output/mc_train_fold0/models/ranker_with_logits/single_run_log.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebf28a4e3acd0b68792c41b9511fcec2d6084fac",
+      "size": 1001,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/ebf28a4e3acd0b68792c41b9511fcec2d6084fac"
+    },
+    {
+      "path": "output/mc_train_fold0/preds",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c8ca5e45962d27f2dfec129324fb2bd162298061",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/c8ca5e45962d27f2dfec129324fb2bd162298061"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/arrowfinder",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "af2c01f58884f9010e29218cb84d4cd3e705780e",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/af2c01f58884f9010e29218cb84d4cd3e705780e"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/arrowfinder/no_filters_parallel_5000orbs_top10.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5869dcd875e43857ae64a90f050396d07a574b8",
+      "size": 462773,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/b5869dcd875e43857ae64a90f050396d07a574b8"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/bad.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f356b1edc21d99b9385361c341da8f989a89f169",
+      "size": 701,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f356b1edc21d99b9385361c341da8f989a89f169"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/orig_poss_w_old_atom_models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "95b306aef47d23a13a4c064409dbc930355723e4",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/95b306aef47d23a13a4c064409dbc930355723e4"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/orig_poss_w_old_atom_models/bad.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cbb989af24efc3c0cab8a2921e73cb19c34096c",
+      "size": 527,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9cbb989af24efc3c0cab8a2921e73cb19c34096c"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/orig_poss_w_old_atom_models/preds_ascending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fab5d3b2ca58efd0e646e3f9633daed1569f9b8e",
+      "size": 2176683,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/fab5d3b2ca58efd0e646e3f9633daed1569f9b8e"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/orig_poss_w_old_atom_models/preds_descending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5bd2ec61c014017ba434144dd3d9b0e4d4c6020",
+      "size": 1925037,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f5bd2ec61c014017ba434144dd3d9b0e4d4c6020"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/preds_ascending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ddd9598c8a25055742e0e98de888f714e0b4386",
+      "size": 2152989,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5ddd9598c8a25055742e0e98de888f714e0b4386"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/preds_descending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81c4f5393978d785a93306eb499f4dab285cf3f5",
+      "size": 1911634,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/81c4f5393978d785a93306eb499f4dab285cf3f5"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/reproduce",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "77ab0e8e42e288f4b02cc9eb3c6dc6828008aa79",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/77ab0e8e42e288f4b02cc9eb3c6dc6828008aa79"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/reproduce/bad.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f356b1edc21d99b9385361c341da8f989a89f169",
+      "size": 701,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f356b1edc21d99b9385361c341da8f989a89f169"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/reproduce/preds_ascending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ddd9598c8a25055742e0e98de888f714e0b4386",
+      "size": 2152989,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5ddd9598c8a25055742e0e98de888f714e0b4386"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/reproduce/preds_descending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81c4f5393978d785a93306eb499f4dab285cf3f5",
+      "size": 1911634,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/81c4f5393978d785a93306eb499f4dab285cf3f5"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/with_logits",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0453408dad191a082892eb0b12d0db904f7c436e",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/0453408dad191a082892eb0b12d0db904f7c436e"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/with_logits/bad.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f356b1edc21d99b9385361c341da8f989a89f169",
+      "size": 701,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f356b1edc21d99b9385361c341da8f989a89f169"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/with_logits/preds_ascending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54afc0ef6bb2883f511b04efba977a46b85a539f",
+      "size": 1908240,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/54afc0ef6bb2883f511b04efba977a46b85a539f"
+    },
+    {
+      "path": "output/mc_train_fold0/preds/with_logits/preds_descending.csv",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a29201de71d699040c2d9214021c336efc6e35e3",
+      "size": 2148551,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/a29201de71d699040c2d9214021c336efc6e35e3"
+    },
+    {
+      "path": "output/mc_train_fold0/ranker_training",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b97c7c72c24a053494379e776f4165dea17030ac",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/b97c7c72c24a053494379e776f4165dea17030ac"
+    },
+    {
+      "path": "output/mc_train_fold0/ranker_training/train.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "615732c278ec95158de72a72dc3aaab34e312b58",
+      "size": 386589,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/615732c278ec95158de72a72dc3aaab34e312b58"
+    },
+    {
+      "path": "output/mc_train_fold0/ranker_training/val.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6942085337fc8d150548e3089e9756460982e61f",
+      "size": 53506,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/6942085337fc8d150548e3089e9756460982e61f"
+    },
+    {
+      "path": "reaction_chem",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ee41f14ceda86676c2a5a3b6b824d96678c1a141",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/ee41f14ceda86676c2a5a3b6b824d96678c1a141"
+    },
+    {
+      "path": "reaction_chem/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9144cb12d50903f4c7b2df3e618e4169b37cb712",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/9144cb12d50903f4c7b2df3e618e4169b37cb712"
+    },
+    {
+      "path": "reaction_chem/modules/MarvinArrowLookup.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "421348b88c6652854deb3b0e96687cdec194772e",
+      "size": 932,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/421348b88c6652854deb3b0e96687cdec194772e"
+    },
+    {
+      "path": "reaction_chem/modules/Reaction.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "604b7459ba51b9ee8eea6f230a5b77e5f5f46301",
+      "size": 15416,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/604b7459ba51b9ee8eea6f230a5b77e5f5f46301"
+    },
+    {
+      "path": "reaction_chem/tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7d0d51a3218082ecbd2b89b591efaecc95ec4f17",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/7d0d51a3218082ecbd2b89b591efaecc95ec4f17"
+    },
+    {
+      "path": "reaction_chem/tools/utils.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8139239d1897c7075db5138df4a6e1b661b565b6",
+      "size": 259,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/8139239d1897c7075db5138df4a6e1b661b565b6"
+    },
+    {
+      "path": "reaction_prediction",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e94d22089298f43dadef5d1da11f7014bd73d1d4",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/e94d22089298f43dadef5d1da11f7014bd73d1d4"
+    },
+    {
+      "path": "reaction_prediction/atom",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "229ce44fdfee9d1f2b3fdb2f6bb4f7a660690390",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/229ce44fdfee9d1f2b3fdb2f6bb4f7a660690390"
+    },
+    {
+      "path": "reaction_prediction/atom/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5873644cf9b0fd34437d69e218218885d7c5168d",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/5873644cf9b0fd34437d69e218218885d7c5168d"
+    },
+    {
+      "path": "reaction_prediction/atom/modules/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reaction_prediction/atom/modules/feat_sel.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d4758d4f02594e87bd386400aa7609e3d151b21f",
+      "size": 1615,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/d4758d4f02594e87bd386400aa7609e3d151b21f"
+    },
+    {
+      "path": "reaction_prediction/atom/modules/feature_extraction.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "44d44a9e5b32826cbb6b855892f12ae7621c0c92",
+      "size": 4180,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/44d44a9e5b32826cbb6b855892f12ae7621c0c92"
+    },
+    {
+      "path": "reaction_prediction/atom/modules/path_extractor.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1df2e604966b91089fe1b3c0f6acd7feb1580e44",
+      "size": 4111,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1df2e604966b91089fe1b3c0f6acd7feb1580e44"
+    },
+    {
+      "path": "reaction_prediction/atom/modules/simple_atom_object.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4aec3d9dad84832e8e6ab657c5a57f2c8967f9b0",
+      "size": 6236,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4aec3d9dad84832e8e6ab657c5a57f2c8967f9b0"
+    },
+    {
+      "path": "reaction_prediction/atom/scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "28453c4a6a78d35bed9cfe5277e53589e3e18888",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/28453c4a6a78d35bed9cfe5277e53589e3e18888"
+    },
+    {
+      "path": "reaction_prediction/atom/scripts/make_training_sink.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "eed62299222bae29b27aef192c6cc55bca126f25",
+      "size": 2209,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/eed62299222bae29b27aef192c6cc55bca126f25"
+    },
+    {
+      "path": "reaction_prediction/atom/scripts/make_training_source.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "707c97fd02c3b487738ddf27157b281fa08cf612",
+      "size": 2211,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/707c97fd02c3b487738ddf27157b281fa08cf612"
+    },
+    {
+      "path": "reaction_prediction/atom/scripts/prepare_all_feat_ids.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4a488adf4a2ddfc867093b57c45fc09f1a6a92cd",
+      "size": 1304,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4a488adf4a2ddfc867093b57c45fc09f1a6a92cd"
+    },
+    {
+      "path": "reaction_prediction/atom/scripts/train_atom_model.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e062b2e098b65c589ef8afe2001fc5773c606c9f",
+      "size": 8761,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e062b2e098b65c589ef8afe2001fc5773c606c9f"
+    },
+    {
+      "path": "reaction_prediction/atom/utils.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a3274bdf3531f83ce417cbe4446a083c3fb40751",
+      "size": 5509,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/a3274bdf3531f83ce417cbe4446a083c3fb40751"
+    },
+    {
+      "path": "reaction_prediction/eval",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "62a332e7fc04056625680f1697466f937691b50b",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/62a332e7fc04056625680f1697466f937691b50b"
+    },
+    {
+      "path": "reaction_prediction/eval/compute_topk_accuracy.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1c9cb26d3d25a4324dc485bb430cfe76b9ef8bf3",
+      "size": 4957,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1c9cb26d3d25a4324dc485bb430cfe76b9ef8bf3"
+    },
+    {
+      "path": "reaction_prediction/eval/generate_arrows.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c8031aab84ffd59f83bb8eeeb4b85a5f6b039c4",
+      "size": 18956,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1c8031aab84ffd59f83bb8eeeb4b85a5f6b039c4"
+    },
+    {
+      "path": "reaction_prediction/eval/generate_predictions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99da4de0208192ef8f2a2dfd1cffd7673b4c08ce",
+      "size": 10261,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/99da4de0208192ef8f2a2dfd1cffd7673b4c08ce"
+    },
+    {
+      "path": "reaction_prediction/ranker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "42fb5ff2fbd5e268efa16be67f587ff94cfb1667",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/42fb5ff2fbd5e268efa16be67f587ff94cfb1667"
+    },
+    {
+      "path": "reaction_prediction/ranker/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "59c508b60e0e18975f21af8afea670b034c7310b",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/59c508b60e0e18975f21af8afea670b034c7310b"
+    },
+    {
+      "path": "reaction_prediction/ranker/modules/Filters.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "61dc604ec3626424fbd4e3f79c74153d9e06970b",
+      "size": 2130,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/61dc604ec3626424fbd4e3f79c74153d9e06970b"
+    },
+    {
+      "path": "reaction_prediction/ranker/modules/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "reaction_prediction/ranker/modules/feature_extraction.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "613e88247b26d47fc30e52a5112dd8ebbcedb633",
+      "size": 2132,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/613e88247b26d47fc30e52a5112dd8ebbcedb633"
+    },
+    {
+      "path": "reaction_prediction/ranker/modules/simple_orbpair_object.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "761909b69791008dcc88d1e76e18f3fa322e3782",
+      "size": 3998,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/761909b69791008dcc88d1e76e18f3fa322e3782"
+    },
+    {
+      "path": "reaction_prediction/ranker/scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "03e22aca44e567b30d07966b479ed1d7d3332a8b",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/03e22aca44e567b30d07966b479ed1d7d3332a8b"
+    },
+    {
+      "path": "reaction_prediction/ranker/scripts/make_training_ranker.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5c16ce464cee578c9e4f4118a0e43393d21b4807",
+      "size": 4346,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5c16ce464cee578c9e4f4118a0e43393d21b4807"
+    },
+    {
+      "path": "reaction_prediction/ranker/scripts/train_ranker_model.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "860a4f832ef190e6c928d856be613d4ae0dafb0f",
+      "size": 11021,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/860a4f832ef190e6c928d856be613d4ae0dafb0f"
+    },
+    {
+      "path": "reaction_prediction/ranker/utils.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b52a612481e43cf1d059640f5c131b19dbf2e70d",
+      "size": 4849,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/b52a612481e43cf1d059640f5c131b19dbf2e70d"
+    },
+    {
+      "path": "reaction_prediction/util",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "35834b480f31f24ff78f0102c4fa115fc7a6ba37",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/35834b480f31f24ff78f0102c4fa115fc7a6ba37"
+    },
+    {
+      "path": "reaction_prediction/util/write_full_reaction_polar.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f8dcb2add3ddeb376e5e5c177758730e97e687d7",
+      "size": 1907,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/f8dcb2add3ddeb376e5e5c177758730e97e687d7"
+    },
+    {
+      "path": "requirements.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ac320dcd96d30f436e910f33cf26d62237cc468",
+      "size": 83,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4ac320dcd96d30f436e910f33cf26d62237cc468"
+    },
+    {
+      "path": "rpCHEM",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f07794cdac9434bb4450fd23707649732cabcfc0",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/f07794cdac9434bb4450fd23707649732cabcfc0"
+    },
+    {
+      "path": "rpCHEM/CombiCDB",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "266c324216e588580879223e721821aca5ae50f5",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/266c324216e588580879223e721821aca5ae50f5"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/ArrowCodesToOrbitals.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4098a3305f1d52cba998dbb8b72472a58993c7af",
+      "size": 31599,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4098a3305f1d52cba998dbb8b72472a58993c7af"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/Const.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "41f73bc21d60a43019e51ddb06c9635472fb0c32",
+      "size": 6519,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/41f73bc21d60a43019e51ddb06c9635472fb0c32"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/Env.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4043dce2dad362eb0a4938ae4ea06101c08e91d2",
+      "size": 959,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4043dce2dad362eb0a4938ae4ea06101c08e91d2"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/MechanismModel.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a0740a02497aec200e0b80c0b14507befd5fbef9",
+      "size": 44646,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/a0740a02497aec200e0b80c0b14507befd5fbef9"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/OrbitalInteraction.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "48c82153df695d4a90232948c7f2dedc487c2323",
+      "size": 47570,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/48c82153df695d4a90232948c7f2dedc487c2323"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/ReactionFormatter.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b2d09f50052152e0ae5fe5774367bdb5a06b7407",
+      "size": 22483,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/b2d09f50052152e0ae5fe5774367bdb5a06b7407"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/ReactionProcessor.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1742cee5a7fe3b843b9b4b82a2c9c5a4b8136982",
+      "size": 23440,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1742cee5a7fe3b843b9b4b82a2c9c5a4b8136982"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/ReactionProposer.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9969b61ec3d65d5c513bf9d16d2f5501bdd02ab9",
+      "size": 5783,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9969b61ec3d65d5c513bf9d16d2f5501bdd02ab9"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/ResonanceStructureUtil.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "18dcde84a19fbb54825e63fb48609bdfd2865787",
+      "size": 49216,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/18dcde84a19fbb54825e63fb48609bdfd2865787"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/Util.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1dc3812295a18f4621dfec7dc931ed4c4eeae03c",
+      "size": 1419,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1dc3812295a18f4621dfec7dc931ed4c4eeae03c"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9b45adaa33d5af653e32e6b0080bf2b1771ae717",
+      "size": 86,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9b45adaa33d5af653e32e6b0080bf2b1771ae717"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "81a7f15244ab14a621d4c91e1726bb2e81ef9c6f",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/81a7f15244ab14a621d4c91e1726bb2e81ef9c6f"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/AtomBasedReactionProposer.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9f8af645824ad2b4761fc7522766b42b7a19f38c",
+      "size": 8010,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9f8af645824ad2b4761fc7522766b42b7a19f38c"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/PolarProposer.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d3f185961fdca7fe020deef913f38ea30317fe92",
+      "size": 8275,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/d3f185961fdca7fe020deef913f38ea30317fe92"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/ResonanceStructUtil.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d0502c42454511c6684418661d121ddbc5b44033",
+      "size": 3870,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/d0502c42454511c6684418661d121ddbc5b44033"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/Util.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "24fd6ee7e7e030ff75d5eb2c7ddaa5c1cfec0453",
+      "size": 4553,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/24fd6ee7e7e030ff75d5eb2c7ddaa5c1cfec0453"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9b45adaa33d5af653e32e6b0080bf2b1771ae717",
+      "size": 86,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9b45adaa33d5af653e32e6b0080bf2b1771ae717"
+    },
+    {
+      "path": "rpCHEM/CombiCDB/proposers/filters.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "653380b79a0455d18101eeaa9fda9baa9a4ad96d",
+      "size": 5453,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/653380b79a0455d18101eeaa9fda9baa9a4ad96d"
+    },
+    {
+      "path": "rpCHEM/Common",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "257a8ecfb977984b649902cbfde7397f1e9e5315",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/257a8ecfb977984b649902cbfde7397f1e9e5315"
+    },
+    {
+      "path": "rpCHEM/Common/CanonicalAtomMapSmiles.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9810ecbddc9dd4a672499f4957e47e0a820b6aaf",
+      "size": 11316,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9810ecbddc9dd4a672499f4957e47e0a820b6aaf"
+    },
+    {
+      "path": "rpCHEM/Common/Const.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4331f4f2008848414fc0af5b8fb91d8ffc844bf0",
+      "size": 5138,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/4331f4f2008848414fc0af5b8fb91d8ffc844bf0"
+    },
+    {
+      "path": "rpCHEM/Common/IteratorFactory.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c5e2d439b2e77aba7a23bcb08c94548037594446",
+      "size": 6089,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/c5e2d439b2e77aba7a23bcb08c94548037594446"
+    },
+    {
+      "path": "rpCHEM/Common/MolExt.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "81a00373865a19b8d6f4deb9f1bf3ad66ef6658b",
+      "size": 38260,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/81a00373865a19b8d6f4deb9f1bf3ad66ef6658b"
+    },
+    {
+      "path": "rpCHEM/Common/MolStdValue.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "92864a1278d390b072f55d3521b7d5eafdac0a59",
+      "size": 15258,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/92864a1278d390b072f55d3521b7d5eafdac0a59"
+    },
+    {
+      "path": "rpCHEM/Common/OrbitalModel.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6d354155421f2f834716ec93f4ee336cb42bdcc6",
+      "size": 56047,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/6d354155421f2f834716ec93f4ee336cb42bdcc6"
+    },
+    {
+      "path": "rpCHEM/Common/Util.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1fd8ef7340fce23cb5a70b909ee1ae3b39312b74",
+      "size": 33167,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/1fd8ef7340fce23cb5a70b909ee1ae3b39312b74"
+    },
+    {
+      "path": "rpCHEM/Common/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3326272e898cf20a03efbb33d55f9de99f951730",
+      "size": 239,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/3326272e898cf20a03efbb33d55f9de99f951730"
+    },
+    {
+      "path": "rpCHEM/ML",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "81b8d6715e4eabb92e44167b6d9c1f32f2ebc248",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/81b8d6715e4eabb92e44167b6d9c1f32f2ebc248"
+    },
+    {
+      "path": "rpCHEM/ML/Const.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "bbef1a5309e2ea71ab40ca84ab70c7bc7a8c14cb",
+      "size": 472,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/bbef1a5309e2ea71ab40ca84ab70c7bc7a8c14cb"
+    },
+    {
+      "path": "rpCHEM/ML/Util.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "40be246d3ff6f4ad3394baff4711a03c71429056",
+      "size": 20530,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/40be246d3ff6f4ad3394baff4711a03c71429056"
+    },
+    {
+      "path": "rpCHEM/ML/orbDB",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c228b28ca071acbf796b737ef0814fe6d7ccc7c2",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/c228b28ca071acbf796b737ef0814fe6d7ccc7c2"
+    },
+    {
+      "path": "rpCHEM/ML/orbDB/simplepred",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8ee238beeafe12a1b4b05a138d0926c2ea8ed862",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/8ee238beeafe12a1b4b05a138d0926c2ea8ed862"
+    },
+    {
+      "path": "rpCHEM/ML/orbDB/simplepred/SimpleAtomObject.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5509614d432c83d3b9892aac27796c4b1f60cf56",
+      "size": 4853,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5509614d432c83d3b9892aac27796c4b1f60cf56"
+    },
+    {
+      "path": "rpCHEM/ML/orbDB/simplepred/SimpleOrbPairObject.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "00862ea0b3956018e223663b07612eed97532cdb",
+      "size": 3127,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/00862ea0b3956018e223663b07612eed97532cdb"
+    },
+    {
+      "path": "rpCHEM/ML/orbDB/simplepred/Util.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "bcb00e3e4bc792dbae854562a407f3eef84c7fa7",
+      "size": 1735,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/bcb00e3e4bc792dbae854562a407f3eef84c7fa7"
+    },
+    {
+      "path": "rpCHEM/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "rpCHEM/score",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ad490a7b0f26f443ebac427970a61ad279d9030c",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/ad490a7b0f26f443ebac427970a61ad279d9030c"
+    },
+    {
+      "path": "rpCHEM/score/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "rpCHEM/score/orbital",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e51ed42559c033db69ea1ec9e2b25f819fc97b0b",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/e51ed42559c033db69ea1ec9e2b25f819fc97b0b"
+    },
+    {
+      "path": "rpCHEM/score/orbital/ReactivityScore.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7a6ae019b1f6b36d1aa9a52f9c63bb7ec9247c60",
+      "size": 4181,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/7a6ae019b1f6b36d1aa9a52f9c63bb7ec9247c60"
+    },
+    {
+      "path": "rpCHEM/score/orbital/__init__.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9b45adaa33d5af653e32e6b0080bf2b1771ae717",
+      "size": 86,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9b45adaa33d5af653e32e6b0080bf2b1771ae717"
+    },
+    {
+      "path": "shell_scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0034f27d2ec1bd99afdca3a266df7f7bc301068b",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/0034f27d2ec1bd99afdca3a266df7f7bc301068b"
+    },
+    {
+      "path": "shell_scripts/datagen",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "37aae6e468fae4326d22dca5c122733b6452c8cf",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/37aae6e468fae4326d22dca5c122733b6452c8cf"
+    },
+    {
+      "path": "shell_scripts/datagen/create_path_features.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "44570ba7a8d4ec9de44015df5af2cd1d4c056528",
+      "size": 224,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/44570ba7a8d4ec9de44015df5af2cd1d4c056528"
+    },
+    {
+      "path": "shell_scripts/datagen/create_ranker.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8056420a643626cd9f2cbf587c047a2607089ac0",
+      "size": 248,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/8056420a643626cd9f2cbf587c047a2607089ac0"
+    },
+    {
+      "path": "shell_scripts/datagen/create_sink.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "69a22226f5208596d30d45e497bb76b12e14209f",
+      "size": 270,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/69a22226f5208596d30d45e497bb76b12e14209f"
+    },
+    {
+      "path": "shell_scripts/datagen/create_source.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7210bfff527748d8e146b0628bcc04c5ecc37c94",
+      "size": 274,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/7210bfff527748d8e146b0628bcc04c5ecc37c94"
+    },
+    {
+      "path": "shell_scripts/datagen/reformat_rxns.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "aa36d69c4a6d17388e9d9643f802c383c8b1ec9d",
+      "size": 180,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/aa36d69c4a6d17388e9d9643f802c383c8b1ec9d"
+    },
+    {
+      "path": "shell_scripts/eval",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5f0a93182a607d4a686096c5e954ec1b743693a5",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/5f0a93182a607d4a686096c5e954ec1b743693a5"
+    },
+    {
+      "path": "shell_scripts/eval/compute_accuracy.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9b2578256c937ce890d35074447d5b1ad96c28d3",
+      "size": 188,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/9b2578256c937ce890d35074447d5b1ad96c28d3"
+    },
+    {
+      "path": "shell_scripts/eval/run_arrowfinder_prediction.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "558234573af5eb7bc230b49ef4ec567339867c1e",
+      "size": 559,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/558234573af5eb7bc230b49ef4ec567339867c1e"
+    },
+    {
+      "path": "shell_scripts/eval/run_two_stage_prediction.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5eccb3640d1432c6b3d4903a18bb89cbd10c1625",
+      "size": 485,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/5eccb3640d1432c6b3d4903a18bb89cbd10c1625"
+    },
+    {
+      "path": "shell_scripts/training",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "092092fab0151c1b7cd818cda11b677113262096",
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/trees/092092fab0151c1b7cd818cda11b677113262096"
+    },
+    {
+      "path": "shell_scripts/training/train_ranker.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3fc44f0284cbd115b1caa9fe4ad1ac964172863f",
+      "size": 304,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/3fc44f0284cbd115b1caa9fe4ad1ac964172863f"
+    },
+    {
+      "path": "shell_scripts/training/train_sink.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2b0d3183efb1c713ca4a36ea103811be776b6a35",
+      "size": 364,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/2b0d3183efb1c713ca4a36ea103811be776b6a35"
+    },
+    {
+      "path": "shell_scripts/training/train_source.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e3dcabd859503a7c544e311fa5299d61ed2e2368",
+      "size": 372,
+      "url": "https://api.github.com/repos/rjmille3/ArrowFinder/git/blobs/e3dcabd859503a7c544e311fa5299d61ed2e2368"
+    }
+  ],
+  "truncated": false
+}
