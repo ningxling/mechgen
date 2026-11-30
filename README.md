@@ -209,3 +209,30 @@ Get-ChildItem -Recurse | Where-Object { $_.Name -match "__pycache__|\.pyc$|\.tmp
 
 **6. 被取代的旧文件进 `archive/`，不删**（保留"为什么改主意"的证据）。
 
+## 版本管理 / 回滚 / 实验记录
+
+- **仓库**：https://github.com/ningxling/mechgen （私有）
+- **数据不进 git**（135 MB，靠检查点管理）；代码、文档、实验记录进 git
+
+### 检查点（破坏性重建前必做）
+
+```bash
+python tools/checkpoint.py save --name <名字> --stage <阶段> --note "说明"
+python tools/checkpoint.py list
+python tools/checkpoint.py restore --name <名字> --yes
+```
+
+- 检查点含数据完整副本 + 每分片 sha256 + 代码 commit
+- `save` **拒绝覆盖**已有检查点
+- `restore` **校验 sha256**，损坏则拒绝；且回滚前自动给当前数据留保险
+- 对抗性测试：`python probes/audit_checkpoint.py`（11 项）
+
+### 实验记录
+
+```bash
+python tools/checkpoint.py log --stage 3 --action "..." --result "..." \
+    --verdict pass --next "..."
+python tools/checkpoint.py show -n 20
+```
+
+追加写入 `experiments.jsonl`，每条带时间戳与代码 commit，旧行永不改动。
