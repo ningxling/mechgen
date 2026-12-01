@@ -260,9 +260,18 @@ def align_resonance(ref: C.Graph, target: C.Graph
     if base_score is None:
         return target, info
 
+    # ★ 保持两遍扫描（2026-12-01）
+    #
+    #   曾试图改成「懒迭代 + 单遍 + 轻量 tie-break 键」以省内存，
+    #   结果 val 有 4 条链产出变了；恢复 signature tie-break 后仍有 1 条
+    #   （链1056：Δ 在步间重新分配 13+5→9+9，总数不变）。
+    #   排查过迭代序列（list(sup) 与 for f in sup 完全相同），未定位到根因。
+    #
+    #   **决定：回退到已验证的两遍版本。** 内存收益主要来自 worker 的
+    #   读解析写融合（实测 14 GB → 0.86 GB），共振这点优化很小，
+    #   不值得为它承担数据变化的风险。性能优化不得改变数据。
     best_frm = None
     best_score = base_score
-    best_sig = target.signature()
     n_acc = 0
     for f in forms:
         if f is None:
@@ -275,7 +284,7 @@ def align_resonance(ref: C.Graph, target: C.Graph
             continue
         if sc < best_score:
             best_frm, best_score = f, sc
-        # sc == best_score 时留给下方确定性 tie-break（需建图取 signature）
+        # sc == best_score 时留给下方确定性 tie-break
 
     info["n_accepted"] = n_acc
     if best_frm is None:
@@ -301,8 +310,7 @@ def align_resonance(ref: C.Graph, target: C.Graph
         g2 = _to_graph(f, idx2key)
         if g2 is None or check_invariants(target, g2):
             continue
-        s2 = g2.signature()
-        if s2 < g.signature():
+        if g2.signature() < g.signature():
             g = g2
     info["size_after"] = real
     info["changed"] = True

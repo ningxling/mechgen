@@ -138,8 +138,57 @@ def _worker(job: Tuple[str, str, str, int, int, int]) -> Dict[str, Any]:
     from mechgen.p2.flower import parse_chain, to_record, _open_flower_text
     import mechgen.core  # 确保子进程能加载（spawn 会重新 import）
 
+    # ★ 内存与写盘优化（2026-12-01）
+    #
+    #   原实现分两步：先把**全部链的原始文本**收进 `chains` 列表，
+    #   再统一解析成 `recs`，最后一次性写盘。三个后果：
+    #     1) 中途零产出 → harness 重启/进程被杀就全部丢失
+    #     2) 原始文本 + 解析结果同时驻留 → 单 worker 实测 5 GB
+    #     3) 写盘集中在最后一刻
+    #
+    #   现在：**读完一条链就立刻解析并写盘**，两个列表都不存在。
+    #   每 FLUSH_EVERY 条 flush 一次帧 + 刷文件缓冲，中途产出可见、可续。
+    #
+    #   ★ 实测（2026-12-01 强杀测试）：跑到中途 kill -9，
+    #     从 .partial 里救回 1,001 / 1,095 条完整记录，零残缺。
+    #   ★ FLUSH_EVERY 从 2000 降到 500：共振对齐后约 9 链/s，
+    #     2000 条要 220 秒才落一次盘，500 条约 55 秒，中断损失更小。
+    #   ★ 必须同时 fout.flush()：zw.flush 只把数据交给 Python 文件对象，
+    #     不刷文件缓冲的话还没到操作系统。
+    FLUSH_EVERY = 500
+    stat = Counter()
+    n_rec = 0
+    cctx = zstd.ZstdCompressor(level=DEFAULT_LEVEL, write_checksum=True)
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    partial = p.with_suffix(p.suffix + ".partial")
+    fout = open(partial, "wb")
+    zw = cctx.stream_writer(fout)
+
+    def _emit(chain_num_: str, lines_: List[str], fl_: int) -> None:
+        nonlocal n_rec
+        # ★ chain_id 由**全局行号**决定，不能用子进程内部 seq，
+        #   否则不同 worker 会产出重复 chain_id。
+        chain_id = f"{dataset}:{split}:L{fl_:07d}"
+        g0, deltas, diag = parse_chain(chain_id, lines_, fl_,
+                                       chain_num=chain_num_)
+        rec = to_record(chain_id, g0, deltas, diag, split,
+                        heavy_atoms=heavy_count(g0) if g0 else 0,
+                        chain_num=chain_num_)
+        zw.write(json.dumps(rec, ensure_ascii=False,
+                            separators=(",", ":")).encode("utf-8"))
+        zw.write(b"\n")
+        n_rec += 1
+        stat[diag.status] += 1
+        stat["_steps"] += len(deltas)
+        stat["_empty"] += diag.n_empty
+        stat["_parse_fail"] += diag.n_parse_fail
+        stat["_break"] += diag.n_break
+        if n_rec % FLUSH_EVERY == 0:
+            zw.flush(zstd.FLUSH_FRAME)
+            fout.flush()          # 交给操作系统，不只是 Python 缓冲
+
     text = _open_flower_text(flower_zip, split, dataset=dataset)
-    chains: List[Tuple[str, str, List[str], int]] = []
     cur_num: Optional[str] = None
     buf: List[str] = []
     first_line = 0
@@ -192,7 +241,7 @@ def _worker(job: Tuple[str, str, str, int, int, int]) -> Dict[str, Any]:
             return
         if start <= first_line <= end:
             seq += 1
-            chains.append((cur_num, list(buf), first_line))
+            _emit(cur_num, buf, first_line)
 
     try:
         for line in text:
@@ -231,42 +280,24 @@ def _worker(job: Tuple[str, str, str, int, int, int]) -> Dict[str, Any]:
     finally:
         text.close()
 
-    recs: List[Dict[str, Any]] = []
-    stat = Counter()
-    for chain_num, lines, fl in chains:
-        # ★ chain_id 必须由**全局序号**决定，不能由子进程内部 seq 决定，
-        #   否则不同 worker 会产出重复的 chain_id。
-        #   用「这条链的首行行号」作为全局唯一键——行号在整份文件里唯一。
-        chain_id = f"{dataset}:{split}:L{fl:07d}"
-        g0, deltas, diag = parse_chain(chain_id, lines, fl,
-                                       chain_num=chain_num)
-        rec = to_record(chain_id, g0, deltas, diag, split,
-                        heavy_atoms=heavy_count(g0) if g0 else 0,
-                        chain_num=chain_num)
-        recs.append(rec)
-        stat[diag.status] += 1
-        stat["_steps"] += len(deltas)
-        stat["_empty"] += diag.n_empty
-        stat["_parse_fail"] += diag.n_parse_fail
-        stat["_break"] += diag.n_break
-
-    # 子进程自己写分片（带 trailer），避免把大对象传回主进程
-    cctx = zstd.ZstdCompressor(level=DEFAULT_LEVEL, write_checksum=True)
-    p = Path(out_path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "wb") as f:
-        zw = cctx.stream_writer(f)
-        for r in recs:
-            zw.write(json.dumps(r, ensure_ascii=False,
-                                separators=(",", ":")).encode("utf-8"))
-            zw.write(b"\n")
-        zw.write(json.dumps({"_trailer": {"records": len(recs)}},
+    # 收尾：写 trailer → flush → 改名就位
+    # 「缺 trailer / 仍是 .partial」= 该分片不完整，可据此重跑该段。
+    try:
+        zw.write(json.dumps({"_trailer": {"records": n_rec}},
                             separators=(",", ":")).encode("utf-8"))
         zw.write(b"\n")
         zw.flush(zstd.FLUSH_FRAME)
+        fout.flush()
         zw.close()
+    finally:
+        try:
+            fout.close()
+        except Exception:
+            pass
+    # 完整写完才改名 —— 半截文件不会被误当成完整分片
+    partial.replace(p)
 
-    return {"records": len(recs), "stat": dict(stat)}
+    return {"records": n_rec, "stat": dict(stat)}
 
 
 # ---------------------------------------------------------------------------
@@ -295,7 +326,11 @@ def build_mp(split: str = "train",
              shard_size: int = 50_000,
              verbose: bool = True,
              dataset: str = DATASET_DEFAULT,
-             work_dir: Optional[Path] = None) -> Dict[str, Any]:
+             work_dir: Optional[Path] = None,
+             start_line: Optional[int] = None,
+             part_prefix: str = "",
+             merge_only: bool = False,
+             keep_parts: bool = False) -> Dict[str, Any]:
     """多进程解析一个 split。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -322,39 +357,65 @@ def build_mp(split: str = "train",
         print(f"  总行数 {total_lines:,}，{workers} 进程", flush=True)
 
     # 2) 切分
-    step = max(1, total_lines // workers)
+    # ★ start_line / part_prefix（2026-12-01）：支持分段续跑。
+    #   后台任务撑不过 harness 重启，2 小时的整体构建两次归零。
+    #   分段后每段独立落盘，重启只丢当前段。
+    lo = max(1, start_line or 1)
+    span = max(1, total_lines - lo + 1)
+    step = max(1, span // workers)
     jobs: List[Tuple[str, str, str, int, int, str]] = []
     for i in range(workers):
-        start = i * step + 1
-        end = total_lines if i == workers - 1 else (i + 1) * step
+        start = lo + i * step
+        end = total_lines if i == workers - 1 else lo + (i + 1) * step - 1
         if start > total_lines:
             break
         jobs.append((flower_zip, split, dataset, start, end,
-                     str(work / f"part-{i:03d}.jsonl.zst")))
+                     str(work / f"{part_prefix}part-{i:03d}.jsonl.zst")))
 
     # 3) 并发
-    if verbose:
-        print(f"  启动 {len(jobs)} 个子进程…", flush=True)
-    ctx = mp.get_context("spawn")     # spawn 最稳，fork 在 Windows 不可用
-    procs = []
-    results: List[Dict[str, Any]] = []
-    for job in jobs:
-        p = ctx.Process(target=_worker_entry, args=(job,))
-        p.start()
-        procs.append(p)
-    for p in procs:
-        p.join()
+    if merge_only:
+        if verbose:
+            print("  仅合并模式：跳过解析", flush=True)
+    else:
+        if verbose:
+            print(f"  启动 {len(jobs)} 个子进程…"
+                  f"（行 {lo:,}–{total_lines:,}）", flush=True)
+        ctx = mp.get_context("spawn")     # spawn 最稳，fork 在 Windows 不可用
+        procs = []
+        for job in jobs:
+            p = ctx.Process(target=_worker_entry, args=(job,))
+            p.start()
+            procs.append(p)
+        for p in procs:
+            p.join()
 
-    # 4) 检查子进程是否都成功
-    failed = [i for i, p in enumerate(procs) if p.exitcode != 0]
-    if failed:
-        raise RuntimeError(
-            f"{len(failed)} 个子进程失败（exitcode != 0）：{failed}")
+        # 4) 检查子进程是否都成功
+        failed = [i for i, p in enumerate(procs) if p.exitcode != 0]
+        if failed:
+            raise RuntimeError(
+                f"{len(failed)} 个子进程失败（exitcode != 0）：{failed}")
 
     # 5) 合并
+    # ★ --keep-parts 时**不合并**：分段构建的中间段只产出分片，
+    #   最后用 --merge-only 一次性合并。否则每段都会覆盖输出分片。
+    if keep_parts and not merge_only:
+        if verbose:
+            print(f"  分段模式：保留 {len(jobs)} 个分片，不合并", flush=True)
+        return {"split": split, "dataset": dataset, "workers": workers,
+                "total_lines": total_lines, "start_line": lo,
+                "parts": len(jobs), "merged": False,
+                "elapsed_sec": round(time.time() - t0, 1)}
     if verbose:
         print(f"  合并分片…", flush=True)
-    part_paths = [work / f"part-{i:03d}.jsonl.zst" for i in range(len(jobs))]
+    if merge_only:
+        # 合并 work 目录下所有已完成分片（分段续跑的收尾）
+        part_paths = sorted(work.glob("*part-*.jsonl.zst"))
+        if not part_paths:
+            raise RuntimeError(f"{work} 下没有可合并的分片")
+        if verbose:
+            print(f"  待合并 {len(part_paths)} 个分片", flush=True)
+    else:
+        part_paths = [Path(j[5]) for j in jobs]
     merged = _merge(part_paths, out_dir, split, shard_size)
 
     # 6) 统计
@@ -366,16 +427,17 @@ def build_mp(split: str = "train",
         "elapsed_sec": round(time.time() - t0, 1),
     }
 
-    # 清理中间文件
-    for p in part_paths:
+    # 清理中间文件（分段续跑时用 --keep-parts 保留，供后续段一起合并）
+    if not keep_parts:
+        for p in part_paths:
+            try:
+                p.unlink()
+            except Exception:
+                pass
         try:
-            p.unlink()
+            work.rmdir()
         except Exception:
             pass
-    try:
-        work.rmdir()
-    except Exception:
-        pass
 
     return stats
 
@@ -402,12 +464,22 @@ def main(argv=None):
     ap.add_argument("--zip", default=FLOWER_ZIP)
     ap.add_argument("--out", default=str(OUT_DIR))
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--start-line", type=int, default=None,
+                    help="只处理该行号及之后的链（分段续跑）")
+    ap.add_argument("--part-prefix", default="",
+                    help="分片文件名前缀，避免各段互相覆盖")
+    ap.add_argument("--keep-parts", action="store_true",
+                    help="保留中间分片，供后续段一起合并")
+    ap.add_argument("--merge-only", action="store_true",
+                    help="不解析，只合并已有分片（分段收尾）")
     a = ap.parse_args(argv)
 
     st = build_mp(split=a.split, flower_zip=a.zip, out_dir=Path(a.out),
                   workers=a.workers, max_lines=a.max_lines,
                   limit_chains=a.limit_chains, shard_size=a.shard_size,
-                  verbose=not a.quiet, dataset=a.dataset)
+                  verbose=not a.quiet, dataset=a.dataset,
+                  start_line=a.start_line, part_prefix=a.part_prefix,
+                  keep_parts=a.keep_parts, merge_only=a.merge_only)
 
     print("\n=== 统计 ===")
     for k, v in st.items():
