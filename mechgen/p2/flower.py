@@ -53,6 +53,7 @@ RDLogger.DisableLog("rdApp.*")
 import mechgen.core as C
 from mechgen.p2.schema import expect_of
 from mechgen.p2.normalize_h import align_h_labels
+from mechgen.p2.normalize_resonance import align_resonance
 
 PS = Chem.SmilesParserParams()
 PS.removeHs = False
@@ -142,6 +143,8 @@ class ChainDiag:
     bridge_atoms: int = 0        # 桥接步的总变化数（原子+键）
     bridge_fail: int = 0         # 无法表达/应用的桥接次数
     n_h_normalized: int = 0      # H 等价类归一化重标号的原子数（阶段3）
+    n_res_aligned: int = 0       # 共振式对齐改写的步数（阶段3）
+    res_saved: int = 0           # 共振对齐消除的变化处数（阶段3）
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -156,6 +159,8 @@ class ChainDiag:
             "bridge_atoms": self.bridge_atoms,
             "bridge_fail": self.bridge_fail,
             "n_h_normalized": self.n_h_normalized,
+            "n_res_aligned": self.n_res_aligned,
+            "res_saved": self.res_saved,
         }
 
 
@@ -282,7 +287,8 @@ def _g(smi: str) -> Optional[C.Graph]:
 def parse_chain(chain_id: str, lines: List[str], first_line: int,
                 check_continuity: bool = True,
                 chain_num: str = "",
-                normalize_h: bool = True
+                normalize_h: bool = True,
+                normalize_res: bool = True
                 ) -> Tuple[Optional[C.Graph], List[Tuple[C.Delta, str, str]],
                            ChainDiag]:
     """把一条原始链解析成 (graph0, [(delta, expect, kind)], diag)。
@@ -424,6 +430,12 @@ def parse_chain(chain_id: str, lines: List[str], first_line: int,
                 if normalize_h:
                     rg_use, _rl = align_h_labels(cur, rg)
                     diag.n_h_normalized += len(_rl)
+                if normalize_res:
+                    rg_use, _ri = align_resonance(cur, rg_use)
+                    if _ri.get("changed"):
+                        diag.n_res_aligned += 1
+                        diag.res_saved += (_ri.get("size_before", 0)
+                                           - _ri.get("size_after", 0))
                 try:
                     d_b = C.diff(cur, rg_use)
                 except C.ElementMismatchError:
@@ -462,6 +474,12 @@ def parse_chain(chain_id: str, lines: List[str], first_line: int,
         if normalize_h:
             pg_use, _rl = align_h_labels(cur, pg)
             diag.n_h_normalized += len(_rl)
+        if normalize_res:
+            pg_use, _ri = align_resonance(cur, pg_use)
+            if _ri.get("changed"):
+                diag.n_res_aligned += 1
+                diag.res_saved += (_ri.get("size_before", 0)
+                                   - _ri.get("size_after", 0))
         d = C.diff(cur, pg_use)
         nxt, _ = C.apply_checked(cur, d, strict_valence=False)
         if nxt is None:
