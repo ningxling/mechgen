@@ -5,6 +5,9 @@ data/diagnosis/
 data/checkpoints/
 data/external/
 data/rebuild_progress.json
+# 派生数据（可再生：apply_fingerprint_split / reaction_fingerprint_parallel）
+data/flower_split_v1/
+data/fingerprint_split_parallel_v1/
 *.zst
 *.zip
 
@@ -21,6 +24,10 @@ _flagged_*/
 *.tmp
 *.log
 .tmp/
+# 探针临时工作目录（每次运行新建，含报告与中间数据）
+probes/_fingerprint_parallel_audit*/
+probes/_fingerprint_parallel_segment*/
+probes/_fp_lead_verify*/
 
 # 图片产物（大 Δ 图示、化学审查包等，体积大且可重生成）
 docs/大Δ图示/*.png
