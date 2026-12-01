@@ -303,8 +303,24 @@ def _worker(job: Tuple[str, str, str, int, int, int]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 def _merge(part_paths: List[Path], out_dir: Path, split: str,
            shard_size: int = 50_000) -> Dict[str, Any]:
-    """把各子进程的分片按顺序合并成最终分片。"""
+    """把各子进程的分片按顺序合并成最终分片。
+
+    ★ 必须先清掉旧分片（2026-12-01 补）：
+      ChainWriter 从 00000 开始写，但**不删除已存在的更高序号分片**。
+      若新数据比旧数据少一片（例如 6 片 → 5 片），残留的
+      `train-00005.jsonl.zst` 会留着**旧版本数据**，
+      而 `close()` 里的 `_write_index()` 又会 glob 所有分片，
+      于是索引和记录数一起被污染 —— 新旧数据混在一个 split 里。
+
+      安全性：合并源（_parts_*）仍在，且重跑前已建检查点，可回滚。
+    """
     from mechgen.p2.io import ChainWriter
+
+    old = sorted(out_dir.glob(f"{split}-*.jsonl.zst"))
+    if old:
+        print(f"  清理 {len(old)} 个旧 {split} 分片（避免新旧混杂）", flush=True)
+        for p in old:
+            p.unlink()
 
     total = 0
     with ChainWriter(out_dir, split, shard_size=shard_size) as w:
@@ -484,7 +500,10 @@ def main(argv=None):
     print("\n=== 统计 ===")
     for k, v in st.items():
         print(f"  {k:18} {v}")
-    if st.get("elapsed_sec"):
+    # ★ 分段模式（keep_parts）不合并，返回里没有 chains 键。
+    #   原来直接 st['chains'] 会 KeyError —— 数据其实已写成功，
+    #   只是收尾打印崩了，退出码 1 反而让人误判整段失败（2026-12-01 实测）。
+    if st.get("elapsed_sec") and st.get("chains"):
         print(f"\n  {st['chains']/st['elapsed_sec']:.1f} 链/s")
     return 0
 
