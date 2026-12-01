@@ -21,8 +21,6 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from collections import defaultdict
-
 import zstandard as zstd
 
 import mechgen.core as C
@@ -284,46 +282,107 @@ def iter_pairs(root: Path, data_dir: Path, split: str,
 def verify_view(data_dir: Path, root: Path, split: str,
                 allow_partial: bool = False, max_pairs: Optional[int] = None,
                 progress_every: int = 25000) -> Dict[str, int]:
-    """独立读取序列化缓存，逐步重放并验证最终目标与链终止。"""
+    """独立读取序列化缓存，逐步重放并验证最终目标与链终止。
+
+    contexts 与 pairs 按相同的链顺序写入，所以只需让两个迭代器同步前进；
+    图上下文仅当前链驻留。chain_id 集合只用于保留重复上下文和链重访检查。
+    """
     info = _validate_manifest(root, data_dir, split, allow_partial)["splits"][split]
-    contexts = read_contexts(root, data_dir, split, allow_partial)
-    # 训练对文件按链顺序写入，因此每条链都应从 0 连续递增。
-    # 直接记录 next_step 即可 O(1) 检查重复/跳步，禁止再按链扫描全局 seen。
-    next_step = defaultdict(int)
-    stat = {"pairs": 0, "contexts": len(contexts), "expect_ok": 0,
+    stat = {"pairs": 0, "contexts": 0, "expect_ok": 0,
             "terminal_ok": 0, "bad": 0}
-    for pair in iter_pairs(root, data_dir, split, allow_partial, attach_context=False):
-        if max_pairs is not None and stat["pairs"] >= max_pairs:
-            break
-        stat["pairs"] += 1
-        cid, step = pair["chain_id"], pair["step"]
-        if step != next_step[cid]:
-            raise ViewError(
-                f"训练步重复、乱序或跳步: {cid} 期望第{next_step[cid]}步，实际{step}")
-        next_step[cid] += 1
-        try:
-            state = dict_to_graph(pair["state"])
-            dd = dict_to_delta(pair["delta"])
-            nxt, why = C.apply_checked(state, dd, strict_valence=False)
-            if nxt is None:
-                raise ViewError(f"apply 失败 {cid} 第{step}步: {why}")
-            if expect_of(nxt) != pair["expect"]:
-                raise ViewError(f"expect 不匹配 {cid} 第{step}步")
-            stat["expect_ok"] += 1
-            if pair.get("is_terminal"):
-                target = dict_to_graph(contexts[cid]["target_graph"])
-                if nxt.signature() != target.signature():
-                    raise ViewError(f"终点图不匹配: {cid}")
-                stat["terminal_ok"] += 1
-        except Exception:
-            stat["bad"] += 1
-            raise
-        if progress_every and stat["pairs"] % progress_every == 0:
-            print(f"  验证 {split}: {stat['pairs']:,} 步", flush=True)
+    seen_contexts = set()
+
+    def accept_context(rec: Dict[str, Any]) -> Dict[str, Any]:
+        if rec.get("_type") != "chain_context_v2":
+            raise ViewError("上下文类型错误")
+        cid = rec.get("chain_id")
+        if cid in seen_contexts:
+            raise ViewError(f"重复 chain_id 上下文: {cid}")
+        seen_contexts.add(cid)
+        stat["contexts"] += 1
+        return rec
+
+    context_iter = iter(read_shard(root / split / info["context_file"], strict=True))
+    pair_iter = iter(iter_pairs(root, data_dir, split, allow_partial,
+                                attach_context=False))
+    # 一个 pending pair 提供跨链 lookahead，不需要预读当前链之外的训练对。
+    pending_pair = next(pair_iter, None)
+    pair_chains = 0
+
+    def finish_limited() -> Dict[str, int]:
+        # read_contexts 过去即使用了 max_pairs 也会验证并计数全部上下文；
+        # 这里流式 drain，保持返回语义而不保留任何图上下文。
+        for rec in context_iter:
+            accept_context(rec)
+        return stat
+
+    for context in context_iter:
+        context = accept_context(context)
+        cid = context["chain_id"]
+        next_step = 0
+        chain_pairs = 0
+        chain_terminals = 0
+        last_is_terminal = False
+
+        while pending_pair is not None and pending_pair.get("chain_id") == cid:
+            if max_pairs is not None and stat["pairs"] >= max_pairs:
+                return finish_limited()
+            pair = pending_pair
+            stat["pairs"] += 1
+            step = pair["step"]
+            if step != next_step:
+                raise ViewError(
+                    f"训练步重复、乱序或跳步: {cid} 期望第{next_step}步，实际{step}")
+            next_step += 1
+            chain_pairs += 1
+            try:
+                state = dict_to_graph(pair["state"])
+                dd = dict_to_delta(pair["delta"])
+                nxt, why = C.apply_checked(state, dd, strict_valence=False)
+                if nxt is None:
+                    raise ViewError(f"apply 失败 {cid} 第{step}步: {why}")
+                if expect_of(nxt) != pair["expect"]:
+                    raise ViewError(f"expect 不匹配 {cid} 第{step}步")
+                stat["expect_ok"] += 1
+                last_is_terminal = bool(pair.get("is_terminal"))
+                if last_is_terminal:
+                    target = dict_to_graph(context["target_graph"])
+                    if nxt.signature() != target.signature():
+                        raise ViewError(f"终点图不匹配: {cid}")
+                    stat["terminal_ok"] += 1
+                    chain_terminals += 1
+            except Exception:
+                stat["bad"] += 1
+                raise
+            if progress_every and stat["pairs"] % progress_every == 0:
+                print(f"  验证 {split}: {stat['pairs']:,} 步", flush=True)
+            if max_pairs is not None and stat["pairs"] >= max_pairs:
+                return finish_limited()
+            pending_pair = next(pair_iter, None)
+
+        if max_pairs is None:
+            if not chain_pairs:
+                # 空链合法；声明存在终步的链则不能静默丢掉全部训练对。
+                if context.get("terminal_step_exists"):
+                    raise ViewError(f"训练链缺少训练对: {cid}")
+            else:
+                pair_chains += 1
+                if chain_terminals != 1 or not last_is_terminal:
+                    raise ViewError(f"终止训练对数量或位置不符: {cid}")
+            # 非空链处理完后，pending pair 必须属于后续尚未见到的上下文。
+            if (pending_pair is not None
+                    and pending_pair.get("chain_id") in seen_contexts):
+                raise ViewError(f"训练链重访或乱序: {pending_pair.get('chain_id')}")
+
     if max_pairs is None:
+        if pending_pair is not None:
+            orphan_cid = pending_pair.get("chain_id")
+            if orphan_cid in seen_contexts:
+                raise ViewError(f"训练链重访或乱序: {orphan_cid}")
+            raise ViewError(f"训练对缺少上下文: {orphan_cid}")
         if stat["pairs"] != info["pair_records"]:
             raise ViewError(f"验证步数不足: {stat['pairs']} != {info['pair_records']}")
-        stat["terminal_ok_expected"] = len(next_step)
+        stat["terminal_ok_expected"] = pair_chains
         if stat["terminal_ok"] != stat["terminal_ok_expected"]:
             raise ViewError("终止训练对数量不符")
     return stat

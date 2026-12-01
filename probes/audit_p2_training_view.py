@@ -42,6 +42,27 @@ def main():
             assert out["terminal_ok"] == 8 and out["bad"] == 0
         check("小样本构建与独立 expect/终点验证", counts_and_verify)
 
+        def streaming_verify_without_context_dict():
+            original_read_contexts = V.read_contexts
+
+            def forbidden_read_contexts(*args, **kwargs):
+                raise AssertionError("verify_view 不得调用全量 read_contexts")
+
+            V.read_contexts = forbidden_read_contexts
+            try:
+                out = V.verify_view(DATA, root, "val", allow_partial=True,
+                                    progress_every=0)
+                assert out["contexts"] == 8 and out["pairs"] == 16
+                assert out["terminal_ok"] == out["terminal_ok_expected"] == 8
+                limited = V.verify_view(DATA, root, "val", allow_partial=True,
+                                        max_pairs=3, progress_every=0)
+                assert limited["pairs"] == 3 and limited["contexts"] == 8
+                assert "terminal_ok_expected" not in limited
+            finally:
+                V.read_contexts = original_read_contexts
+        check("verify_view 同步流式且禁止全量 contexts 字典",
+              streaming_verify_without_context_dict)
+
         def shared_context():
             seen = defaultdict(list)
             for p in V.iter_pairs(root, DATA, "val", allow_partial=True):
