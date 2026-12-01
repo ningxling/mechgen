@@ -3,6 +3,8 @@ data/flower/*.zst
 data/flower/*.json
 data/diagnosis/
 data/checkpoints/
+data/external/
+data/rebuild_progress.json
 *.zst
 *.zip
 
