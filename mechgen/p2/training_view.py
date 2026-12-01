@@ -21,6 +21,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
+from collections import defaultdict
+
 import zstandard as zstd
 
 import mechgen.core as C
@@ -285,20 +287,20 @@ def verify_view(data_dir: Path, root: Path, split: str,
     """独立读取序列化缓存，逐步重放并验证最终目标与链终止。"""
     info = _validate_manifest(root, data_dir, split, allow_partial)["splits"][split]
     contexts = read_contexts(root, data_dir, split, allow_partial)
-    expected_steps = {}
-    for pair in iter_pairs(root, data_dir, split, allow_partial, attach_context=False):
-        expected_steps[pair["chain_id"]] = pair["step"] + 1
+    # 训练对文件按链顺序写入，因此每条链都应从 0 连续递增。
+    # 直接记录 next_step 即可 O(1) 检查重复/跳步，禁止再按链扫描全局 seen。
+    next_step = defaultdict(int)
     stat = {"pairs": 0, "contexts": len(contexts), "expect_ok": 0,
             "terminal_ok": 0, "bad": 0}
-    seen = set()
     for pair in iter_pairs(root, data_dir, split, allow_partial, attach_context=False):
         if max_pairs is not None and stat["pairs"] >= max_pairs:
             break
         stat["pairs"] += 1
         cid, step = pair["chain_id"], pair["step"]
-        if (cid, step) in seen:
-            raise ViewError(f"重复训练步: {cid} {step}")
-        seen.add((cid, step))
+        if step != next_step[cid]:
+            raise ViewError(
+                f"训练步重复、乱序或跳步: {cid} 期望第{next_step[cid]}步，实际{step}")
+        next_step[cid] += 1
         try:
             state = dict_to_graph(pair["state"])
             dd = dict_to_delta(pair["delta"])
@@ -321,11 +323,7 @@ def verify_view(data_dir: Path, root: Path, split: str,
     if max_pairs is None:
         if stat["pairs"] != info["pair_records"]:
             raise ViewError(f"验证步数不足: {stat['pairs']} != {info['pair_records']}")
-        for cid, n in expected_steps.items():
-            actual = sorted(s for c, s in seen if c == cid)
-            if actual != list(range(n)):
-                raise ViewError(f"训练步不连续或有跳步: {cid} {actual} != 0..{n-1}")
-        stat["terminal_ok_expected"] = len(expected_steps)
+        stat["terminal_ok_expected"] = len(next_step)
         if stat["terminal_ok"] != stat["terminal_ok_expected"]:
             raise ViewError("终止训练对数量不符")
     return stat

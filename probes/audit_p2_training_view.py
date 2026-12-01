@@ -123,6 +123,38 @@ def main():
             assert first == second
         check("重建后的训练步和校验值确定", deterministic_rebuild)
 
+        def out_of_order_reject():
+            path = root / "val" / "pairs-val-00000.jsonl.zst"
+            records = list(V.read_shard(path, strict=True))
+            pair_ij = None
+            for i in range(len(records)):
+                for j in range(i + 1, len(records)):
+                    if records[i]["chain_id"] == records[j]["chain_id"]:
+                        pair_ij = (i, j)
+                        break
+                if pair_ij:
+                    break
+            assert pair_ij, "测试数据没有同链两步"
+            i, j = pair_ij
+            records[i], records[j] = records[j], records[i]
+            try:
+                with V._writer(path) as w:
+                    for rec in records:
+                        w(rec)
+                try:
+                    V.verify_view(DATA, root, "val", allow_partial=True, progress_every=0)
+                except V.ViewError as e:
+                    assert "乱序" in str(e) or "跳步" in str(e) or "重复" in str(e)
+                else:
+                    raise AssertionError("乱序训练步未被拒绝")
+            finally:
+                # 恢复正确顺序，不能影响后续重建测试或外部缓存
+                records[i], records[j] = records[j], records[i]
+                with V._writer(path) as w:
+                    for rec in records:
+                        w(rec)
+        check("乱序/跳步训练对被立即拒绝", out_of_order_reject)
+
     print("\n" + "=" * 68)
     print(f"{sum(v for _, v, _ in checks)} 项通过，{sum(not v for _, v, _ in checks)} 项失败")
     print("=" * 68)
