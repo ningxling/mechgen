@@ -136,6 +136,30 @@ def _to_graph(frm, idx2key: Dict[int, str]) -> Optional[C.Graph]:
     return C.Graph(atoms=atoms, bonds=bonds)
 
 
+def _has_order_change(ref: C.Graph, target: C.Graph) -> bool:
+    """★ 前置闸门（2026-12-01 性能修正）。
+
+    只有「两端键都存在、只是键级不同」的变化，才可能靠换共振式消除。
+    若 Δ 全是断键/成键/原子属性变化，共振对齐**不可能有收益**，直接跳过。
+
+    为什么必须加：第一版对每一步都枚举共振式（最多 128 个候选，
+    每个还要算一次 diff），实测解析从 51.8 链/s 掉到 2.2 链/s——
+    **慢 23 倍**，全量 train 要 8 小时以上。
+
+    实测大 Δ 的成分：val 663 个 Δ>=7 里 543 个含 >=4 处键级交替，
+    而绝大多数普通步（Δ=4）根本没有键级交替。所以这道闸门能省掉大部分调用。
+    """
+    rb, tb = ref.bonds, target.bonds
+    for (a, b), o in tb.items():
+        if o <= 0:
+            continue
+        old = rb.get((a, b), rb.get((b, a), 0))
+        if old > 0 and old != o:
+            return True
+    # 断键侧也要看：键级变化可能表现为「反应物有、产物没有」——那是断键，不算
+    return False
+
+
 def align_resonance(ref: C.Graph, target: C.Graph
                     ) -> Tuple[C.Graph, Dict[str, object]]:
     """在 target 的共振式里挑离 ref 最近的。
@@ -143,16 +167,23 @@ def align_resonance(ref: C.Graph, target: C.Graph
     返回 (对齐后的 target, 信息 dict)。失败或无改善时返回原 target。
 
     信息字段：
-      n_forms      枚举到的共振式数（-1 = 失败）
+      n_forms      枚举到的共振式数（-1 = 失败/跳过）
       n_accepted   通过安全闸门的候选数
       size_before / size_after
       changed      是否真的换了写法
+      skipped      是否被前置闸门跳过
     """
     info: Dict[str, object] = {"n_forms": -1, "n_accepted": 0,
-                               "changed": False}
+                               "changed": False, "skipped": False}
     if ref is None or target is None:
         return target, info
     if len(target.atoms) > MAX_ATOMS:
+        info["skipped"] = True
+        return target, info
+
+    # ★ 前置闸门：没有键级交替就不可能有收益
+    if not _has_order_change(ref, target):
+        info["skipped"] = True
         return target, info
 
     try:
@@ -186,42 +217,93 @@ def align_resonance(ref: C.Graph, target: C.Graph
         return target, info
     info["n_forms"] = len(forms)
 
-    tgt_atoms = set(target.atoms)
-    tgt_tally = C.element_tally(target)
-    tgt_charge = sum(x.charge for x in target.atoms.values())
-    tgt_skel = skeleton(target)
-    tgt_h = h_attachment(target)
+    # ★ 性能关键（2026-12-01）：直接在 RDKit 对象上打分，不建图、不算 diff。
+    #
+    #   共振式之间**断键/成键/H挂载/元素组成都不变**，所以
+    #     Δ 大小 = 常数 + 键级不匹配数 + 电荷不匹配数
+    #   最小化 Δ 等价于最小化后两项。第一版对每个候选都建 Graph + 算 diff
+    #   （最多 128 次），实测慢 23 倍；改成直接打分后只需为胜出者建一次图。
+    ref_order = {}
+    for (a, b), o in ref.bonds.items():
+        if o > 0:
+            ref_order[(a, b) if a < b else (b, a)] = o
+    ref_charge = {k: a.charge for k, a in ref.atoms.items()}
+    # target 自身的骨架键集合（共振式必须完全一致）
+    tgt_bond_keys = set()
+    for b in m.GetBonds():
+        k1, k2 = idx2key[b.GetBeginAtomIdx()], idx2key[b.GetEndAtomIdx()]
+        tgt_bond_keys.add((k1, k2) if k1 < k2 else (k2, k1))
 
-    best_g = target
-    best_s = base
-    best_sig = target.signature()      # 确定性 tie-break
+    def score(frm) -> Optional[int]:
+        """键级不匹配 + 电荷不匹配；骨架不符则返回 None（拒绝）。"""
+        s = 0
+        keys = set()
+        for b in frm.GetBonds():
+            k1, k2 = idx2key[b.GetBeginAtomIdx()], idx2key[b.GetEndAtomIdx()]
+            key = (k1, k2) if k1 < k2 else (k2, k1)
+            keys.add(key)
+            o = int(b.GetBondTypeAsDouble())
+            if ref_order.get(key, 0) != o:
+                s += 1
+        if keys != tgt_bond_keys:
+            return None            # 骨架变了 → 不是共振式，拒绝
+        for a in frm.GetAtoms():
+            k = idx2key[a.GetIdx()]
+            if ref_charge.get(k, 0) != a.GetFormalCharge():
+                s += 1
+            if a.GetNumRadicalElectrons() != getattr(
+                    ref.atoms.get(k), "radicals", 0):
+                s += 1
+        return s
+
+    base_score = score(m)
+    if base_score is None:
+        return target, info
+
+    best_frm = None
+    best_score = base_score
+    best_sig = target.signature()
     n_acc = 0
     for f in forms:
-        if f is None:                # supplier 可能产出 None 项
+        if f is None:
             continue
-        g = _to_graph(f, idx2key)
-        if g is None:
-            continue
-        # 五道安全闸门
-        if (set(g.atoms) != tgt_atoms
-                or C.element_tally(g) != tgt_tally
-                or sum(x.charge for x in g.atoms.values()) != tgt_charge
-                or skeleton(g) != tgt_skel
-                or h_attachment(g) != tgt_h):
+        sc = score(f)
+        if sc is None:
             continue
         n_acc += 1
-        try:
-            s = sum(C.diff(ref, g).size())
-        except C.ElementMismatchError:
+        if sc > best_score:
             continue
-        if s > best_s:
-            continue
-        sig = g.signature()
-        # 严格更小 → 换；相等 → 按 signature 取字典序最小（确定性）
-        if s < best_s or (s == best_s and sig < best_sig):
-            best_g, best_s, best_sig = g, s, sig
+        if sc < best_score:
+            best_frm, best_score = f, sc
+        # sc == best_score 时留给下方确定性 tie-break（需建图取 signature）
 
     info["n_accepted"] = n_acc
-    info["size_after"] = best_s
-    info["changed"] = (best_g is not target)
-    return best_g, info
+    if best_frm is None:
+        return target, info
+
+    # 只为胜出者建图，并过五道安全闸门
+    g = _to_graph(best_frm, idx2key)
+    if g is None or check_invariants(target, g):
+        return target, info
+    try:
+        real = sum(C.diff(ref, g).size())
+    except C.ElementMismatchError:
+        return target, info
+    if real >= base:
+        return target, info        # 单调性：不严格更小就不换
+
+    # 确定性 tie-break：同分候选里取 signature 字典序最小
+    for f in forms:
+        if f is None or f is best_frm:
+            continue
+        if score(f) != best_score:
+            continue
+        g2 = _to_graph(f, idx2key)
+        if g2 is None or check_invariants(target, g2):
+            continue
+        s2 = g2.signature()
+        if s2 < g.signature():
+            g = g2
+    info["size_after"] = real
+    info["changed"] = True
+    return g, info

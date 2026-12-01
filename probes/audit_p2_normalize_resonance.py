@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import random
 import sys
+from pathlib import Path
 import traceback
 from collections import Counter
 
@@ -32,7 +33,17 @@ from mechgen.p2.flower import _g
 from mechgen.p2.io import read_split
 from mechgen.p2.schema import dict_to_delta, dict_to_graph
 
-DATA = r"D:\dsh vm工作区\会话\2026-11-29_机理生成\data\flower"
+import os
+
+# ★ 数据源可切换：重跑期间 data/flower 可能为空，回退到检查点。
+#   （2026-12-01：删旧产出后忘了给测试留数据源，5 项测试直接崩）
+_ROOT = Path(r"D:\dsh vm工作区\会话\2026-11-29_机理生成")
+DATA = os.environ.get("MECHGEN_DATA") or str(_ROOT / "data" / "flower")
+if not list(Path(DATA).glob("val-*.jsonl.zst")):
+    _ck = _ROOT / "data" / "checkpoints" / "before_resonance_v3" / "flower"
+    if list(_ck.glob("val-*.jsonl.zst")):
+        DATA = str(_ck)
+        print(f"[数据源] 主目录无 val 分片，改用检查点 before_resonance_v3")
 
 PASS = 0
 FAIL = 0
