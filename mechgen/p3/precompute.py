@@ -51,11 +51,12 @@ def read_cache(out: Path) -> Iterator[Dict]:
                         break
 
 
-def _init_worker(ckpt: str, data_dir: str):
+def _init_worker(ckpt: str, data_dir: str, beam: str = "python", device: str = "cpu"):
     import torch
     from mechgen.p3.evaluate import load_model
     enc, prop, rank, vocab = load_model(Path(ckpt), data_dir)
     _G["enc"] = enc; _G["prop"] = prop; _G["vocab"] = vocab
+    _G["beam"] = beam; _G["device"] = device
 
 
 def _worker_fn(item):
@@ -64,7 +65,11 @@ def _worker_fn(item):
     b = B.collate([sample])
     eo = enc(b); po = prop(eo, b)
     ck = sample.inputs["cores"][0]["keys"]
-    cands = P.generate_candidates(po, b, g_t, ck)
+    if _G.get("beam") == "gpu":
+        from mechgen.p3.beam_gpu import generate_candidates_gpu
+        cands = generate_candidates_gpu(po, b, g_t, ck, device=_G.get("device", "cpu"))
+    else:
+        cands = P.generate_candidates(po, b, g_t, ck)
     return {
         "chain_id": sample.chain_id, "step": sample.step, "kind": sample.kind,
         "inputs": sample.inputs,
@@ -79,20 +84,20 @@ def _worker_fn(item):
 
 def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
                limit_chains: int = 0, workers: int = 1, shard_size: int = 2000,
-               sample_chains: int = 0, seed: int = 0):
+               sample_chains: int = 0, seed: int = 0, beam: str = "python", device: str = "cpu"):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     vocab = fit_vocab(data_dir, split)
     t0 = time.time(); n = 0; buf = []; idx = 0
     src = iter_samples(data_dir, split, vocab, limit_chains, sample_chains, seed)
     if workers > 1:
-        with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir)) as pool:
+        with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir, beam, device)) as pool:
             for rec in pool.imap_unordered(_worker_fn, src, chunksize=8):
                 buf.append(rec); n += 1
                 if len(buf) >= shard_size:
                     write_records(out, buf, idx); idx += 1; buf = []
                     print(f"  预计算 {n} 步 …", flush=True)
     else:
-        _init_worker(ckpt, data_dir)
+        _init_worker(ckpt, data_dir, beam, device)
         for item in src:
             buf.append(_worker_fn(item)); n += 1
             if len(buf) >= shard_size:
@@ -102,7 +107,7 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
         write_records(out, buf, idx); idx += 1
     man = {"source": data_dir, "split": split, "ckpt": ckpt, "steps": n,
            "shards": idx, "workers": workers, "sample_chains": sample_chains,
-           "seed": seed, "seconds": round(time.time() - t0, 1)}
+           "seed": seed, "beam": beam, "device": device, "seconds": round(time.time() - t0, 1)}
     (out / "precompute_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"预计算完成 {n} 步 {idx} 分片 用时{man['seconds']}s")
     return man
@@ -118,9 +123,11 @@ def main(argv=None) -> int:
     ap.add_argument("--sample-chains", type=int, default=0, help="链级随机抽样代表性子集")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--beam", default="python", choices=["python", "gpu"], help="gpu=B-lite张量beam")
+    ap.add_argument("--device", default="cpu")
     a = ap.parse_args(argv)
     precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers,
-               sample_chains=a.sample_chains, seed=a.seed)
+               sample_chains=a.sample_chains, seed=a.seed, beam=a.beam, device=a.device)
     return 0
 
 
