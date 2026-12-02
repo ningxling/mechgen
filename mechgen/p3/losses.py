@@ -100,13 +100,119 @@ def proposal_loss(prop_out: Dict[str, Any], gold_delta: C.Delta,
     return (ls * ws).sum() / ws.sum()
 
 
+def precompute_targets(g_t, gd, cur_keys) -> Dict[str, Any]:
+    """预计算提议损失目标（模型无关，入缓存）：atom/bond/center 目标 + pair gold 键级矩阵。
+
+    键序与 graph_to_tensors 一致（atom=cur_keys 序，bond=sorted bond_pairs 序）。
+    损失时 concat+gather 向量化，消除逐原子/逐键/逐对 Python 循环（GPU 利用率关键）。
+    """
+    import numpy as np
+    n = len(cur_keys)
+    gold_atom = {k: (c, r, nh) for (k, c, r, nh) in gd.atom_changes}
+    gold_atoms = set(gold_atom.keys())
+    for (i, j, _o) in gd.bond_changes:
+        gold_atoms.add(i); gold_atoms.add(j)
+    gold_bond = {(min(i, j), max(i, j)): o for (i, j, o) in gd.bond_changes}
+    charge_tgt = np.zeros((n, len(CHARGE_CLASSES)), dtype=np.float32)
+    charge_valid = np.zeros(n, dtype=bool); charge_gold = np.zeros(n, dtype=bool)
+    radical_tgt = np.zeros((n, len(RADICAL_CLASSES)), dtype=np.float32)
+    radical_valid = np.zeros(n, dtype=bool); radical_gold = np.zeros(n, dtype=bool)
+    center_tgt = np.zeros(n, dtype=np.float32)
+    for ci, k in enumerate(cur_keys):
+        a = g_t.atoms[k]
+        gc, gr, _gnh = gold_atom.get(k, (a.charge, a.radicals, a.n_h))
+        charge_gold[ci] = k in gold_atom; radical_gold[ci] = k in gold_atom
+        if gc in CHARGE_CLASSES:
+            charge_tgt[ci, CHARGE_CLASSES.index(gc)] = 1.0; charge_valid[ci] = True
+        if gr in RADICAL_CLASSES:
+            radical_tgt[ci, RADICAL_CLASSES.index(gr)] = 1.0; radical_valid[ci] = True
+        center_tgt[ci] = 1.0 if k in gold_atoms else 0.0
+    keyset = set(cur_keys)
+    bond_pairs = sorted({tuple(sorted(p)) for p in g_t.bonds})
+    bond_pairs = [(a, b) for (a, b) in bond_pairs if a in keyset and b in keyset]
+    nb = len(bond_pairs)
+    bond_tgt = np.zeros((nb, len(ORDER_CLASSES)), dtype=np.float32)
+    bond_gold = np.zeros(nb, dtype=bool)
+    for bi, (a, b) in enumerate(bond_pairs):
+        key = (min(a, b), max(a, b))
+        old = g_t.bonds.get((a, b), g_t.bonds.get((b, a), 0))
+        go = gold_bond.get(key, old)
+        if go in ORDER_CLASSES:
+            bond_tgt[bi, ORDER_CLASSES.index(go)] = 1.0
+        bond_gold[bi] = key in gold_bond
+    pair_matrix = np.zeros((n, n), dtype=np.int8)
+    kidx = {k: i for i, k in enumerate(cur_keys)}
+    for (i, j, o) in gd.bond_changes:
+        if i in kidx and j in kidx and o in ORDER_CLASSES:
+            pair_matrix[kidx[i], kidx[j]] = o; pair_matrix[kidx[j], kidx[i]] = o
+    return {"charge_tgt": charge_tgt, "charge_valid": charge_valid, "charge_gold": charge_gold,
+            "radical_tgt": radical_tgt, "radical_valid": radical_valid, "radical_gold": radical_gold,
+            "center_tgt": center_tgt, "bond_tgt": bond_tgt, "bond_gold": bond_gold,
+            "pair_matrix": pair_matrix}
+
+
+def _proposal_loss_from_targets(prop_out, batch, records, weights):
+    """向量化提议损失：用预计算目标（concat atom/bond + gather pair），无逐原子 Python 循环。"""
+    import numpy as np
+    dev = prop_out["center_logit"].device
+    weights = weights or {}
+    W_atom = float(weights.get("atom", 10.0)); W_bond = float(weights.get("bond", 10.0))
+    W_pair = float(weights.get("pair", 10.0))
+    S = len(records)
+    cur_sample = prop_out["cur_sample"]; N = cur_sample.numel()
+    tg = [r["targets"] for r in records]
+    def cat(key, dtype=torch.float32):
+        return torch.tensor(np.concatenate([t[key] for t in tg]), device=dev, dtype=dtype)
+    num = torch.zeros(S, device=dev); den = torch.zeros(S, device=dev)
+    if N:
+        ct = cat("charge_tgt"); cv = cat("charge_valid", torch.bool); cg = cat("charge_gold", torch.bool)
+        rt = cat("radical_tgt"); rv = cat("radical_valid", torch.bool); rg = cat("radical_gold", torch.bool)
+        centert = cat("center_tgt")
+        cw = cv.float() * torch.where(cg, W_atom, 1.0)
+        rw = rv.float() * torch.where(rg, W_atom, 1.0)
+        cb = Fn.binary_cross_entropy_with_logits(prop_out["charge_logit"], ct, reduction="none").mean(-1)
+        rb = Fn.binary_cross_entropy_with_logits(prop_out["radical_logit"], rt, reduction="none").mean(-1)
+        num.index_add_(0, cur_sample, cb * cw + rb * rw); den.index_add_(0, cur_sample, cw + rw)
+        pos_w = torch.tensor(float(weights.get("center_pos", 1.0)), device=dev)
+        center_row = Fn.binary_cross_entropy_with_logits(prop_out["center_logit"], centert, pos_weight=pos_w, reduction="none")
+        cnt = torch.zeros(S, device=dev).index_add_(0, cur_sample, torch.ones(N, device=dev))
+        center_mean = torch.zeros(S, device=dev).index_add_(0, cur_sample, center_row) / cnt.clamp(min=1)
+        num = num + center_mean; den = den + (cnt > 0).float()
+    bl = prop_out.get("bond_logit"); bsamp = prop_out.get("bond_sample")
+    if bl is not None and bl.shape[0]:
+        bt = cat("bond_tgt"); bg = cat("bond_gold", torch.bool)
+        bw = torch.where(bg, W_bond, 1.0)
+        bb = Fn.binary_cross_entropy_with_logits(bl, bt, reduction="none").mean(-1)
+        num.index_add_(0, bsamp, bb * bw); den.index_add_(0, bsamp, bw)
+    pl = prop_out.get("pair_logit"); plocal = prop_out.get("pair_local", []); psamp = prop_out.get("pair_sample")
+    if pl is not None and pl.shape[0]:
+        maxn = max(t["pair_matrix"].shape[0] for t in tg)
+        bm = torch.zeros(S, maxn, maxn, dtype=torch.long, device=dev)
+        for s, t in enumerate(tg):
+            pm = t["pair_matrix"]
+            if pm.shape[0]:
+                bm[s, :pm.shape[0], :pm.shape[1]] = torch.tensor(pm, device=dev, dtype=torch.long)
+        a_idx = torch.tensor([a for (a, b) in plocal], device=dev, dtype=torch.long)
+        b_idx = torch.tensor([b for (a, b) in plocal], device=dev, dtype=torch.long)
+        pair_go = bm[psamp, a_idx, b_idx]
+        pair_tgt = torch.zeros(pl.shape[0], len(ORDER_CLASSES), device=dev)
+        pair_tgt.scatter_(1, pair_go.unsqueeze(-1), 1.0)
+        pair_w = torch.where(pair_go > 0, W_pair, 1.0)
+        pb = Fn.binary_cross_entropy_with_logits(pl, pair_tgt, reduction="none").mean(-1)
+        num.index_add_(0, psamp, pb * pair_w); den.index_add_(0, psamp, pair_w)
+    return (num / den.clamp(min=1.0)).mean()
+
+
 def proposal_loss_batched(prop_out: Dict[str, Any], batch: Dict[str, Any],
                           records: List[Dict[str, Any]], weights: Optional[Dict[str, float]] = None) -> torch.Tensor:
     """批量化提议辅助损失（GPU 友好）：目标张量构建 + 一次 BCE，替代逐原子 Python 循环。
 
     与 proposal_loss 逐样本求和等价（audit 验证）。prop_out 为批安全格式（含 *_sample 指针）。
     records 每元素含 g_t(Graph)/gold_delta(Delta)/cur_keys。
+    若 records 含预计算 targets，走全向量化快速路径（无 Python 循环）。
     """
+    if records and all("targets" in r for r in records):
+        return _proposal_loss_from_targets(prop_out, batch, records, weights)
     dev = prop_out["center_logit"].device
     weights = weights or {}
     W_atom = float(weights.get("atom", 10.0)); W_bond = float(weights.get("bond", 10.0))

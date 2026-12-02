@@ -83,12 +83,15 @@ def _worker_fn(item):
         cands = generate_candidates_gpu(po, b, g_t, ck, device=_G.get("device", "cpu"))
     else:
         cands = P.generate_candidates(po, b, g_t, ck)
+    from mechgen.p3.losses import precompute_targets
+    targets = precompute_targets(g_t, sample.gold_delta, ck)
     return {
         "chain_id": sample.chain_id, "step": sample.step, "kind": sample.kind,
         "inputs": sample.inputs,
         "g_t": graph_to_dict(g_t),
         "gold_delta": delta_to_dict(sample.gold_delta),
         "gold_next_sig": sample.gold_next.signature() if sample.gold_next else None,
+        "targets": targets,
         "candidates": [(delta_to_dict(c.delta), bool(c.valid),
                         c.next_state.signature() if c.next_state else None)
                        for c in cands],

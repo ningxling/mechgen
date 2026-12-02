@@ -105,6 +105,32 @@ def main():
         assert avg > 0.9, f"候选池平均 Jaccard {avg:.3f} 过低（{[round(j,3) for j in jacs]}）"
     check("提议器批安全（logits一致+候选池平均Jaccard>0.9）", t_proposer_batch_safe)
 
+    def t_fast_targets():
+        enc = Encoder(vocab, d_model=48, n_layers=2); prop = P.Proposer(48)
+        enc.eval(); prop.eval()
+        rs = recs[:6]
+        for r in rs:
+            r["targets"] = L.precompute_targets(dict_to_graph(r["g_t"]),
+                                                dict_to_delta(r["gold_delta"]), r["inputs"]["cores"][0]["keys"])
+        samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in rs]
+        b = B.collate(samples)
+        rec_fast = [{"g_t": dict_to_graph(r["g_t"]), "gold_delta": dict_to_delta(r["gold_delta"]),
+                     "cur_keys": r["inputs"]["cores"][0]["keys"], "targets": r["targets"]} for r in rs]
+        rec_loop = [{k: v for k, v in r.items() if k != "targets"} for r in rec_fast]
+        with torch.no_grad():
+            eo = enc(b); po = prop(eo, b)
+            fast = L.proposal_loss_batched(po, b, rec_fast, weights)
+            loop = L.proposal_loss_batched(po, b, rec_loop, weights)
+            nptr = b["node_ptr"]; ref = torch.zeros(())
+            for s, r in enumerate(rec_loop):
+                po_s = P.slice_prop_out(po, s, b)
+                bs = B.collate([samples[s]])
+                ref = ref + L.proposal_loss(po_s, r["gold_delta"], r["cur_keys"], bs, r["g_t"], weights)
+            ref = ref / len(rs)
+        assert torch.allclose(fast, loop, atol=1e-5), f"fast {fast} != loop {loop}"
+        assert torch.allclose(fast, ref, atol=1e-5), f"fast {fast} != 逐样本 {ref}"
+    check("预计算目标快速路径==循环==逐样本", t_fast_targets)
+
     print("\n" + "=" * 56)
     print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")
     print("=" * 56)

@@ -47,8 +47,13 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     eo = enc(b)
     po = prop(eo, b)  # 批安全提议器：一次批前向（GPU 全速）
     nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]; nptr = b["node_ptr"]
-    records = [{"g_t": dict_to_graph(r["g_t"]), "gold_delta": dict_to_delta(r["gold_delta"]),
-                "cur_keys": r["inputs"]["cores"][0]["keys"]} for r in batch]
+    records = []
+    for r in batch:
+        rec = {"g_t": dict_to_graph(r["g_t"]), "gold_delta": dict_to_delta(r["gold_delta"]),
+               "cur_keys": r["inputs"]["cores"][0]["keys"]}
+        if "targets" in r:
+            rec["targets"] = r["targets"]
+        records.append(rec)
     pl_mean = L.proposal_loss_batched(po, b, records, weights)  # 一次批量化提议损失
     rank_sum = torch.zeros((), device=device)
     gold_hit = 0; rank_used = 0; ncand = 0
