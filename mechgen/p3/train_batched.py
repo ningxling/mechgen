@@ -45,6 +45,7 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
     b = B.collate(samples)
     eo = enc(b)
+    po = prop(eo, b)  # 批安全提议器：一次批前向（GPU 全速），损失按样本切片
     nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]; nptr = b["node_ptr"]
     total = torch.zeros((), device=device)
     gold_hit = 0; rank_used = 0; ncand = 0
@@ -53,7 +54,7 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
         sl = slice(int(nptr[s]), int(nptr[s + 1]))
         loc = {"node_h": nh[sl], "node_view": nvb[sl],
                "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
-        po_s = prop(loc, b_s)
+        po_s = P.slice_prop_out(po, s, b)
         g_t = dict_to_graph(rec["g_t"]); gd = dict_to_delta(rec["gold_delta"])
         ck = rec["inputs"]["cores"][0]["keys"]
         pl = L.proposal_loss(po_s, gd, ck, b_s, g_t, weights)
@@ -69,10 +70,45 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
                                 "steps": len(batch), "avg_cand": ncand / len(batch)}
 
 
+def val_metric(enc, prop, rank, val_cache: str, device, ks=(1, 5, 10), limit: int = 2000):
+    """缓存 val 快速评估（无 RDKit）：proposal recall + e2e hit@k（ranker 排序金标）。"""
+    enc.eval(); prop.eval(); rank.eval()
+    n = 0; recall = 0; hit = {k: 0 for k in ks}
+    with torch.no_grad():
+        for batch in iter_batches(Path(val_cache), 32):
+            samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
+            b = B.collate(samples); eo = enc(b)
+            nptr = b["node_ptr"]; nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]
+            for s, rec in enumerate(batch):
+                if n >= limit:
+                    break
+                sl = slice(int(nptr[s]), int(nptr[s + 1]))
+                loc = {"node_h": nh[sl], "node_view": nvb[sl],
+                       "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
+                ck = rec["inputs"]["cores"][0]["keys"]
+                cands = [CachedCand(dict_to_delta(cd), v, sig) for cd, v, sig in rec["candidates"]]
+                gi = next((i for i, c in enumerate(cands)
+                           if c.valid and c.sig is not None and c.sig == rec["gold_next_sig"]), None)
+                n += 1
+                if gi is None:
+                    continue
+                recall += 1
+                scores = rank(loc, [cands], [ck])[0]
+                if scores.numel():
+                    order = torch.argsort(scores, descending=True).tolist()
+                    gr = order.index(gi) + 1
+                    for k in ks:
+                        if gr <= k:
+                            hit[k] += 1
+    return {"val_samples": n, "val_proposal_recall": round(recall / max(n, 1), 4),
+            "val_e2e_hit": {str(k): round(hit[k] / max(n, 1), 4) for k in ks}}
+
+
 def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           epochs: int = 8, batch_size: int = 16, lr: float = 1e-3,
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
-          log_every: int = 20, ckpt_every: int = 1):
+          log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
+          resume: str = "", lr_schedule: str = "cosine"):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
@@ -80,9 +116,22 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     weights = fit_class_weights(data_dir, split, vocab)
     enc = Encoder(vocab, d_model=d_model, n_layers=n_layers).to(dev)
     prop = P.Proposer(d_model).to(dev); rank = R.Ranker(d_model).to(dev)
-    opt = torch.optim.Adam(list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters()), lr=lr)
-    history = []
-    for ep in range(epochs):
+    params = list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters())
+    opt = torch.optim.Adam(params, lr=lr)
+    sched = None
+    if lr_schedule == "cosine":
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=lr * 0.05)
+    elif lr_schedule == "step":
+        sched = torch.optim.lr_scheduler.StepLR(opt, step_size=max(epochs // 3, 1), gamma=0.5)
+    start_ep = 0; history = []
+    if resume:
+        ck = torch.load(resume, map_location=dev, weights_only=False)
+        enc.load_state_dict(ck["enc"]); prop.load_state_dict(ck["prop"]); rank.load_state_dict(ck["rank"])
+        if "opt" in ck:
+            opt.load_state_dict(ck["opt"])
+        start_ep = ck.get("epoch", -1) + 1
+        print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
+    for ep in range(start_ep, epochs):
         enc.train(); prop.train(); rank.train()
         agg = {"loss": 0.0, "gold_hit": 0, "rank_used": 0, "steps": 0, "avg_cand": 0.0}; nb = 0
         t0 = time.time()
@@ -90,25 +139,31 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
             opt.zero_grad()
             loss, st = batch_loss(enc, prop, rank, batch, weights, dev)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters()), 5.0)
+            torch.nn.utils.clip_grad_norm_(params, 5.0)
             opt.step()
             agg["loss"] += loss.detach().item(); agg["gold_hit"] += st["gold_hit"]; agg["rank_used"] += st["rank_used"]
             agg["steps"] += st["steps"]; agg["avg_cand"] += st["avg_cand"]; nb += 1
             if (bi + 1) % log_every == 0:
                 print(f"  ep{ep} batch{bi+1} loss{agg['loss']/nb:.4f} gold{agg['gold_hit']}/{agg['steps']}", flush=True)
+        if sched is not None:
+            sched.step()
         rec = {"epoch": ep, "loss": agg["loss"] / nb, "gold_hit": agg["gold_hit"],
                "rank_used": agg["rank_used"], "steps": agg["steps"],
-               "avg_cand": agg["avg_cand"] / nb, "seconds": round(time.time() - t0, 1)}
+               "avg_cand": agg["avg_cand"] / nb, "lr": opt.param_groups[0]["lr"],
+               "seconds": round(time.time() - t0, 1)}
+        if val_cache and (ep + 1) % val_every == 0:
+            rec.update(val_metric(enc, prop, rank, val_cache, dev))
         history.append(rec)
         print(f"ep{ep} loss{rec['loss']:.4f} gold命中{rec['gold_hit']}/{rec['steps']} "
-              f"rank启用{rec['rank_used']} 用时{rec['seconds']}s", flush=True)
+              f"rank启用{rec['rank_used']} lr{rec['lr']:.2e} 用时{rec['seconds']}s"
+              + (f" val召回{rec.get('val_proposal_recall')}" if val_cache else ""), flush=True)
         if (ep + 1) % ckpt_every == 0:
             torch.save({"enc": enc.state_dict(), "prop": prop.state_dict(), "rank": rank.state_dict(),
-                        "epoch": ep}, out / f"ckpt_ep{ep}.pt")
+                        "opt": opt.state_dict(), "epoch": ep}, out / f"ckpt_ep{ep}.pt")
     (out / "train_history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
-           "cache_dir": cache_dir, "mode": "batched_cached"}
+           "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule}
     (out / "train_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     return history
 
@@ -126,9 +181,14 @@ def main(argv=None) -> int:
     ap.add_argument("--n-layers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--val-cache", default="", help="缓存 val 集，训练中快速监控召回")
+    ap.add_argument("--val-every", type=int, default=1)
+    ap.add_argument("--resume", default="", help="检查点续训")
+    ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "step", "none"])
     a = ap.parse_args(argv)
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
-          a.d_model, a.n_layers, a.seed, a.device)
+          a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
+          val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule)
     return 0
 
 
