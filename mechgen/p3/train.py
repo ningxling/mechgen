@@ -24,39 +24,62 @@ from mechgen.p3 import propose as P, ranker as R, losses as L
 from mechgen.p3.encoder import Encoder
 
 
+def _iter_record(rec: Dict[str, Any], vocab: F.FeatureVocab):
+    """处理单条链记录，yield 每个 original 步 (sample, g_t)。"""
+    if rec.get("status") != "ok" or not rec.get("graph0"):
+        return
+    dds = rec.get("deltas") or []
+    if not dds:
+        return
+    g0 = dict_to_graph(rec["graph0"])
+    states = [g0]; cur = g0; ok = True
+    deltas = []
+    for dd in dds:
+        d = dict_to_delta(dd)
+        nxt, probs = C.apply_checked(cur, d, strict_valence=False)
+        if nxt is None:
+            ok = False; break
+        states.append(nxt); cur = nxt; deltas.append((d, dd.get("kind", "original")))
+    if not ok or len(states) < 2:
+        return
+    g_target = states[-1]
+    cond = rec.get("conditions")
+    for step, (d, kind) in enumerate(deltas):
+        if kind != "original":
+            continue
+        g_t = states[step]; gold_next = states[step + 1]
+        yield (B.make_sample(rec["chain_id"], step, kind, g_t, g0, g_target,
+                             cond, vocab, gold_delta=d, gold_next=gold_next,
+                             terminal_label=(step == len(deltas) - 1)), g_t)
+
+
 def iter_samples(data_dir: str, split: str, vocab: F.FeatureVocab,
-                 limit_chains: int = 0) -> Iterator[B.StepSample]:
+                 limit_chains: int = 0, sample_chains: int = 0, seed: int = 0):
+    """流式 yield (sample, g_t)。sample_chains>0 时链级蓄水池随机抽样（代表性子集）。"""
+    if sample_chains > 0:
+        import random
+        rng = random.Random(seed)
+        reservoir = []; seen = 0
+        for rec in read_split(data_dir, split):
+            if rec.get("status") != "ok" or not rec.get("graph0") or not (rec.get("deltas") or []):
+                continue
+            seen += 1
+            if len(reservoir) < sample_chains:
+                reservoir.append(rec)
+            else:
+                j = rng.randint(0, seen - 1)
+                if j < sample_chains:
+                    reservoir[j] = rec
+        for rec in reservoir:
+            yield from _iter_record(rec, vocab)
+        return
     n = 0
     for rec in read_split(data_dir, split):
         if limit_chains and n >= limit_chains:
             break
-        if rec.get("status") != "ok" or not rec.get("graph0"):
-            continue
-        dds = rec.get("deltas") or []
-        if not dds:
-            continue
-        g0 = dict_to_graph(rec["graph0"])
-        states = [g0]; cur = g0; ok = True
-        deltas = []
-        for dd in dds:
-            d = dict_to_delta(dd)
-            nxt, probs = C.apply_checked(cur, d, strict_valence=False)
-            if nxt is None:
-                ok = False; break
-            states.append(nxt); cur = nxt; deltas.append((d, dd.get("kind", "original")))
-        if not ok or len(states) < 2:
-            continue
-        g_target = states[-1]
-        cond = rec.get("conditions")
         emitted = False
-        for step, (d, kind) in enumerate(deltas):
-            if kind != "original":
-                continue
-            g_t = states[step]; gold_next = states[step + 1]
-            yield (B.make_sample(rec["chain_id"], step, kind, g_t, g0, g_target,
-                                 cond, vocab, gold_delta=d, gold_next=gold_next,
-                                 terminal_label=(step == len(deltas) - 1)), g_t)
-            emitted = True
+        for item in _iter_record(rec, vocab):
+            yield item; emitted = True
         if emitted:
             n += 1
 

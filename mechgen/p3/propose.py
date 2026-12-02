@@ -116,6 +116,18 @@ def _state_key(ae, be):
     return (atom, bond)
 
 
+def _dedup_top(pool, width):
+    seen = set(); uniq = []
+    for st in pool:
+        k = _state_key(st[0], st[1])
+        if k in seen:
+            continue
+        seen.add(k); uniq.append(st)
+        if len(uniq) >= width:
+            break
+    return uniq
+
+
 def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
                         g_t: C.Graph, cur_keys: List[str],
                         beam_width: int = 128, max_actions: int = 8,
@@ -168,15 +180,7 @@ def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
             break
         # 按平均编辑分排序（去累积分数的大Δ偏置，金标小Δ才不被大组合挤出）
         nxt.sort(key=lambda x: -(x[2] / max(len(x[0]) + len(x[1]), 1)))
-        seen = set(); uniq = []
-        for st in nxt:
-            k = _state_key(st[0], st[1])
-            if k in seen:
-                continue
-            seen.add(k); uniq.append(st)
-            if len(uniq) >= beam_width:   # L1：宽 beam 提供足够合法状态
-                break
-        beams = uniq
+        beams = _dedup_top(nxt, beam_width)
         all_states.extend(beams)
 
     # ===== L2：电荷补全——对失衡状态补一个反向电荷编辑凑成 Σ=0 =====

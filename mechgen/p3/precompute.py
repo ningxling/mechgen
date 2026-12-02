@@ -78,11 +78,12 @@ def _worker_fn(item):
 
 
 def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
-               limit_chains: int = 0, workers: int = 1, shard_size: int = 2000):
+               limit_chains: int = 0, workers: int = 1, shard_size: int = 2000,
+               sample_chains: int = 0, seed: int = 0):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     vocab = fit_vocab(data_dir, split)
     t0 = time.time(); n = 0; buf = []; idx = 0
-    src = iter_samples(data_dir, split, vocab, limit_chains)
+    src = iter_samples(data_dir, split, vocab, limit_chains, sample_chains, seed)
     if workers > 1:
         with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir)) as pool:
             for rec in pool.imap_unordered(_worker_fn, src, chunksize=8):
@@ -100,7 +101,8 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
     if buf:
         write_records(out, buf, idx); idx += 1
     man = {"source": data_dir, "split": split, "ckpt": ckpt, "steps": n,
-           "shards": idx, "workers": workers, "seconds": round(time.time() - t0, 1)}
+           "shards": idx, "workers": workers, "sample_chains": sample_chains,
+           "seed": seed, "seconds": round(time.time() - t0, 1)}
     (out / "precompute_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"预计算完成 {n} 步 {idx} 分片 用时{man['seconds']}s")
     return man
@@ -113,9 +115,12 @@ def main(argv=None) -> int:
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--split", default="train")
     ap.add_argument("--limit-chains", type=int, default=0)
+    ap.add_argument("--sample-chains", type=int, default=0, help="链级随机抽样代表性子集")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
     a = ap.parse_args(argv)
-    precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers)
+    precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers,
+               sample_chains=a.sample_chains, seed=a.seed)
     return 0
 
 
