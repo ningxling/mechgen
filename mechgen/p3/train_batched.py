@@ -162,16 +162,17 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         sched = torch.optim.lr_scheduler.StepLR(opt, step_size=max(epochs // 3, 1), gamma=0.5)
     start_ep = 0; history = []
     if resume:
-        ck = torch.load(resume, map_location=dev, weights_only=False)
+        # RNG 状态必须留在 CPU；map_location=dev 会把 ByteTensor 搬到 CUDA 导致 set_rng_state 报错
+        ck = torch.load(resume, map_location="cpu", weights_only=False)
         enc.load_state_dict(ck["enc"]); prop.load_state_dict(ck["prop"]); rank.load_state_dict(ck["rank"])
         if "opt" in ck:
             opt.load_state_dict(ck["opt"])
         if sched is not None and "sched" in ck:
             sched.load_state_dict(ck["sched"])
         if "rng" in ck:
-            torch.set_rng_state(ck["rng"])
+            torch.set_rng_state(ck["rng"].cpu())
         if dev.type == "cuda" and "cuda_rng" in ck:
-            torch.cuda.set_rng_state(ck["cuda_rng"])
+            torch.cuda.set_rng_state(ck["cuda_rng"].cpu())
         start_ep = ck.get("epoch", -1) + 1
         print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
     mem = None

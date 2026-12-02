@@ -1,0 +1,156 @@
+{
+  "steps": 512,
+  "seconds": 5.1,
+  "categories": {
+    "raw_covered": 385,
+    "cached_hit": 62,
+    "within_top96_but_cached_miss": 285,
+    "top96_truncated": 38,
+    "raw_missing": 127
+  },
+  "gold_edit_raw_rank": {
+    "<=16": 1124,
+    "<=32": 204,
+    "<=48": 86,
+    "<=96": 70,
+    "<=192": 42,
+    "<=384": 7,
+    ">384": 1
+  },
+  "missing_edit_types": {
+    "bond": 139,
+    "new_bond": 139
+  },
+  "required_top_edits_percentiles": {
+    "50": 25,
+    "75": 45,
+    "90": 92,
+    "95": 139,
+    "99": 257
+  },
+  "examples": [
+    {
+      "chain_id": "flower_new_dataset:train:L1853224",
+      "step": 0,
+      "case": "beam_or_pool",
+      "required_top_edits": 37,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L1828958",
+      "step": 0,
+      "case": "beam_or_pool",
+      "required_top_edits": 17,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L1828958",
+      "step": 1,
+      "case": "beam_or_pool",
+      "required_top_edits": 17,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0470850",
+      "step": 0,
+      "case": "beam_or_pool",
+      "required_top_edits": 45,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0470850",
+      "step": 1,
+      "case": "beam_or_pool",
+      "required_top_edits": 82,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0389333",
+      "step": 0,
+      "case": "beam_or_pool",
+      "required_top_edits": 36,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0389333",
+      "step": 2,
+      "case": "beam_or_pool",
+      "required_top_edits": 23,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0489492",
+      "step": 0,
+      "case": "raw_missing",
+      "missing": [
+        {
+          "kind": "bond",
+          "payload": [
+            "m15",
+            "m37",
+            1
+          ]
+        }
+      ],
+      "raw_edits": 1779,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0489492",
+      "step": 1,
+      "case": "beam_or_pool",
+      "required_top_edits": 10,
+      "gold_size": 4,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0489492",
+      "step": 2,
+      "case": "raw_missing",
+      "missing": [
+        {
+          "kind": "bond",
+          "payload": [
+            "m55",
+            "m84",
+            1
+          ]
+        }
+      ],
+      "raw_edits": 1779,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L1068826",
+      "step": 0,
+      "case": "raw_missing",
+      "missing": [
+        {
+          "kind": "bond",
+          "payload": [
+            "m34",
+            "m5",
+            1
+          ]
+        }
+      ],
+      "raw_edits": 1092,
+      "cached_hit": false
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L1068826",
+      "step": 1,
+      "case": "beam_or_pool",
+      "required_top_edits": 17,
+      "gold_size": 4,
+      "cached_hit": false
+    }
+  ]
+}

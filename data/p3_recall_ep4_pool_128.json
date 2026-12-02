@@ -1,0 +1,17 @@
+[
+  {
+    "name": "pool_b128_p512_e96_c16",
+    "beam": 128,
+    "pool": 512,
+    "edits": 96,
+    "center": 16,
+    "pairs": 120,
+    "n": 128,
+    "recall": 0.3516,
+    "step0_recall": 0.1875,
+    "step0_n": 48,
+    "avg_candidates": 476.5,
+    "seconds": 64.1,
+    "ms_per_step": 500.9
+  }
+]

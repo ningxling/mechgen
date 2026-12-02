@@ -1,0 +1,47 @@
+[
+  {
+    "name": "beam_b512_p512_e96_c16",
+    "beam": 512,
+    "pool": 512,
+    "edits": 96,
+    "center": 16,
+    "pairs": 120,
+    "n": 128,
+    "recall": 0.3359,
+    "step0_recall": 0.1667,
+    "step0_n": 48,
+    "avg_candidates": 473.5,
+    "seconds": 82.8,
+    "ms_per_step": 647.1
+  },
+  {
+    "name": "wide_b512_p512_e192_c16",
+    "beam": 512,
+    "pool": 512,
+    "edits": 192,
+    "center": 16,
+    "pairs": 120,
+    "n": 128,
+    "recall": 0.3125,
+    "step0_recall": 0.1667,
+    "step0_n": 48,
+    "avg_candidates": 473.5,
+    "seconds": 85.9,
+    "ms_per_step": 670.7
+  },
+  {
+    "name": "pair_b512_p512_e192_c32",
+    "beam": 512,
+    "pool": 512,
+    "edits": 192,
+    "center": 32,
+    "pairs": 496,
+    "n": 128,
+    "recall": 0.3359,
+    "step0_recall": 0.1667,
+    "step0_n": 48,
+    "avg_candidates": 479.4,
+    "seconds": 87.3,
+    "ms_per_step": 681.7
+  }
+]

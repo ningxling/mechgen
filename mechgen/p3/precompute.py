@@ -64,12 +64,16 @@ def read_cache(out: Path) -> Iterator[Dict]:
                     break
 
 
-def _init_worker(ckpt: str, data_dir: str, beam: str = "python", device: str = "cpu"):
+def _init_worker(ckpt: str, data_dir: str, beam: str = "python", device: str = "cpu",
+                 beam_width: int = 128, max_pool: int = 128, top_edits: int = 96,
+                 n_center: int = 16, top_pairs: int = 120):
     import torch
     from mechgen.p3.evaluate import load_model
     enc, prop, rank, vocab = load_model(Path(ckpt), data_dir)
+    prop.n_center = n_center; prop.top_pairs = top_pairs
     _G["enc"] = enc; _G["prop"] = prop; _G["vocab"] = vocab
     _G["beam"] = beam; _G["device"] = device
+    _G["beam_width"] = beam_width; _G["max_pool"] = max_pool; _G["top_edits"] = top_edits
 
 
 def _worker_fn(item):
@@ -78,11 +82,13 @@ def _worker_fn(item):
     b = B.collate([sample])
     eo = enc(b); po = prop(eo, b)
     ck = sample.inputs["cores"][0]["keys"]
+    kw = dict(beam_width=_G.get("beam_width", 128), max_actions=8,
+              top_edits=_G.get("top_edits", 96), max_pool=_G.get("max_pool", 128))
     if _G.get("beam") == "gpu":
         from mechgen.p3.beam_gpu import generate_candidates_gpu
-        cands = generate_candidates_gpu(po, b, g_t, ck, device=_G.get("device", "cpu"))
+        cands = generate_candidates_gpu(po, b, g_t, ck, device=_G.get("device", "cpu"), **kw)
     else:
-        cands = P.generate_candidates(po, b, g_t, ck)
+        cands = P.generate_candidates(po, b, g_t, ck, **kw)
     from mechgen.p3.losses import precompute_targets
     from mechgen.p3.ranker import Ranker
     targets = precompute_targets(g_t, sample.gold_delta, ck)
@@ -103,20 +109,24 @@ def _worker_fn(item):
 
 def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
                limit_chains: int = 0, workers: int = 1, shard_size: int = 2000,
-               sample_chains: int = 0, seed: int = 0, beam: str = "python", device: str = "cpu"):
+               sample_chains: int = 0, seed: int = 0, beam: str = "python", device: str = "cpu",
+               beam_width: int = 128, max_pool: int = 128, top_edits: int = 96,
+               n_center: int = 16, top_pairs: int = 120):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
-    vocab = fit_vocab(data_dir, split)
+    # 特征词表必须与 load_model/训练同源：始终拟合 train，不能按 val/test 重排索引
+    vocab = fit_vocab(data_dir, "train")
     t0 = time.time(); n = 0; buf = []; idx = 0
     src = iter_samples(data_dir, split, vocab, limit_chains, sample_chains, seed)
+    gen_args = (beam_width, max_pool, top_edits, n_center, top_pairs)
     if workers > 1:
-        with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir, beam, device)) as pool:
+        with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir, beam, device) + gen_args) as pool:
             for rec in pool.imap_unordered(_worker_fn, src, chunksize=8):
                 buf.append(rec); n += 1
                 if len(buf) >= shard_size:
                     write_records(out, buf, idx); idx += 1; buf = []
                     print(f"  预计算 {n} 步 …", flush=True)
     else:
-        _init_worker(ckpt, data_dir, beam, device)
+        _init_worker(ckpt, data_dir, beam, device, *gen_args)
         for item in src:
             buf.append(_worker_fn(item)); n += 1
             if len(buf) >= shard_size:
@@ -126,7 +136,9 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
         write_records(out, buf, idx); idx += 1
     man = {"source": data_dir, "split": split, "ckpt": ckpt, "steps": n,
            "shards": idx, "workers": workers, "sample_chains": sample_chains,
-           "seed": seed, "beam": beam, "device": device, "seconds": round(time.time() - t0, 1)}
+           "seed": seed, "beam": beam, "device": device, "seconds": round(time.time() - t0, 1),
+           "beam_width": beam_width, "max_pool": max_pool, "top_edits": top_edits,
+           "n_center": n_center, "top_pairs": top_pairs, "vocab_hash": vocab.content_hash()}
     (out / "precompute_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"预计算完成 {n} 步 {idx} 分片 用时{man['seconds']}s")
     return man
@@ -144,9 +156,16 @@ def main(argv=None) -> int:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--beam", default="python", choices=["python", "gpu"], help="gpu=B-lite张量beam")
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--beam-width", type=int, default=128)
+    ap.add_argument("--max-pool", type=int, default=128)
+    ap.add_argument("--top-edits", type=int, default=96)
+    ap.add_argument("--n-center", type=int, default=16)
+    ap.add_argument("--top-pairs", type=int, default=120)
     a = ap.parse_args(argv)
     precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers,
-               sample_chains=a.sample_chains, seed=a.seed, beam=a.beam, device=a.device)
+               sample_chains=a.sample_chains, seed=a.seed, beam=a.beam, device=a.device,
+               beam_width=a.beam_width, max_pool=a.max_pool, top_edits=a.top_edits,
+               n_center=a.n_center, top_pairs=a.top_pairs)
     return 0
 
 
