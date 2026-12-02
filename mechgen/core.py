@@ -17,10 +17,29 @@ import warnings
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-from rdkit import Chem
-from rdkit import RDLogger
+# rdkit 懒代理：训练只用 Graph/dict_to_graph/apply_checked（纯 Python），不触发导入；
+# to_rdkit/from_rdkit 等首次访问 Chem 时才导入。节点免 rdkit 可训练。
+class _LazyChem:
+    def __getattr__(self, name):
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog("rdApp.*")
+        g = globals(); g["Chem"] = Chem; g["RDLogger"] = RDLogger
+        ps = Chem.SmilesParserParams(); ps.removeHs = False; g["_PS_NOH"] = ps
+        return getattr(Chem, name)
+Chem = _LazyChem()
 
-RDLogger.DisableLog("rdApp.*")
+class _LazyPS:
+    def __getattr__(self, name):
+        from rdkit import Chem
+        ps = Chem.SmilesParserParams(); ps.removeHs = False
+        globals()["_PS_NOH"] = ps
+        return getattr(ps, name)
+    def __setattr__(self, name, value):
+        from rdkit import Chem
+        ps = Chem.SmilesParserParams(); ps.removeHs = False
+        globals()["_PS_NOH"] = ps
+        setattr(ps, name, value)
+_PS_NOH = _LazyPS()
 
 BondKey = Tuple[str, str]
 
@@ -359,8 +378,7 @@ def from_rdkit(mol: Chem.Mol, require_kekule: bool = True,
                  bond_dirs).canonical()
 
 
-_PS_NOH = Chem.SmilesParserParams()
-_PS_NOH.removeHs = False
+# _PS_NOH 不在模块级定义：首次访问经 __getattr__ 懒加载（removeHs=False 在那里设）
 
 
 def atoms_on_rings(g: Graph) -> set:

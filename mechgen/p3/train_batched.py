@@ -108,12 +108,19 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           epochs: int = 8, batch_size: int = 16, lr: float = 1e-3,
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
           log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
-          resume: str = "", lr_schedule: str = "cosine"):
+          resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = ""):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
-    vocab = fit_vocab(data_dir, split)
-    weights = fit_class_weights(data_dir, split, vocab)
+    if vocab_weights:
+        import pickle
+        with open(vocab_weights, "rb") as f:
+            vw = pickle.load(f)
+        vocab = vw["vocab"]; weights = vw["weights"]
+        print(f"加载预计算 vocab/weights（{vocab_weights}），跳过原始数据拟合", flush=True)
+    else:
+        vocab = fit_vocab(data_dir, split)
+        weights = fit_class_weights(data_dir, split, vocab)
     enc = Encoder(vocab, d_model=d_model, n_layers=n_layers).to(dev)
     prop = P.Proposer(d_model).to(dev); rank = R.Ranker(d_model).to(dev)
     params = list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters())
@@ -194,10 +201,12 @@ def main(argv=None) -> int:
     ap.add_argument("--val-every", type=int, default=1)
     ap.add_argument("--resume", default="", help="检查点续训")
     ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "step", "none"])
+    ap.add_argument("--vocab-weights", default="", help="预计算 vocab/weights pickle（节点免读原始数据）")
     a = ap.parse_args(argv)
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
           a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
-          val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule)
+          val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule,
+          vocab_weights=a.vocab_weights)
     return 0
 
 

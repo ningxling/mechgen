@@ -28,7 +28,13 @@ import os
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-import zstandard as zstd
+class _LazyZstd:
+    """zstandard 懒代理：训练只用 schema（纯 Python），不触发；读写 zst 时才导入。"""
+    def __getattr__(self, name):
+        import zstandard as _z
+        globals()["zstd"] = _z
+        return getattr(_z, name)
+zstd = _LazyZstd()
 
 from mechgen.p2.schema import FORMAT_VERSION, validate_record
 

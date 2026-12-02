@@ -13,8 +13,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from rdkit import Chem, RDLogger
-RDLogger.DisableLog("rdApp.*")
+class _LazyChem:
+    def __getattr__(self, name):
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog("rdApp.*")
+        g = globals(); g["Chem"] = Chem; g["RDLogger"] = RDLogger
+        return getattr(Chem, name)
+Chem = _LazyChem()
 import mechgen.core as C
 
 # 首版支持的动作类型（用户决策2）

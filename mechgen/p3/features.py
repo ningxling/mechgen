@@ -18,10 +18,26 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from rdkit import Chem, RDLogger
-RDLogger.DisableLog("rdApp.*")
 
 import mechgen.core as C
+
+# rdkit 懒代理：模块级定义代理对象（LOAD_GLOBAL 可找到），首次属性访问才导入 rdkit
+# 并把全局替换为真模块。训练只用 FeatureVocab/常量/缓存张量，不触发；节点免 rdkit 可训练。
+class _LazyChem:
+    def __getattr__(self, name):
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog("rdApp.*")
+        g = globals()
+        g["Chem"] = Chem; g["RDLogger"] = RDLogger; g["_PT"] = Chem.GetPeriodicTable()
+        return getattr(Chem, name)
+Chem = _LazyChem()
+
+class _LazyPT:
+    def __getattr__(self, name):
+        from rdkit import Chem
+        pt = Chem.GetPeriodicTable(); globals()["_PT"] = pt
+        return getattr(pt, name)
+_PT = _LazyPT()
 
 FEATURE_VERSION = "p3-features-v1"
 
@@ -35,7 +51,7 @@ ATOM_NUM_FIELDS = ["mass", "period", "group", "electronegativity", "cov_radius",
                    "crippen_logp", "crippen_mr", "tpsa", "labute_asa"]
 EDGE_CAT_FIELDS = ["order", "conjugated", "ring", "stereo", "aromatic"]
 
-_PT = Chem.GetPeriodicTable()
+# _PT 不在模块级定义：首次访问经 __getattr__ 懒加载 rdkit 周期表
 # 电负性（Pauling），代码可核对的静态表；缺失→unknown mask
 _EN = {"H": 2.20, "C": 2.55, "N": 3.04, "O": 3.44, "F": 3.98, "P": 2.19,
        "S": 2.58, "Cl": 3.16, "Br": 2.96, "I": 2.66, "B": 2.04, "Si": 1.90,

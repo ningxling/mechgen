@@ -15,7 +15,6 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterator, List
 
-import zstandard as zstd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import mechgen.core as C
@@ -32,6 +31,7 @@ def _shard_path(out: Path, idx: int) -> Path:
 
 
 def write_records(out: Path, records: List[Dict], idx: int):
+    import zstandard as zstd
     cctx = zstd.ZstdCompressor(level=3)
     with open(_shard_path(out, idx), "wb") as f:
         with cctx.stream_writer(f) as w:
@@ -40,15 +40,28 @@ def write_records(out: Path, records: List[Dict], idx: int):
 
 
 def read_cache(out: Path) -> Iterator[Dict]:
-    dctx = zstd.ZstdDecompressor()
-    for p in sorted(out.glob("cache-*.pkl.zst")):
-        with open(p, "rb") as f:
-            with dctx.stream_reader(f) as r:
-                while True:
-                    try:
-                        yield pickle.load(r)
-                    except EOFError:
-                        break
+    """读缓存分片，支持 .pkl.zst（zstandard）与 .pkl.gz（标准库 gzip，节点无 zstd 时用）。"""
+    import gzip
+    zst_files = sorted(out.glob("cache-*.pkl.zst"))
+    gz_files = sorted(out.glob("cache-*.pkl.gz"))
+    if zst_files:
+        import zstandard as zstd
+        dctx = zstd.ZstdDecompressor()
+        for p in zst_files:
+            with open(p, "rb") as f:
+                with dctx.stream_reader(f) as r:
+                    while True:
+                        try:
+                            yield pickle.load(r)
+                        except EOFError:
+                            break
+    for p in gz_files:
+        with gzip.open(p, "rb") as r:
+            while True:
+                try:
+                    yield pickle.load(r)
+                except EOFError:
+                    break
 
 
 def _init_worker(ckpt: str, data_dir: str, beam: str = "python", device: str = "cpu"):
