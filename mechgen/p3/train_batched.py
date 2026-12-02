@@ -45,29 +45,29 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
     b = B.collate(samples)
     eo = enc(b)
-    po = prop(eo, b)  # 批安全提议器：一次批前向（GPU 全速），损失按样本切片
+    po = prop(eo, b)  # 批安全提议器：一次批前向（GPU 全速）
     nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]; nptr = b["node_ptr"]
-    total = torch.zeros((), device=device)
+    records = [{"g_t": dict_to_graph(r["g_t"]), "gold_delta": dict_to_delta(r["gold_delta"]),
+                "cur_keys": r["inputs"]["cores"][0]["keys"]} for r in batch]
+    pl_mean = L.proposal_loss_batched(po, b, records, weights)  # 一次批量化提议损失
+    rank_sum = torch.zeros((), device=device)
     gold_hit = 0; rank_used = 0; ncand = 0
     for s, rec in enumerate(batch):
-        b_s = B.collate([types.SimpleNamespace(inputs=rec["inputs"], kind=rec["kind"])])
         sl = slice(int(nptr[s]), int(nptr[s + 1]))
         loc = {"node_h": nh[sl], "node_view": nvb[sl],
                "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
-        po_s = P.slice_prop_out(po, s, b)
-        g_t = dict_to_graph(rec["g_t"]); gd = dict_to_delta(rec["gold_delta"])
-        ck = rec["inputs"]["cores"][0]["keys"]
-        pl = L.proposal_loss(po_s, gd, ck, b_s, g_t, weights)
+        ck = records[s]["cur_keys"]
         cands = [CachedCand(dict_to_delta(cd), v, sig) for (cd, v, sig) in rec["candidates"]]
         ncand += len(cands)
         gi = next((i for i, c in enumerate(cands)
                    if c.valid and c.sig is not None and c.sig == rec["gold_next_sig"]), None)
         scores = rank(loc, [cands], [ck])[0]
         rl = L.rank_loss(scores, gi)
-        total = total + pl + rl["loss"]
+        rank_sum = rank_sum + rl["loss"]
         gold_hit += int(gi is not None); rank_used += int(rl["used"])
-    return total / len(batch), {"gold_hit": gold_hit, "rank_used": rank_used,
-                                "steps": len(batch), "avg_cand": ncand / len(batch)}
+    total = pl_mean + rank_sum / len(batch)
+    return total, {"gold_hit": gold_hit, "rank_used": rank_used,
+                   "steps": len(batch), "avg_cand": ncand / len(batch)}
 
 
 def val_metric(enc, prop, rank, val_cache: str, device, ks=(1, 5, 10), limit: int = 2000):
