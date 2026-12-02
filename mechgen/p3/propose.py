@@ -23,7 +23,7 @@ def _mlp(d_in, d_out, d_h=128):
 
 
 class Proposer(nn.Module):
-    def __init__(self, d_model: int = 128, top_pairs: int = 32):
+    def __init__(self, d_model: int = 128, top_pairs: int = 120, n_center: int = 16):
         super().__init__()
         self.center = _mlp(d_model, 1)
         self.charge = _mlp(d_model, len(CHARGE_CLASSES))
@@ -31,6 +31,7 @@ class Proposer(nn.Module):
         self.bond = _mlp(2 * d_model, len(ORDER_CLASSES))
         self.pair = _mlp(2 * d_model, len(ORDER_CLASSES))
         self.top_pairs = top_pairs
+        self.n_center = n_center
 
     def forward(self, enc_out: Dict[str, Any], batch: Dict[str, Any]) -> Dict[str, Any]:
         h = enc_out["node_h"]; nv = enc_out["node_view"]
@@ -55,7 +56,7 @@ class Proposer(nn.Module):
         # top 中心对的成键分数（新键候选）
         np_ = min(self.top_pairs, cur.numel())
         if np_ >= 2:
-            tc = torch.topk(center_logit, min(8, np_)).indices
+            tc = torch.topk(center_logit, min(self.n_center, np_)).indices
             pairs = [(int(a), int(b)) for ii, a in enumerate(tc) for b in tc[ii + 1:]]
             pairs = pairs[:self.top_pairs]
             if pairs:
@@ -118,7 +119,7 @@ def _state_key(ae, be):
 def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
                         g_t: C.Graph, cur_keys: List[str],
                         beam_width: int = 32, max_actions: int = 4,
-                        top_edits: int = 48, max_pool: int = 128) -> List[K.CandidateStep]:
+                        top_edits: int = 96, max_pool: int = 128) -> List[K.CandidateStep]:
     """§5.2 beam 多编辑组合：廉价扩展偏序 Δ，只对 top 池执行 apply_checked。"""
     if not cur_keys:
         return []

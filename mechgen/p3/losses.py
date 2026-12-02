@@ -37,20 +37,22 @@ def proposal_loss(prop_out: Dict[str, Any], gold_delta: C.Delta,
     dev = prop_out["center_logit"].device
     gold_atom = {k: (c, r, nh) for (k, c, r, nh) in gold_delta.atom_changes}
     gold_bond = {(min(i, j), max(i, j)): o for (i, j, o) in gold_delta.bond_changes}
-    losses = []
+    losses = []; weights = []
+    W = 10.0  # 金标项加权（类别不平衡，§6.4 类别权重）
     charge_logit = prop_out["charge_logit"]
     radical_logit = prop_out["radical_logit"]
     for ci, k in enumerate(cur_keys):
         a = g_t.atoms[k]
         gc, gr, _gnh = gold_atom.get(k, (a.charge, a.radicals, a.n_h))
+        w = W if k in gold_atom else 1.0
         if gc in CHARGE_CLASSES:
             tgt = torch.zeros(len(CHARGE_CLASSES), device=dev)
             tgt[CHARGE_CLASSES.index(gc)] = 1.0
-            losses.append(Fn.binary_cross_entropy_with_logits(charge_logit[ci], tgt))
+            losses.append(Fn.binary_cross_entropy_with_logits(charge_logit[ci], tgt)); weights.append(w)
         if gr in RADICAL_CLASSES:
             tgt = torch.zeros(len(RADICAL_CLASSES), device=dev)
             tgt[RADICAL_CLASSES.index(gr)] = 1.0
-            losses.append(Fn.binary_cross_entropy_with_logits(radical_logit[ci], tgt))
+            losses.append(Fn.binary_cross_entropy_with_logits(radical_logit[ci], tgt)); weights.append(w)
     bond_logit = prop_out.get("bond_logit")
     bond_edge = prop_out.get("bond_edge")
     ei = batch["edge_index"]
@@ -66,9 +68,32 @@ def proposal_loss(prop_out: Dict[str, Any], gold_delta: C.Delta,
                 tgt = torch.zeros(len(ORDER_CLASSES), device=dev)
                 tgt[ORDER_CLASSES.index(go)] = 1.0
                 losses.append(Fn.binary_cross_entropy_with_logits(bond_logit[j], tgt))
+                weights.append(W if key in gold_bond else 1.0)
+    # center 头：参与反应的原子→1，其余→0（pos_weight 平衡正负）
+    gold_atoms = set(gold_atom.keys())
+    for (i, j, _o) in gold_delta.bond_changes:
+        gold_atoms.add(i); gold_atoms.add(j)
+    center_logit = prop_out["center_logit"]
+    ctgt = torch.tensor([1.0 if k in gold_atoms else 0.0 for k in cur_keys], device=dev)
+    n_pos = float(ctgt.sum()); n_neg = float(len(cur_keys) - n_pos)
+    pos_w = torch.tensor(max(n_neg / max(n_pos, 1.0), 1.0), device=dev)
+    losses.append(Fn.binary_cross_entropy_with_logits(center_logit, ctgt, pos_weight=pos_w)); weights.append(1.0)
+    # pair 头：top 中心对里金标新键→order，其余→0（无键）
+    pair_logit = prop_out.get("pair_logit")
+    pair_local = prop_out.get("pair_local", [])
+    if pair_logit is not None and pair_logit.shape[0]:
+        for j, (a, b) in enumerate(pair_local):
+            ku, kv = cur_keys[a], cur_keys[b]
+            go = gold_bond.get((min(ku, kv), max(ku, kv)), 0)
+            if go in ORDER_CLASSES:
+                tgt = torch.zeros(len(ORDER_CLASSES), device=dev)
+                tgt[ORDER_CLASSES.index(go)] = 1.0
+                losses.append(Fn.binary_cross_entropy_with_logits(pair_logit[j], tgt))
+                weights.append(W if go > 0 else 1.0)
     if not losses:
         return torch.zeros((), device=dev)
-    return torch.stack(losses).mean()
+    ls = torch.stack(losses); ws = torch.tensor(weights, device=dev)
+    return (ls * ws).sum() / ws.sum()
 
 
 def find_gold_idx(candidates: List[Any], gold_next: Optional[C.Graph]) -> Optional[int]:
