@@ -166,11 +166,8 @@ def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
                 nxt.append((nae, nbe, sc + s, cs + edit_delta[idx]))
         if not nxt:
             break
-        # ===== L2：电荷平衡引导——软惩罚电荷失衡，引导 beam 趋向 Σ=0 =====
-        if charge_balance:
-            nxt.sort(key=lambda x: -(x[2] - 0.3 * abs(x[3])))
-        else:
-            nxt.sort(key=lambda x: -x[2])
+        # 按平均编辑分排序（去累积分数的大Δ偏置，金标小Δ才不被大组合挤出）
+        nxt.sort(key=lambda x: -(x[2] / max(len(x[0]) + len(x[1]), 1)))
         seen = set(); uniq = []
         for st in nxt:
             k = _state_key(st[0], st[1])
@@ -197,7 +194,7 @@ def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
     else:
         all_states = [(ae, be, sc) for (ae, be, sc, _cs) in all_states]
 
-    all_states.sort(key=lambda x: -x[2])
+    all_states.sort(key=lambda x: -(x[2] / max(len(x[0]) + len(x[1]), 1)))
     cands = []
     seen_delta = set()
     for (ae, be, sc) in all_states:
