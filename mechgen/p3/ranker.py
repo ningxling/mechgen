@@ -129,11 +129,13 @@ class Ranker(nn.Module):
         total = sum(nc)
         if total == 0:
             return [torch.zeros(0, device=dev) for _ in range(S)]
-        # 全局编辑索引（局部索引 + 样本偏移）
+        # 全局编辑索引（局部索引 + 样本偏移）；offs 一次性转 CPU 避免逐元素 GPU 同步
+        offs_cpu = offs.cpu().tolist()
         all_idx = []; lengths = []
         for s, f in enumerate(feats):
+            o = offs_cpu[s]
             for idxs in f["edit_idx"]:
-                all_idx.extend([i + int(offs[s]) for i in idxs])
+                all_idx.extend([i + o for i in idxs])
                 lengths.append(len(idxs))
         lengths_t = torch.tensor(lengths, device=dev, dtype=torch.long)
         maxl = int(lengths_t.max().item()) if total else 1
