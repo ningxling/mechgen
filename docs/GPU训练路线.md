@@ -105,7 +105,9 @@ python probes/gpu_smoke.py --device cuda   # 验 encoder 前向反向 + B-lite b
 - **先租 3h（¥1.5）试水**：头 5 分钟 `gpu_run.sh smoke` 验兼容，失败立即释放仅亏几分钱；通过则预计算(~1h)+训 ~2h **测真实每 epoch 时间** + 看 val 召回初趋势。拿到「兼容✓+速度✓」再精确算全量时长续租（脚本自动续训）。
 - **或一次到位 8–12h（¥4–6）**：跑完 128 基线（~15–30 epoch）；smoke 失败立即释放。
 - **租前确认节点 ≥8 CPU 核**：预计算 apply_checked 吃 CPU，核数决定预计算时长。
-- **问清磁盘是否跨租期保留**：保留则缓存不用重算；否则每次重算 ~1h（也便宜）。不保留时每次续租先重跑 precompute。
+- **磁盘不跨租期保留（已确认）**：每次续租须重算预计算（~1h，便宜）。**释放前务必下载 ckpt + train_history.json + eval 结果回本地**（小文件），否则训练进度全丢；缓存大不必下载（下次重算）。设闹钟在租期结束前 ~15min 下载。
+- **每次续租流程**：上传代码+源数据+上次 ckpt → 重算 precompute(~1h) → `gpu_run.sh train`（自动从上传的 ckpt 续训）→ 下载新 ckpt。
+- **全量训练租期宜长**（8–12h）：摊薄每次 ~1h 重算预计算的开销；3h 仅用于试水测速。
 - **GPU 实际速度离线不可确知**：取决于 BI-V150S 性能 + 节点 CPU，第一次租务必测速再规划。
 - **一键脚本**：`bash tools/gpu_run.sh smoke|precompute|train|all [d_model] [epochs]`；环境变量 DATA/REF_CKPT/DEVICE/WORKERS/BATCH/LR/OUT 可配；自动按 d_model 定层数/heads、自动续训、全程 tee 日志。
 
