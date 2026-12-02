@@ -118,21 +118,40 @@ def _state_key(ae, be):
 
 def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
                         g_t: C.Graph, cur_keys: List[str],
-                        beam_width: int = 32, max_actions: int = 4,
-                        top_edits: int = 96, max_pool: int = 128) -> List[K.CandidateStep]:
-    """§5.2 beam 多编辑组合：廉价扩展偏序 Δ，只对 top 池执行 apply_checked。"""
+                        beam_width: int = 128, max_actions: int = 8,
+                        top_edits: int = 96, max_pool: int = 128,
+                        charge_balance: bool = True) -> List[K.CandidateStep]:
+    """§5.2 beam 多编辑组合 + 电荷守恒治理（诊断：非法候选 100% 电荷不守恒）。
+
+    L1（charge_balance 无关，始终启用）：电荷守恒硬预筛 + 预算按合法候选计 + 宽 beam。
+    L2（charge_balance=True）：电荷平衡引导 beam + 电荷补全，让组合天然趋向 Σ电荷=0。
+    电荷守恒是 apply_checked 强制的硬律，预筛只提前拒注定非法者，不丢合法候选（非§7.8启发式剪枝）。
+    """
     if not cur_keys:
         return []
     edits = _collect_edits(prop_out, batch, g_t, cur_keys, top_edits)
     if not edits:
         return []
-    # beam 状态：atom_edits {k:(c,r,nh)}, bond_edits {(i,j):o}, 累计分数
-    beams: List[Tuple[Dict, Dict, float]] = [({}, {}, 0.0)]
-    all_states: List[Tuple[Dict, Dict, float]] = []
+
+    # 预计算每个编辑的电荷增量；按增量分组供电荷补全用（L2）
+    edit_delta: List[int] = []
+    charge_by_delta: Dict[int, List] = {}
+    for (s, kind, payload) in edits:
+        if kind == "atom":
+            k, c, r, nh = payload
+            dl = c - g_t.atoms[k].charge
+            charge_by_delta.setdefault(dl, []).append((s, k, (c, r, nh)))
+        else:
+            dl = 0
+        edit_delta.append(dl)
+
+    # beam 状态：(atom_edits, bond_edits, 累计分数, 运行电荷和)
+    beams = [({}, {}, 0.0, 0)]
+    all_states = []
     for _depth in range(max_actions):
-        nxt: List[Tuple[Dict, Dict, float]] = []
-        for (ae, be, sc) in beams:
-            for (s, kind, payload) in edits:
+        nxt = []
+        for (ae, be, sc, cs) in beams:
+            for idx, (s, kind, payload) in enumerate(edits):
                 if kind == "atom":
                     k, c, r, nh = payload
                     if k in ae:
@@ -144,24 +163,48 @@ def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
                     if key in be:
                         continue
                     nae = ae; nbe = dict(be); nbe[key] = (i, j, o)
-                nxt.append((nae, nbe, sc + s))
+                nxt.append((nae, nbe, sc + s, cs + edit_delta[idx]))
         if not nxt:
             break
-        nxt.sort(key=lambda x: -x[2])
+        # ===== L2：电荷平衡引导——软惩罚电荷失衡，引导 beam 趋向 Σ=0 =====
+        if charge_balance:
+            nxt.sort(key=lambda x: -(x[2] - 0.3 * abs(x[3])))
+        else:
+            nxt.sort(key=lambda x: -x[2])
         seen = set(); uniq = []
         for st in nxt:
             k = _state_key(st[0], st[1])
             if k in seen:
                 continue
             seen.add(k); uniq.append(st)
-            if len(uniq) >= beam_width:
+            if len(uniq) >= beam_width:   # L1：宽 beam 提供足够合法状态
                 break
         beams = uniq
         all_states.extend(beams)
+
+    # ===== L2：电荷补全——对失衡状态补一个反向电荷编辑凑成 Σ=0 =====
+    if charge_balance:
+        completed = []
+        for (ae, be, sc, cs) in all_states:
+            if cs == 0:
+                completed.append((ae, be, sc))
+            else:
+                for (s, k, crn) in charge_by_delta.get(-cs, [])[:3]:
+                    if k not in ae:
+                        nae = dict(ae); nae[k] = crn
+                        completed.append((nae, be, sc + s))
+        all_states = completed
+    else:
+        all_states = [(ae, be, sc) for (ae, be, sc, _cs) in all_states]
+
     all_states.sort(key=lambda x: -x[2])
     cands = []
     seen_delta = set()
     for (ae, be, sc) in all_states:
+        # ===== L1：电荷守恒硬预筛（Σ电荷变化≠0 注定非法，apply 前跳过）=====
+        csum = sum(c - g_t.atoms[k].charge for k, (c, r, nh) in ae.items())
+        if csum != 0:
+            continue
         k = _state_key(ae, be)
         if k in seen_delta:
             continue
@@ -169,7 +212,10 @@ def generate_candidates(prop_out: Dict[str, Any], batch: Dict[str, Any],
         atom_edits = [(kk, c, r, nh) for kk, (c, r, nh) in ae.items()]
         bond_edits = list(be.values())
         d = K.assemble_delta(atom_edits, bond_edits)
-        cands.append(K.execute_candidate(g_t, d))
-        if len(cands) >= max_pool:
-            break
+        c = K.execute_candidate(g_t, d)
+        # ===== L1：预算按合法候选计（凑满 max_pool 个合法，而非执行 max_pool 个原始）=====
+        if c.valid:
+            cands.append(c)
+            if len(cands) >= max_pool:
+                break
     return K.dedup_candidates(cands)

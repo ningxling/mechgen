@@ -42,21 +42,25 @@ def load_model(ckpt_path: Path, data_dir: str, vocab_chains: int = 300):
 
 
 def evaluate(data_dir: str, ckpt_path: Path, split: str = "val",
-             limit_chains: int = 64, ks=(1, 5, 10), pool_ks=(32, 64, 128)) -> Dict[str, Any]:
+             limit_chains: int = 64, ks=(1, 5, 10), pool_ks=(32, 64, 128),
+             max_actions: int = 8) -> Dict[str, Any]:
     enc, prop, rank, vocab = load_model(ckpt_path, data_dir)
     n = 0
     prop_recall = {k: 0 for k in pool_ks}
     oracle_rank = {k: 0 for k in ks}
     e2e_hit = {k: 0 for k in ks}
-    n_cand_tot = 0; n_illegal = 0; n_raw = 0; n_dedup = 0
+    n_cand_tot = 0; n_illegal = 0; n_raw = 0; n_dedup = 0; n_trunc = 0
     with torch.no_grad():
         for sample, g_t in iter_samples(data_dir, split, vocab, limit_chains):
             b = B.collate([sample])
             eo = enc(b); po = prop(eo, b)
             ck = sample.inputs["cores"][0]["keys"]
-            cands = P.generate_candidates(po, b, g_t, ck)
+            cands = P.generate_candidates(po, b, g_t, ck, max_actions=max_actions)
             n += 1; n_cand_tot += len(cands)
             n_illegal += sum(not c.valid for c in cands)
+            gs = sample.gold_delta.size()[0] + sample.gold_delta.size()[1]
+            if gs > max_actions:
+                n_trunc += 1  # §5.3：金标超 max_actions 被截断，须报告
             valid = [c for c in cands if c.valid]
             # Proposal Recall@K（clean，不注入）
             gi = L.find_gold_idx(cands, sample.gold_next)
@@ -89,6 +93,8 @@ def evaluate(data_dir: str, ckpt_path: Path, split: str = "val",
         "end_to_end_hit@k": {str(k): round(e2e_hit[k] / max(n, 1), 4) for k in ks},
         "avg_candidates": round(n_cand_tot / max(n, 1), 1),
         "illegal_rate": round(n_illegal / max(n_cand_tot, 1), 4),
+        "max_actions": max_actions,
+        "gold_truncation_rate": round(n_trunc / max(n, 1), 4),
     }
     return res
 
