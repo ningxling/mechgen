@@ -49,19 +49,41 @@ class Ranker(nn.Module):
         nv = enc_out["node_view"]; ns = enc_out["node_sample"]
         scores = []
         for s, cands in enumerate(candidates):
+            if not cands:
+                scores.append(torch.zeros(0, device=pool.device)); continue
             cur_idx = torch.where((nv == 0) & (ns == s))[0]
-            # 当前视图节点 h（按 cur_keys 顺序）
             ck = cur_keys_per_sample[s]
-            key_to_idx = {k: int(cur_idx[i]) for i, k in enumerate(ck)}
             h_cur = node_h[cur_idx]
             local_key = {k: i for i, k in enumerate(ck)}
-            pt, p0, ptgt = pool[s, 0], pool[s, 1], pool[s, 2]
-            cs = []
+            # 向量化：收集每候选的被修改节点索引 + 规模特征，一次 MLP 批打分
+            idx_lists = []; stats = []; valid = []
             for c in cands:
-                if not c.valid:
-                    cs.append(torch.tensor(-1e9, device=pool.device))
-                    continue
-                ce = self.candidate_embed(c.delta, h_cur, ck, local_key)
-                cs.append(self.score(torch.cat([pt, p0, ptgt, ce])).squeeze(-1))
-            scores.append(torch.stack(cs) if cs else torch.zeros(0, device=pool.device))
+                idxs = [local_key[k] for (k, *_r) in c.delta.atom_changes if k in local_key]
+                for (i, j, _o) in c.delta.bond_changes:
+                    if i in local_key:
+                        idxs.append(local_key[i])
+                    if j in local_key:
+                        idxs.append(local_key[j])
+                idx_lists.append(idxs)
+                na, nb = c.delta.size()
+                stats.append([na, nb, na + nb, len(c.delta.added_atoms),
+                              len(c.delta.removed_atoms), float(bool(c.delta.stereo_changes))])
+                valid.append(c.valid)
+            n = len(cands); maxl = max((len(x) for x in idx_lists), default=1) or 1
+            pad = torch.zeros(n, maxl, dtype=torch.long, device=pool.device)
+            msk = torch.zeros(n, maxl, device=pool.device)
+            for i, idxs in enumerate(idx_lists):
+                if idxs:
+                    pad[i, :len(idxs)] = torch.tensor(idxs, device=pool.device)
+                    msk[i, :len(idxs)] = 1.0
+            gathered = h_cur[pad]
+            edit = (gathered * msk.unsqueeze(-1)).sum(1) / msk.sum(1).clamp(min=1).unsqueeze(-1)
+            stat = torch.tensor(stats, dtype=torch.float, device=pool.device)
+            ce = self.edit_proj(torch.cat([edit, stat], dim=-1))
+            pt, p0, ptgt = pool[s, 0], pool[s, 1], pool[s, 2]
+            poolb = torch.cat([pt, p0, ptgt]).unsqueeze(0).expand(n, -1)
+            sc = self.score(torch.cat([poolb, ce], dim=-1)).squeeze(-1)
+            vmask = torch.tensor(valid, device=pool.device)
+            sc = torch.where(vmask, sc, torch.full_like(sc, -1e9))
+            scores.append(sc)
         return scores

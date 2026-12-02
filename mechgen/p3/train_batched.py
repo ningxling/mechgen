@@ -1,0 +1,136 @@
+# -*- coding: utf-8 -*-
+"""P3 批处理训练：读预计算缓存（纯 torch，无 RDKit），编码器批处理 + 提议/排序按样本切片。
+
+候选池离线预计算（RDKit 只跑一次），训练循环只做 torch 前向/反向 → GPU 友好。
+正确性：编码器批安全（MP 边样本内/cross-attn 逐样本）；提议 pair 头跨样本会错配，故按样本切片。
+"""
+from __future__ import annotations
+import argparse
+import json
+import sys
+import time
+import types
+from pathlib import Path
+from typing import Any, Dict, List
+
+import torch
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import mechgen.core as C
+from mechgen.p2.schema import dict_to_graph, dict_to_delta
+from mechgen.p3 import batching as B, propose as P, ranker as R, losses as L
+from mechgen.p3.encoder import Encoder
+from mechgen.p3.precompute import read_cache
+from mechgen.p3.train import fit_vocab, fit_class_weights
+
+
+class CachedCand:
+    __slots__ = ("delta", "valid", "sig")
+
+    def __init__(self, delta, valid, sig):
+        self.delta = delta; self.valid = valid; self.sig = sig
+
+
+def iter_batches(cache_dir: Path, batch_size: int):
+    buf = []
+    for rec in read_cache(cache_dir):
+        buf.append(rec)
+        if len(buf) >= batch_size:
+            yield buf; buf = []
+    if buf:
+        yield buf
+
+
+def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
+    samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
+    b = B.collate(samples)
+    eo = enc(b)
+    nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]; nptr = b["node_ptr"]
+    total = torch.zeros((), device=device)
+    gold_hit = 0; rank_used = 0; ncand = 0
+    for s, rec in enumerate(batch):
+        b_s = B.collate([types.SimpleNamespace(inputs=rec["inputs"], kind=rec["kind"])])
+        sl = slice(int(nptr[s]), int(nptr[s + 1]))
+        loc = {"node_h": nh[sl], "node_view": nvb[sl],
+               "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
+        po_s = prop(loc, b_s)
+        g_t = dict_to_graph(rec["g_t"]); gd = dict_to_delta(rec["gold_delta"])
+        ck = rec["inputs"]["cores"][0]["keys"]
+        pl = L.proposal_loss(po_s, gd, ck, b_s, g_t, weights)
+        cands = [CachedCand(dict_to_delta(cd), v, sig) for (cd, v, sig) in rec["candidates"]]
+        ncand += len(cands)
+        gi = next((i for i, c in enumerate(cands)
+                   if c.valid and c.sig is not None and c.sig == rec["gold_next_sig"]), None)
+        scores = rank(loc, [cands], [ck])[0]
+        rl = L.rank_loss(scores, gi)
+        total = total + pl + rl["loss"]
+        gold_hit += int(gi is not None); rank_used += int(rl["used"])
+    return total / len(batch), {"gold_hit": gold_hit, "rank_used": rank_used,
+                                "steps": len(batch), "avg_cand": ncand / len(batch)}
+
+
+def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
+          epochs: int = 8, batch_size: int = 16, lr: float = 1e-3,
+          d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
+          log_every: int = 20, ckpt_every: int = 1):
+    torch.manual_seed(seed)
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    dev = torch.device(device)
+    vocab = fit_vocab(data_dir, split)
+    weights = fit_class_weights(data_dir, split, vocab)
+    enc = Encoder(vocab, d_model=d_model, n_layers=n_layers).to(dev)
+    prop = P.Proposer(d_model).to(dev); rank = R.Ranker(d_model).to(dev)
+    opt = torch.optim.Adam(list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters()), lr=lr)
+    history = []
+    for ep in range(epochs):
+        enc.train(); prop.train(); rank.train()
+        agg = {"loss": 0.0, "gold_hit": 0, "rank_used": 0, "steps": 0, "avg_cand": 0.0}; nb = 0
+        t0 = time.time()
+        for bi, batch in enumerate(iter_batches(Path(cache_dir), batch_size)):
+            opt.zero_grad()
+            loss, st = batch_loss(enc, prop, rank, batch, weights, dev)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters()), 5.0)
+            opt.step()
+            agg["loss"] += loss.detach().item(); agg["gold_hit"] += st["gold_hit"]; agg["rank_used"] += st["rank_used"]
+            agg["steps"] += st["steps"]; agg["avg_cand"] += st["avg_cand"]; nb += 1
+            if (bi + 1) % log_every == 0:
+                print(f"  ep{ep} batch{bi+1} loss{agg['loss']/nb:.4f} gold{agg['gold_hit']}/{agg['steps']}", flush=True)
+        rec = {"epoch": ep, "loss": agg["loss"] / nb, "gold_hit": agg["gold_hit"],
+               "rank_used": agg["rank_used"], "steps": agg["steps"],
+               "avg_cand": agg["avg_cand"] / nb, "seconds": round(time.time() - t0, 1)}
+        history.append(rec)
+        print(f"ep{ep} loss{rec['loss']:.4f} gold命中{rec['gold_hit']}/{rec['steps']} "
+              f"rank启用{rec['rank_used']} 用时{rec['seconds']}s", flush=True)
+        if (ep + 1) % ckpt_every == 0:
+            torch.save({"enc": enc.state_dict(), "prop": prop.state_dict(), "rank": rank.state_dict(),
+                        "epoch": ep}, out / f"ckpt_ep{ep}.pt")
+    (out / "train_history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
+           "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
+           "cache_dir": cache_dir, "mode": "batched_cached"}
+    (out / "train_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    return history
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cache", required=True)
+    ap.add_argument("--data", default=str(ROOT / "data" / "flower_minimized_v1"))
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--split", default="train")
+    ap.add_argument("--epochs", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--d-model", type=int, default=48)
+    ap.add_argument("--n-layers", type=int, default=2)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--device", default="cpu")
+    a = ap.parse_args(argv)
+    train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
+          a.d_model, a.n_layers, a.seed, a.device)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

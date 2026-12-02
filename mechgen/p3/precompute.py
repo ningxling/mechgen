@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""P3 候选预计算管线：离线缓存输入张量+合法候选池+金标（RDKit 只跑一次）。
+
+候选合法性与模型无关 → 用参考模型生成池一次缓存；训练读缓存纯 torch（GPU 快）。
+缓存记录：inputs(张量) + g_t + gold_delta + gold_next_sig + candidates[(delta,valid,next_sig)]。
+multiprocessing 并行（CPU 多核），流式写盘有界内存。
+"""
+from __future__ import annotations
+import argparse
+import json
+import multiprocessing as mp
+import pickle
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, Iterator, List
+
+import zstandard as zstd
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import mechgen.core as C
+from mechgen.p2.schema import graph_to_dict, delta_to_dict
+from mechgen.p3 import batching as B, propose as P
+from mechgen.p3.encoder import Encoder
+from mechgen.p3.train import fit_vocab, iter_samples
+
+_G = {}
+
+
+def _shard_path(out: Path, idx: int) -> Path:
+    return out / f"cache-{idx:05d}.pkl.zst"
+
+
+def write_records(out: Path, records: List[Dict], idx: int):
+    cctx = zstd.ZstdCompressor(level=3)
+    with open(_shard_path(out, idx), "wb") as f:
+        with cctx.stream_writer(f) as w:
+            for r in records:
+                pickle.dump(r, w, protocol=4)
+
+
+def read_cache(out: Path) -> Iterator[Dict]:
+    dctx = zstd.ZstdDecompressor()
+    for p in sorted(out.glob("cache-*.pkl.zst")):
+        with open(p, "rb") as f:
+            with dctx.stream_reader(f) as r:
+                while True:
+                    try:
+                        yield pickle.load(r)
+                    except EOFError:
+                        break
+
+
+def _init_worker(ckpt: str, data_dir: str):
+    import torch
+    from mechgen.p3.evaluate import load_model
+    enc, prop, rank, vocab = load_model(Path(ckpt), data_dir)
+    _G["enc"] = enc; _G["prop"] = prop; _G["vocab"] = vocab
+
+
+def _worker_fn(item):
+    sample, g_t = item
+    enc = _G["enc"]; prop = _G["prop"]
+    b = B.collate([sample])
+    eo = enc(b); po = prop(eo, b)
+    ck = sample.inputs["cores"][0]["keys"]
+    cands = P.generate_candidates(po, b, g_t, ck)
+    return {
+        "chain_id": sample.chain_id, "step": sample.step, "kind": sample.kind,
+        "inputs": sample.inputs,
+        "g_t": graph_to_dict(g_t),
+        "gold_delta": delta_to_dict(sample.gold_delta),
+        "gold_next_sig": sample.gold_next.signature() if sample.gold_next else None,
+        "candidates": [(delta_to_dict(c.delta), bool(c.valid),
+                        c.next_state.signature() if c.next_state else None)
+                       for c in cands],
+    }
+
+
+def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
+               limit_chains: int = 0, workers: int = 1, shard_size: int = 2000):
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    vocab = fit_vocab(data_dir, split)
+    t0 = time.time(); n = 0; buf = []; idx = 0
+    src = iter_samples(data_dir, split, vocab, limit_chains)
+    if workers > 1:
+        with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir)) as pool:
+            for rec in pool.imap_unordered(_worker_fn, src, chunksize=8):
+                buf.append(rec); n += 1
+                if len(buf) >= shard_size:
+                    write_records(out, buf, idx); idx += 1; buf = []
+                    print(f"  预计算 {n} 步 …", flush=True)
+    else:
+        _init_worker(ckpt, data_dir)
+        for item in src:
+            buf.append(_worker_fn(item)); n += 1
+            if len(buf) >= shard_size:
+                write_records(out, buf, idx); idx += 1; buf = []
+                print(f"  预计算 {n} 步 …", flush=True)
+    if buf:
+        write_records(out, buf, idx); idx += 1
+    man = {"source": data_dir, "split": split, "ckpt": ckpt, "steps": n,
+           "shards": idx, "workers": workers, "seconds": round(time.time() - t0, 1)}
+    (out / "precompute_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"预计算完成 {n} 步 {idx} 分片 用时{man['seconds']}s")
+    return man
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=str(ROOT / "data" / "flower_minimized_v1"))
+    ap.add_argument("--out", default=str(ROOT / "data" / "p3_cache_train"))
+    ap.add_argument("--ckpt", required=True)
+    ap.add_argument("--split", default="train")
+    ap.add_argument("--limit-chains", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=1)
+    a = ap.parse_args(argv)
+    precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
