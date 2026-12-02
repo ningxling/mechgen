@@ -34,41 +34,68 @@ class Proposer(nn.Module):
         self.n_center = n_center
 
     def forward(self, enc_out: Dict[str, Any], batch: Dict[str, Any]) -> Dict[str, Any]:
-        h = enc_out["node_h"]; nv = enc_out["node_view"]
+        h = enc_out["node_h"]; nv = enc_out["node_view"]; ns = enc_out["node_sample"]
         dev = h.device
         ei = torch.as_tensor(batch["edge_index"], dtype=torch.long, device=dev)
+        es = torch.as_tensor(batch.get("edge_sample", torch.zeros(ei.shape[1])), dtype=torch.long, device=dev)
         cur = torch.where(nv == 0)[0]
+        cur_sample = ns[cur]
         center_logit = self.center(h[cur]).squeeze(-1)
         out = {
-            "cur_idx": cur,
+            "cur_idx": cur, "cur_sample": cur_sample,
             "center_logit": center_logit,
             "charge_logit": self.charge(h[cur]),
             "radical_logit": self.radical(h[cur]),
         }
         ev = torch.as_tensor(batch.get("edge_view", torch.zeros(ei.shape[1])), dtype=torch.long, device=dev)
         cur_e = torch.where(ev == 0)[0]
-        out["bond_edge"] = cur_e
+        out["bond_edge"] = cur_e; out["bond_sample"] = es[cur_e]
         if cur_e.numel() and ei.shape[1]:
             u, v = ei[0, cur_e], ei[1, cur_e]
             out["bond_logit"] = self.bond(torch.cat([h[u], h[v]], dim=-1))
         else:
             out["bond_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
-        # top 中心对的成键分数（新键候选）
-        np_ = min(self.top_pairs, cur.numel())
-        if np_ >= 2:
-            tc = torch.topk(center_logit, min(self.n_center, np_)).indices
+        # 批安全 pair 头：逐样本选 top 中心成对（跨样本会错配分子），pair MLP 批处理
+        bs = int(batch["batch_size"])
+        pair_local = []; pair_sample = []; pu_list = []; pv_list = []
+        for s in range(bs):
+            scur = torch.where(cur_sample == s)[0]
+            if scur.numel() < 2:
+                continue
+            # round 到 1e-5 抹掉批 matmul FP 噪声，使 topk 选中心批/单一致（噪声级分差无化学意义）
+            cs_r = (center_logit[scur] * 1e5).round() / 1e5
+            tc = torch.topk(cs_r, min(self.n_center, scur.numel())).indices
             pairs = [(int(a), int(b)) for ii, a in enumerate(tc) for b in tc[ii + 1:]]
             pairs = pairs[:self.top_pairs]
-            if pairs:
-                pu = torch.tensor([cur[a] for a, b in pairs], device=dev)
-                pv = torch.tensor([cur[b] for a, b in pairs], device=dev)
-                out["pair_local"] = pairs
-                out["pair_logit"] = self.pair(torch.cat([h[pu], h[pv]], dim=-1))
-            else:
-                out["pair_local"] = []; out["pair_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
+            for (a, b) in pairs:
+                pair_local.append((a, b)); pair_sample.append(s)
+                pu_list.append(int(cur[scur[a]])); pv_list.append(int(cur[scur[b]]))
+        out["pair_local"] = pair_local
+        out["pair_sample"] = torch.tensor(pair_sample, dtype=torch.long, device=dev)
+        if pu_list:
+            pu = torch.tensor(pu_list, device=dev); pv = torch.tensor(pv_list, device=dev)
+            out["pair_logit"] = self.pair(torch.cat([h[pu], h[pv]], dim=-1))
         else:
-            out["pair_local"] = []; out["pair_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
+            out["pair_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
         return out
+
+
+def slice_prop_out(prop_out: Dict[str, Any], s: int, batch: Dict[str, Any]) -> Dict[str, Any]:
+    """从批安全 prop_out 切出样本 s 的单样本旧格式（供 proposal_loss/_collect_edits 复用）。"""
+    cm = prop_out["cur_sample"] == s
+    bm = prop_out["bond_sample"] == s
+    pm = prop_out["pair_sample"] == s
+    bond_edge_local = prop_out["bond_edge"][bm] - int(batch["edge_ptr"][s])
+    pidx = torch.where(pm)[0].tolist()
+    return {
+        "center_logit": prop_out["center_logit"][cm],
+        "charge_logit": prop_out["charge_logit"][cm],
+        "radical_logit": prop_out["radical_logit"][cm],
+        "bond_edge": bond_edge_local,
+        "bond_logit": prop_out["bond_logit"][bm],
+        "pair_local": [prop_out["pair_local"][i] for i in pidx],
+        "pair_logit": prop_out["pair_logit"][pm],
+    }
 
 
 def _collect_edits(prop_out, batch, g_t, cur_keys, top_edits=48):

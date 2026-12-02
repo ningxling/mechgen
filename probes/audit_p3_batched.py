@@ -79,6 +79,32 @@ def main():
         assert dt < 0.05, f"每步{dt*1000:.0f}ms 仍偏慢（应远低于221ms）"
     check("无 RDKit 提速（每步<50ms）", t_no_rdkit_speed)
 
+    def t_proposer_batch_safe():
+        from mechgen.p3 import candidate as K
+        enc = Encoder(vocab, d_model=48, n_layers=2); prop = P.Proposer(48)
+        enc.eval(); prop.eval()
+        samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in recs[:4]]
+        b = B.collate(samples)
+        jacs = []
+        with torch.no_grad():
+            eo = enc(b); po = prop(eo, b)
+            for s, r in enumerate(recs[:4]):
+                bs = B.collate([types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"])])
+                pos = prop(enc(bs), bs)
+                sl = P.slice_prop_out(po, s, b)
+                for key in ("center_logit", "charge_logit", "radical_logit", "bond_logit"):
+                    assert torch.allclose(sl[key], pos[key], atol=1e-4), f"样本{s} {key} 批/单不一致"
+                # 候选池级等价（raw pair 的 topk 同分微翻转经合法性过滤后收敛）
+                gt = dict_to_graph(r["g_t"]); ck = r["inputs"]["cores"][0]["keys"]
+                cb = P.generate_candidates(sl, bs, gt, ck)
+                cs_ = P.generate_candidates(pos, bs, gt, ck)
+                kb = set(K.canonical_delta_key(c.delta) for c in cb)
+                ks = set(K.canonical_delta_key(c.delta) for c in cs_)
+                jacs.append(len(kb & ks) / len(kb | ks) if (kb | ks) else 1.0)
+        avg = sum(jacs) / len(jacs)
+        assert avg > 0.9, f"候选池平均 Jaccard {avg:.3f} 过低（{[round(j,3) for j in jacs]}）"
+    check("提议器批安全（logits一致+候选池平均Jaccard>0.9）", t_proposer_batch_safe)
+
     print("\n" + "=" * 56)
     print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")
     print("=" * 56)
