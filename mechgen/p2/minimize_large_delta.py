@@ -127,17 +127,26 @@ def improve_mapping_gated(rg: C.Graph, pg: C.Graph, d0: C.Delta,
     return s0, best, swaps, eligible
 
 
-def minimize_step(rg: C.Graph, pg: C.Graph) -> Dict[str, Any]:
+def minimize_step(rg: C.Graph, pg: C.Graph, use_gate: bool = True) -> Dict[str, Any]:
     d0 = C.diff(rg, pg)
-    s0, smin, swaps, eligible = improve_mapping_gated(rg, pg, d0)
-    # 无约束最小化（对照，量化被闸门拒绝的反应中心改善）
-    _, s_uncon, _ = improve_mapping(rg, pg, d0)
+    if use_gate:
+        s0, smin, swaps, eligible = improve_mapping_gated(rg, pg, d0)
+    else:
+        s0, smin, swaps = improve_mapping(rg, pg, d0)
+        eligible = set()
+    # 对照另一模式
+    if use_gate:
+        _, s_uncon, _ = improve_mapping(rg, pg, d0)
+        rejected = smin - s_uncon
+    else:
+        _, s_gated, _, _ = improve_mapping_gated(rg, pg, d0)
+        rejected = s_gated - smin   # 无闸门比闸门多减的（反应中心）
     heavy_swaps = [(a, b) for (a, b) in swaps if pg.atoms.get(a) and pg.atoms[a].elem != "H"]
     return {
         "delta_original": s0, "delta_minimized": smin, "gain": s0 - smin,
-        "delta_unconstrained": s_uncon, "rejected_reaction_center_gain": smin - s_uncon,
         "swaps": swaps, "heavy_swaps": heavy_swaps,
-        "n_spectator_eligible": len(eligible),
+        "rejected_reaction_center_gain": rejected,
+        "n_spectator_eligible": len(eligible), "use_gate": use_gate,
     }
 
 

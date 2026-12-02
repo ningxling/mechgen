@@ -35,18 +35,18 @@ def _load_step(data_dir: Path, split: str, chain_id: str, step: int):
     return None
 
 
-def render_case(data_dir, split, chain_id, step, out_dir, tag) -> Dict:
+def render_case(data_dir, split, chain_id, step, out_dir, tag, use_gate=True) -> Dict:
     loaded = _load_step(data_dir, split, chain_id, step)
     if loaded is None:
         return {"ok": False, "reason": "load_fail"}
     rec, rg, pg = loaded
     d0 = C.diff(rg, pg)
-    s0, smin, swaps, eligible = improve_mapping_gated(rg, pg, d0)
+    res = minimize_step(rg, pg, use_gate=use_gate)
+    swaps = res["swaps"]
     pg_min = pg
     for (a, b) in swaps:
         pg_min = _swap_labels(pg_min, a, b)
     d_min = C.diff(rg, pg_min)
-    res = minimize_step(rg, pg)
     cdir = out_dir / tag
     save_pair(rg, d0, pg, cdir / "orig", "orig")
     save_pair(rg, d_min, pg_min, cdir / "min", "min")
@@ -55,9 +55,11 @@ def render_case(data_dir, split, chain_id, step, out_dir, tag) -> Dict:
         "ok": True, "chain_id": chain_id, "step": step,
         "source_chain_num": (rec.get("provenance") or {}).get("source_chain_num"),
         "status": rec.get("status"),
-        "delta_original": s0, "delta_minimized": _size(d_min), "gain": s0 - _size(d_min),
+        "delta_original": res["delta_original"], "delta_minimized": _size(d_min),
+        "gain": res["delta_original"] - _size(d_min),
         "swaps": swaps, "heavy_swaps": heavy,
         "rejected_reaction_center_gain": res["rejected_reaction_center_gain"],
+        "use_gate": use_gate,
         "images": {
             "orig_breaking": f"{tag}/orig/orig_C_breaking.png",
             "orig_forming": f"{tag}/orig/orig_D_forming.png",
