@@ -79,7 +79,7 @@ def step_loss(enc, prop, rank, sample: B.StepSample, g_t: C.Graph):
     scores = rank(eo, [cands], [ck])[0]
     gi = L.find_gold_idx(cands, sample.gold_next)
     rl = L.rank_loss(scores, gi)
-    pl = L.proposal_loss(po, sample.gold_delta, ck, b)
+    pl = L.proposal_loss(po, sample.gold_delta, ck, b, g_t)
     return rl["loss"] + pl, {"rank_used": int(rl["used"]), "n_cand": len(cands),
                              "gold_hit": int(gi is not None)}
 

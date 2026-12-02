@@ -59,6 +59,7 @@ class Ranker(nn.Module):
             cs = []
             for c in cands:
                 if not c.valid:
+                    cs.append(torch.tensor(-1e9, device=pool.device))
                     continue
                 ce = self.candidate_embed(c.delta, h_cur, ck, local_key)
                 cs.append(self.score(torch.cat([pt, p0, ptgt, ce])).squeeze(-1))

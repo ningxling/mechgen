@@ -70,7 +70,7 @@ def main():
             gi = L.find_gold_idx(cands, nxt)
             rl = L.rank_loss(scores, gi)
             n_rank_used += int(rl["used"])
-            pl = L.proposal_loss(po, d0, ck, b)
+            pl = L.proposal_loss(po, d0, ck, b, g_t)
             total = total + rl["loss"] + pl
         assert torch.isfinite(total), "总损失 NaN/Inf"
         total.backward()

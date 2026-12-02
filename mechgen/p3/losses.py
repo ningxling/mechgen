@@ -27,43 +27,45 @@ def rank_loss(scores: torch.Tensor, gold_idx: Optional[int]) -> Dict[str, Any]:
 
 
 def proposal_loss(prop_out: Dict[str, Any], gold_delta: C.Delta,
-                  cur_keys: List[str], batch: Dict[str, Any]) -> torch.Tensor:
-    """提议辅助：对金标涉及的原子/键头做集合式多标签 BCE。"""
+                  cur_keys: List[str], batch: Dict[str, Any],
+                  g_t: C.Graph) -> torch.Tensor:
+    """提议辅助：集合式多标签 BCE，训练**所有**原子/键。
+
+    金标原子/键→金标新值；非金标→当前值（无变化），压制随机噪声编辑（§6.4 负例）。
+    gold action 按 (节点,字段,新值) 匹配，不依赖编辑顺序。
+    """
     dev = prop_out["center_logit"].device
-    key_to_idx = {k: i for i, k in enumerate(cur_keys)}
+    gold_atom = {k: (c, r, nh) for (k, c, r, nh) in gold_delta.atom_changes}
+    gold_bond = {(min(i, j), max(i, j)): o for (i, j, o) in gold_delta.bond_changes}
     losses = []
     charge_logit = prop_out["charge_logit"]
     radical_logit = prop_out["radical_logit"]
-    for (k, c, r, nh) in gold_delta.atom_changes:
-        if k not in key_to_idx:
-            continue
-        idx = key_to_idx[k]
-        if c in CHARGE_CLASSES:
+    for ci, k in enumerate(cur_keys):
+        a = g_t.atoms[k]
+        gc, gr, _gnh = gold_atom.get(k, (a.charge, a.radicals, a.n_h))
+        if gc in CHARGE_CLASSES:
             tgt = torch.zeros(len(CHARGE_CLASSES), device=dev)
-            tgt[CHARGE_CLASSES.index(c)] = 1.0
-            losses.append(Fn.binary_cross_entropy_with_logits(charge_logit[idx], tgt))
-        if r in RADICAL_CLASSES:
+            tgt[CHARGE_CLASSES.index(gc)] = 1.0
+            losses.append(Fn.binary_cross_entropy_with_logits(charge_logit[ci], tgt))
+        if gr in RADICAL_CLASSES:
             tgt = torch.zeros(len(RADICAL_CLASSES), device=dev)
-            tgt[RADICAL_CLASSES.index(r)] = 1.0
-            losses.append(Fn.binary_cross_entropy_with_logits(radical_logit[idx], tgt))
-    # 金标键变化 → 已有键头
+            tgt[RADICAL_CLASSES.index(gr)] = 1.0
+            losses.append(Fn.binary_cross_entropy_with_logits(radical_logit[ci], tgt))
     bond_logit = prop_out.get("bond_logit")
     bond_edge = prop_out.get("bond_edge")
     ei = batch["edge_index"]
     if bond_logit is not None and bond_logit.shape[0]:
-        edge_pair = {}
         for j in range(bond_logit.shape[0]):
             eidx = int(bond_edge[j])
             u, v = int(ei[0, eidx]), int(ei[1, eidx])
-            edge_pair[(cur_keys[u], cur_keys[v])] = j
-            edge_pair[(cur_keys[v], cur_keys[u])] = j
-        for (i, j, o) in gold_delta.bond_changes:
-            jj = edge_pair.get((i, j))
-            if jj is None or o not in ORDER_CLASSES:
-                continue
-            tgt = torch.zeros(len(ORDER_CLASSES), device=dev)
-            tgt[ORDER_CLASSES.index(o)] = 1.0
-            losses.append(Fn.binary_cross_entropy_with_logits(bond_logit[jj], tgt))
+            ku, kv = cur_keys[u], cur_keys[v]
+            key = (min(ku, kv), max(ku, kv))
+            old = g_t.bonds.get((ku, kv), g_t.bonds.get((kv, ku), 0))
+            go = gold_bond.get(key, old)
+            if go in ORDER_CLASSES:
+                tgt = torch.zeros(len(ORDER_CLASSES), device=dev)
+                tgt[ORDER_CLASSES.index(go)] = 1.0
+                losses.append(Fn.binary_cross_entropy_with_logits(bond_logit[j], tgt))
     if not losses:
         return torch.zeros((), device=dev)
     return torch.stack(losses).mean()
