@@ -1,0 +1,18 @@
+[
+  {
+    "name": "base_b128_p128_e96_c16",
+    "beam": 128,
+    "pool": 128,
+    "edits": 96,
+    "center": 16,
+    "pairs": 120,
+    "n": 256,
+    "recall": 0.4609,
+    "step0_recall": 0.3133,
+    "step0_n": 83,
+    "avg_candidates": 118.2,
+    "seconds": 54.6,
+    "ms_per_step": 213.2,
+    "cached_jaccard": 0.08
+  }
+]
