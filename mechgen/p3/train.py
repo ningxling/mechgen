@@ -119,12 +119,13 @@ def fit_class_weights(data_dir: str, split: str, vocab: F.FeatureVocab,
 def train(data_dir: str, out_dir: str, split: str = "train",
           limit_chains: int = 128, epochs: int = 2, batch_size: int = 8,
           lr: float = 1e-3, d_model: int = 48, n_layers: int = 2,
-          log_every: int = 20, ckpt_every: int = 1) -> Dict[str, Any]:
+          log_every: int = 20, ckpt_every: int = 1, seed: int = 0) -> Dict[str, Any]:
+    torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     vocab = fit_vocab(data_dir, split)
     weights = fit_class_weights(data_dir, split, vocab)
     # manifest：维度 + train 拟合权重（T11：val/test 不得改变这些）
-    manifest = {"d_model": d_model, "n_layers": n_layers, "heads": 4,
+    manifest = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed,
                 "class_weights": weights, "vocab_hash": vocab.content_hash(),
                 "split": split, "limit_chains": limit_chains}
     (out / "train_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -174,9 +175,10 @@ def main(argv=None) -> int:
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--d-model", type=int, default=48, help="小闭环基线48；全量训练128/256")
     ap.add_argument("--n-layers", type=int, default=2, help="小闭环基线2；全量4/6")
+    ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     train(a.data, a.out, a.split, a.limit_chains, a.epochs, a.batch_size, a.lr,
-          d_model=a.d_model, n_layers=a.n_layers)
+          d_model=a.d_model, n_layers=a.n_layers, seed=a.seed)
     return 0
 
 
