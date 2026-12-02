@@ -41,6 +41,24 @@ def iter_batches(cache_dir: Path, batch_size: int):
         yield buf
 
 
+def preload_cache(cache_dir: Path) -> List[Dict]:
+    """一次性解压+反序列化全部缓存入 RAM（节点大内存），免每 epoch 重复 gzip 解压。"""
+    return list(read_cache(Path(cache_dir)))
+
+
+def iter_batches_mem(records: List[Dict], batch_size: int, epoch_seed: int):
+    """内存缓存按 epoch 种子 shuffle 分批（确定性，保 resume 逐位等价）。"""
+    g = torch.Generator().manual_seed(epoch_seed)
+    order = torch.randperm(len(records), generator=g).tolist()
+    buf = []
+    for i in order:
+        buf.append(records[i])
+        if len(buf) >= batch_size:
+            yield buf; buf = []
+    if buf:
+        yield buf
+
+
 def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
     b = B.collate(samples)
@@ -119,7 +137,8 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           epochs: int = 8, batch_size: int = 16, lr: float = 1e-3,
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
           log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
-          resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = ""):
+          resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = "",
+          preload: bool = False):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
@@ -155,11 +174,18 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
             torch.cuda.set_rng_state(ck["cuda_rng"])
         start_ep = ck.get("epoch", -1) + 1
         print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
+    mem = None
+    if preload:
+        t0 = time.time()
+        mem = preload_cache(Path(cache_dir))
+        print(f"预载缓存入 RAM：{len(mem)} 条，用时 {time.time()-t0:.1f}s", flush=True)
     for ep in range(start_ep, epochs):
         enc.train(); prop.train(); rank.train()
         agg = {"loss": 0.0, "gold_hit": 0, "rank_used": 0, "steps": 0, "avg_cand": 0.0}; nb = 0
         t0 = time.time()
-        for bi, batch in enumerate(iter_batches(Path(cache_dir), batch_size)):
+        batch_it = iter_batches_mem(mem, batch_size, seed * 100000 + ep) if mem is not None \
+            else iter_batches(Path(cache_dir), batch_size)
+        for bi, batch in enumerate(batch_it):
             opt.zero_grad()
             loss, st = batch_loss(enc, prop, rank, batch, weights, dev)
             loss.backward()
@@ -213,11 +239,12 @@ def main(argv=None) -> int:
     ap.add_argument("--resume", default="", help="检查点续训")
     ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "step", "none"])
     ap.add_argument("--vocab-weights", default="", help="预计算 vocab/weights pickle（节点免读原始数据）")
+    ap.add_argument("--preload", action="store_true", help="预载缓存入 RAM + 每 epoch 种子 shuffle（大内存节点提速）")
     a = ap.parse_args(argv)
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
           a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
           val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule,
-          vocab_weights=a.vocab_weights)
+          vocab_weights=a.vocab_weights, preload=a.preload)
     return 0
 
 
