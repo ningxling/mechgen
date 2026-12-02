@@ -10,6 +10,9 @@ data/flower_split_v1/
 data/fingerprint_split_parallel_v1/
 *.zst
 *.zip
+# P3 模型检查点与预计算缓存（大二进制，可再生；history/manifest 小 JSON 仍跟踪）
+data/p3_*/ckpt_*.pt
+data/p3_cache*/
 
 # Python
 __pycache__/
