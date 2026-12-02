@@ -99,14 +99,16 @@ class TargetCrossAttn(nn.Module):
 
 class Encoder(nn.Module):
     def __init__(self, vocab: F.FeatureVocab, n_num: int = None,
-                 d_model: int = 128, n_layers: int = 4, heads: int = 4, dropout: float = 0.1):
+                 d_model: int = 128, n_layers: int = 4, heads: int = 4, dropout: float = 0.1,
+                 d_field: int = 16):
         super().__init__()
         n_num = n_num or len(F.ATOM_NUM_FIELDS)
-        self.atom_embed = AtomEmbed(vocab, n_num, d_model=d_model)
-        self.edge_embed = EdgeEmbed(d_model=d_model)
+        self.atom_embed = AtomEmbed(vocab, n_num, d_field=d_field, d_model=d_model)
+        self.edge_embed = EdgeEmbed(d_field=d_field, d_model=d_model)
         self.layers = nn.ModuleList([MPLayer(d_model) for _ in range(n_layers)])
         self.cross = TargetCrossAttn(d_model, heads, dropout)
         self.d_model = d_model
+        self.d_field = d_field
 
     def forward(self, batch: Dict[str, Any]) -> Dict[str, Any]:
         dev = next(self.parameters()).device

@@ -15,13 +15,15 @@ from mechgen.p3 import candidate as K
 
 
 class Ranker(nn.Module):
-    def __init__(self, d_model: int = 128, n_stat: int = 6):
+    def __init__(self, d_model: int = 128, n_stat: int = 6, d_score: int = None):
         super().__init__()
+        d_score = d_score or max(256, 2 * d_model)  # 随 d_model 成比例（小模型保持 256）
         self.edit_proj = nn.Sequential(nn.Linear(d_model + n_stat, d_model), nn.ReLU(),
                                        nn.Linear(d_model, d_model))
-        self.score = nn.Sequential(nn.Linear(4 * d_model, 256), nn.ReLU(),
-                                   nn.Linear(256, 1))
+        self.score = nn.Sequential(nn.Linear(4 * d_model, d_score), nn.ReLU(),
+                                   nn.Linear(d_score, 1))
         self.d_model = d_model
+        self.d_score = d_score
 
     def candidate_embed(self, delta: C.Delta, node_h: torch.Tensor,
                         cur_keys: List[str], key_to_idx: Dict[str, int]) -> torch.Tensor:

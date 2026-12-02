@@ -23,15 +23,18 @@ def _mlp(d_in, d_out, d_h=128):
 
 
 class Proposer(nn.Module):
-    def __init__(self, d_model: int = 128, top_pairs: int = 120, n_center: int = 16):
+    def __init__(self, d_model: int = 128, top_pairs: int = 120, n_center: int = 16,
+                 d_h: int = None):
         super().__init__()
-        self.center = _mlp(d_model, 1)
-        self.charge = _mlp(d_model, len(CHARGE_CLASSES))
-        self.radical = _mlp(d_model, len(RADICAL_CLASSES))
-        self.bond = _mlp(2 * d_model, len(ORDER_CLASSES))
-        self.pair = _mlp(2 * d_model, len(ORDER_CLASSES))
+        d_h = d_h or max(128, d_model)  # 隐藏维随 d_model 成比例（小模型保持 128）
+        self.center = _mlp(d_model, 1, d_h)
+        self.charge = _mlp(d_model, len(CHARGE_CLASSES), d_h)
+        self.radical = _mlp(d_model, len(RADICAL_CLASSES), d_h)
+        self.bond = _mlp(2 * d_model, len(ORDER_CLASSES), d_h)
+        self.pair = _mlp(2 * d_model, len(ORDER_CLASSES), d_h)
         self.top_pairs = top_pairs
         self.n_center = n_center
+        self.d_h = d_h
 
     def forward(self, enc_out: Dict[str, Any], batch: Dict[str, Any]) -> Dict[str, Any]:
         h = enc_out["node_h"]; nv = enc_out["node_view"]; ns = enc_out["node_sample"]
