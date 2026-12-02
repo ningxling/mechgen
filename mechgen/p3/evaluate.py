@@ -24,10 +24,17 @@ from mechgen.p3.encoder import Encoder
 from mechgen.p3.train import iter_samples, fit_vocab
 
 
-def load_model(ckpt_path: Path, data_dir: str, d_model: int = 128, vocab_chains: int = 300):
+def load_model(ckpt_path: Path, data_dir: str, vocab_chains: int = 300):
     # 确定性重拟合 vocab（与 train 同源同序），避免 JSON 键类型失配
     vocab = fit_vocab(data_dir, "train", vocab_chains)
-    enc = Encoder(vocab, d_model=d_model); prop = P.Proposer(d_model); rank = R.Ranker(d_model)
+    man_path = ckpt_path.parent / "train_manifest.json"
+    if man_path.exists():
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        d_model = man["d_model"]; n_layers = man.get("n_layers", 4)
+    else:
+        d_model, n_layers = 128, 4
+    enc = Encoder(vocab, d_model=d_model, n_layers=n_layers)
+    prop = P.Proposer(d_model); rank = R.Ranker(d_model)
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     enc.load_state_dict(ck["enc"]); prop.load_state_dict(ck["prop"]); rank.load_state_dict(ck["rank"])
     enc.eval(); prop.eval(); rank.eval()
