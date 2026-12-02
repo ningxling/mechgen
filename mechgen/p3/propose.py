@@ -73,7 +73,7 @@ class Proposer(nn.Module):
 def _collect_edits(prop_out, batch, g_t, cur_keys, top_edits=48):
     """收集带分数的编辑：atom charge/radical、已有键 order、top 中心新键。"""
     edits: List[Tuple[float, str, tuple]] = []
-    cl = prop_out["charge_logit"]; rl = prop_out["radical_logit"]
+    cl = prop_out["charge_logit"].detach(); rl = prop_out["radical_logit"].detach()
     for ci, k in enumerate(cur_keys):
         a = g_t.atoms[k]
         for c_idx, c in enumerate(CHARGE_CLASSES):
@@ -83,6 +83,8 @@ def _collect_edits(prop_out, batch, g_t, cur_keys, top_edits=48):
             if r != a.radicals:
                 edits.append((float(rl[ci, r_idx]), "atom", (k, a.charge, r, a.n_h)))
     bl = prop_out.get("bond_logit"); be = prop_out.get("bond_edge")
+    if bl is not None:
+        bl = bl.detach()
     ei = batch["edge_index"]
     if bl is not None and bl.shape[0]:
         for j in range(bl.shape[0]):
@@ -93,6 +95,8 @@ def _collect_edits(prop_out, batch, g_t, cur_keys, top_edits=48):
                 if o != old:
                     edits.append((float(bl[j, o_idx]), "bond", (ku, kv, o)))
     pl = prop_out.get("pair_logit"); pp = prop_out.get("pair_local", [])
+    if pl is not None:
+        pl = pl.detach()
     if pl is not None and pl.shape[0]:
         for j, (a, b) in enumerate(pp):
             ku, kv = cur_keys[a], cur_keys[b]
