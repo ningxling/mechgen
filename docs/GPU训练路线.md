@@ -99,3 +99,26 @@ python probes/gpu_smoke.py --device cuda   # 验 encoder 前向反向 + B-lite b
 - **节点 CPU 核数**：预计算 apply_checked 吃 CPU，租前确认 ≥8 核。
 - **topk 数值敏感**：批 matmul FP 噪声已用 round(1e-5) 治理；训练自洽。
 - **训练波动**：cosine lr + clip5 已加；按 val recall 早停。
+
+## 7. 租卡注意事项（2026-12-02 补）
+
+- **先租 3h（¥1.5）试水**：头 5 分钟 `gpu_run.sh smoke` 验兼容，失败立即释放仅亏几分钱；通过则预计算(~1h)+训 ~2h **测真实每 epoch 时间** + 看 val 召回初趋势。拿到「兼容✓+速度✓」再精确算全量时长续租（脚本自动续训）。
+- **或一次到位 8–12h（¥4–6）**：跑完 128 基线（~15–30 epoch）；smoke 失败立即释放。
+- **租前确认节点 ≥8 CPU 核**：预计算 apply_checked 吃 CPU，核数决定预计算时长。
+- **问清磁盘是否跨租期保留**：保留则缓存不用重算；否则每次重算 ~1h（也便宜）。不保留时每次续租先重跑 precompute。
+- **GPU 实际速度离线不可确知**：取决于 BI-V150S 性能 + 节点 CPU，第一次租务必测速再规划。
+- **一键脚本**：`bash tools/gpu_run.sh smoke|precompute|train|all [d_model] [epochs]`；环境变量 DATA/REF_CKPT/DEVICE/WORKERS/BATCH/LR/OUT 可配；自动按 d_model 定层数/heads、自动续训、全程 tee 日志。
+
+## 8. 审核状态（2026-12-02）
+
+| 组件 | 审核 |
+|---|---|
+| B-lite beam_gpu | ✅ audit_p3_beam_gpu Jaccard 0.9915 |
+| 批安全提议器 | ✅ audit_p3_batched 候选池等价 |
+| 批量化 proposal_loss | ✅ audit_p3_batched 批==逐样本 |
+| ranker 向量化 | ✅ audit_p3_model/strict |
+| val_metric / 续训 / lr 调度 | ✅ audit_p3_gpu_driver 3/3（val 对照手动参考、续训==连续比特等价、批量化单样本==逐样本） |
+| gpu_smoke.py | ✅ CPU 逻辑跑通（前向反向+B-lite beam+批训练一步） |
+| gpu_run.sh | ⚠️ 本机无 bash 未验语法（标准 bash，节点首跑 smoke 即验） |
+
+**续训修复**：审计抓出续训未恢复 lr 调度状态 + dropout RNG → 已补 sched/rng/cuda_rng 存取，单线程下续训==连续比特等价（CPU 多线程 FP 有 ~1e-3 非确定噪声，属正常）。

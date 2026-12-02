@@ -129,6 +129,12 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         enc.load_state_dict(ck["enc"]); prop.load_state_dict(ck["prop"]); rank.load_state_dict(ck["rank"])
         if "opt" in ck:
             opt.load_state_dict(ck["opt"])
+        if sched is not None and "sched" in ck:
+            sched.load_state_dict(ck["sched"])
+        if "rng" in ck:
+            torch.set_rng_state(ck["rng"])
+        if dev.type == "cuda" and "cuda_rng" in ck:
+            torch.cuda.set_rng_state(ck["cuda_rng"])
         start_ep = ck.get("epoch", -1) + 1
         print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
     for ep in range(start_ep, epochs):
@@ -159,7 +165,10 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
               + (f" val召回{rec.get('val_proposal_recall')}" if val_cache else ""), flush=True)
         if (ep + 1) % ckpt_every == 0:
             torch.save({"enc": enc.state_dict(), "prop": prop.state_dict(), "rank": rank.state_dict(),
-                        "opt": opt.state_dict(), "epoch": ep}, out / f"ckpt_ep{ep}.pt")
+                        "opt": opt.state_dict(), "sched": sched.state_dict() if sched else None,
+                        "rng": torch.get_rng_state(),
+                        "cuda_rng": torch.cuda.get_rng_state() if dev.type == "cuda" else None,
+                        "epoch": ep}, out / f"ckpt_ep{ep}.pt")
     (out / "train_history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,

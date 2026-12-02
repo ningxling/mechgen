@@ -1,0 +1,101 @@
+# -*- coding: utf-8 -*-
+"""P3 GPU 训练驱动审计：val_metric 正确性 / 续训==连续 / lr 调度 / 批量化 proposal 边界。"""
+from __future__ import annotations
+import sys
+import types
+from pathlib import Path
+import torch
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from mechgen.p2.schema import dict_to_graph, dict_to_delta
+from mechgen.p3 import batching as B, propose as P, ranker as R, losses as L
+from mechgen.p3.encoder import Encoder
+from mechgen.p3.train import fit_vocab, fit_class_weights
+from mechgen.p3.train_batched import (batch_loss, val_metric, train, iter_batches, CachedCand)
+from mechgen.p3.precompute import read_cache
+
+DATA = ROOT / "data" / "flower_minimized_v1"
+CACHE = ROOT / "data" / "p3_cache_test"
+
+
+def main():
+    checks = []
+
+    def check(name, fn):
+        try:
+            fn(); checks.append((name, True)); print(f"  [OK] {name}")
+        except Exception as e:
+            checks.append((name, False)); print(f"  [FAIL] {name}: {e}")
+            import traceback; traceback.print_exc()
+
+    torch.manual_seed(0)
+    torch.set_num_threads(1)  # 单线程消除 CPU 多线程 FP 非确定，验续训比特等价
+    vocab = fit_vocab(str(DATA), "train", 300)
+    weights = fit_class_weights(str(DATA), "train", vocab, 300)
+    recs = list(read_cache(CACHE))
+
+    def t_batched_single_equiv():
+        enc = Encoder(vocab, d_model=48, n_layers=2); prop = P.Proposer(48); enc.eval(); prop.eval()
+        r = recs[0]
+        b = B.collate([types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"])])
+        eo = enc(b); po = prop(eo, b)
+        records = [{"g_t": dict_to_graph(r["g_t"]), "gold_delta": dict_to_delta(r["gold_delta"]),
+                    "cur_keys": r["inputs"]["cores"][0]["keys"]}]
+        with torch.no_grad():
+            lb = L.proposal_loss_batched(po, b, records, weights)
+            lp = L.proposal_loss(po, records[0]["gold_delta"], records[0]["cur_keys"], b, records[0]["g_t"], weights)
+        assert torch.allclose(lb, lp, atol=1e-5), f"单样本批量化{lb} != 逐样本{lp}"
+    check("批量化proposal单样本==逐样本", t_batched_single_equiv)
+
+    def t_val_metric():
+        enc = Encoder(vocab, d_model=48, n_layers=2); prop = P.Proposer(48); rank = R.Ranker(48)
+        enc.eval(); prop.eval(); rank.eval()
+        vm = val_metric(enc, prop, rank, str(CACHE), torch.device("cpu"))
+        # 手动参考
+        n = 0; recall = 0; hit1 = 0
+        with torch.no_grad():
+            for r in recs:
+                b = B.collate([types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"])])
+                eo = enc(b); ck = r["inputs"]["cores"][0]["keys"]
+                cands = [CachedCand(dict_to_delta(cd), v, sig) for cd, v, sig in r["candidates"]]
+                gi = next((i for i, c in enumerate(cands) if c.valid and c.sig == r["gold_next_sig"]), None)
+                n += 1
+                if gi is None:
+                    continue
+                recall += 1
+                sc = rank(eo, [cands], [ck])[0]
+                if sc.numel() and torch.argsort(sc, descending=True).tolist().index(gi) == 0:
+                    hit1 += 1
+        assert vm["val_samples"] == n, "val 样本数不符"
+        assert abs(vm["val_proposal_recall"] - recall / n) < 1e-3, "val recall 不符"
+        assert abs(vm["val_e2e_hit"]["1"] - hit1 / n) < 1e-3, "val e2e hit@1 不符"
+    check("val_metric==手动参考", t_val_metric)
+
+    def t_resume_equiv():
+        import shutil
+        d1 = ROOT / "data" / "_audit_resume_a"; d2 = ROOT / "data" / "_audit_resume_b"
+        for d in (d1, d2):
+            if d.exists():
+                shutil.rmtree(d)
+        # 连续 4 epoch（T_max=4）
+        train(str(CACHE), str(DATA), str(d1), epochs=4, batch_size=8, d_model=48, n_layers=2, seed=0, ckpt_every=1)
+        # 同 T_max=4 跑到 ep1 存档，再续训到 4（真实续训：总 epochs 一致）
+        train(str(CACHE), str(DATA), str(d2), epochs=4, batch_size=8, d_model=48, n_layers=2, seed=0, ckpt_every=1)
+        train(str(CACHE), str(DATA), str(d2), epochs=4, batch_size=8, d_model=48, n_layers=2, seed=0,
+              ckpt_every=1, resume=str(d2 / "ckpt_ep1.pt"))
+        c1 = torch.load(d1 / "ckpt_ep3.pt", map_location="cpu", weights_only=False)
+        c2 = torch.load(d2 / "ckpt_ep3.pt", map_location="cpu", weights_only=False)
+        for k in ("enc", "prop", "rank"):
+            for p1, p2 in zip(c1[k].values(), c2[k].values()):
+                assert torch.allclose(p1, p2, atol=1e-5), f"续训 {k} 与连续不一致（lr调度状态未恢复?）"
+        shutil.rmtree(d1); shutil.rmtree(d2)
+    check("续训==连续训练（含lr调度状态）", t_resume_equiv)
+
+    print("\n" + "=" * 56)
+    print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")
+    print("=" * 56)
+    return 0 if all(v for _, v in checks) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
