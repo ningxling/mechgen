@@ -131,6 +131,39 @@ def main():
         assert torch.allclose(fast, ref, atol=1e-5), f"fast {fast} != 逐样本 {ref}"
     check("预计算目标快速路径==循环==逐样本", t_fast_targets)
 
+    def t_ranker_batched():
+        enc = Encoder(vocab, d_model=48, n_layers=2); rank = R.Ranker(48)
+        enc.eval(); rank.eval()
+        rs = recs[:6]
+        samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in rs]
+        b = B.collate(samples)
+        cands = [[CachedCand(dict_to_delta(cd), v, sig) for cd, v, sig in r["candidates"]] for r in rs]
+        cks = [r["inputs"]["cores"][0]["keys"] for r in rs]
+        feats = [R.Ranker.cand_feats(c, ck) for c, ck in zip(cands, cks)]
+        with torch.no_grad():
+            eo = enc(b)
+            sb = rank.forward_batched(eo, feats)
+            sf = rank(eo, cands, cks)
+        assert len(sb) == len(sf)
+        for a, c in zip(sb, sf):
+            assert torch.allclose(a, c, atol=1e-5), "ranker 批/逐样本不一致"
+    check("②ranker跨样本批打分==逐样本", t_ranker_batched)
+
+    def t_pairs_vectorized():
+        enc = Encoder(vocab, d_model=48, n_layers=2); prop = P.Proposer(48)
+        enc.eval(); prop.eval()
+        samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in recs[:6]]
+        b = B.collate(samples)
+        with torch.no_grad():
+            eo = enc(b); h = eo["node_h"]; nv = eo["node_view"]; ns = eo["node_sample"]
+            cur = torch.where(nv == 0)[0]; cs = ns[cur]
+            cl = prop.center(h[cur]).squeeze(-1); dev = h.device
+            vl, vs, vu, vv = P._pairs_vectorized(cl, cs, cur, 6, prop.n_center, prop.top_pairs, dev)
+            ll, ls, lu, lv = P._pairs_loop(cl, cs, cur, 6, prop.n_center, prop.top_pairs, dev)
+        assert vl == ll, "pair_local 向量化/循环不一致"
+        assert torch.equal(vs, ls) and torch.equal(vu, lu) and torch.equal(vv, lv), "pair sample/pu/pv 不一致"
+    check("③proposer pair向量化==逐样本循环", t_pairs_vectorized)
+
     print("\n" + "=" * 56)
     print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")
     print("=" * 56)

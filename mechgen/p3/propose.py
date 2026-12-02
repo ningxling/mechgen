@@ -58,29 +58,70 @@ class Proposer(nn.Module):
             out["bond_logit"] = self.bond(torch.cat([h[u], h[v]], dim=-1))
         else:
             out["bond_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
-        # 批安全 pair 头：逐样本选 top 中心成对（跨样本会错配分子），pair MLP 批处理
+        # ③ 批安全 pair 头向量化：批 topk 选中心 + triu 批量成对（替代逐样本 Python 循环）
         bs = int(batch["batch_size"])
-        pair_local = []; pair_sample = []; pu_list = []; pv_list = []
-        for s in range(bs):
-            scur = torch.where(cur_sample == s)[0]
-            if scur.numel() < 2:
-                continue
-            # round 到 1e-5 抹掉批 matmul FP 噪声，使 topk 选中心批/单一致（噪声级分差无化学意义）
-            cs_r = (center_logit[scur] * 1e5).round() / 1e5
-            tc = torch.topk(cs_r, min(self.n_center, scur.numel())).indices
-            pairs = [(int(a), int(b)) for ii, a in enumerate(tc) for b in tc[ii + 1:]]
-            pairs = pairs[:self.top_pairs]
-            for (a, b) in pairs:
-                pair_local.append((a, b)); pair_sample.append(s)
-                pu_list.append(int(cur[scur[a]])); pv_list.append(int(cur[scur[b]]))
+        pair_local, pair_sample, pu, pv = _pairs_vectorized(
+            center_logit, cur_sample, cur, bs, self.n_center, self.top_pairs, dev)
         out["pair_local"] = pair_local
-        out["pair_sample"] = torch.tensor(pair_sample, dtype=torch.long, device=dev)
-        if pu_list:
-            pu = torch.tensor(pu_list, device=dev); pv = torch.tensor(pv_list, device=dev)
+        out["pair_sample"] = pair_sample
+        if pu.numel():
             out["pair_logit"] = self.pair(torch.cat([h[pu], h[pv]], dim=-1))
         else:
             out["pair_logit"] = torch.zeros(0, len(ORDER_CLASSES), device=dev)
         return out
+
+
+def _pairs_vectorized(center_logit, cur_sample, cur, bs, n_center, top_pairs, dev):
+    """批 topk + triu 成对（与 _pairs_loop 逐样本等价，round(1e-5) 稳定 topk 同分）。"""
+    N = cur.numel()
+    counts = torch.bincount(cur_sample, minlength=bs)
+    maxn = int(counts.max().item()) if N else 0
+    if maxn < 2:
+        return [], torch.zeros(0, dtype=torch.long, device=dev), \
+            torch.zeros(0, dtype=torch.long, device=dev), torch.zeros(0, dtype=torch.long, device=dev)
+    cum = torch.cat([torch.zeros(1, dtype=torch.long, device=dev), counts.cumsum(0)[:-1]])
+    colrank = torch.arange(N, device=dev) - cum[cur_sample]
+    curmat = torch.zeros(bs, maxn, dtype=torch.long, device=dev)
+    validc = torch.zeros(bs, maxn, dtype=torch.bool, device=dev)
+    curmat[cur_sample, colrank] = cur
+    validc[cur_sample, colrank] = True
+    center_pad = torch.full((bs, maxn), float("-inf"), device=dev)
+    center_pad[cur_sample, colrank] = center_logit
+    cs_r = (center_pad * 1e5).round() / 1e5
+    cs_r = torch.where(validc, cs_r, torch.full_like(cs_r, float("-inf")))
+    # float64 + 索引微 epsilon：同分确定按低局部索引 tie-break（float32 会吸收 epsilon）
+    cs_r = cs_r.double() - torch.arange(maxn, device=dev, dtype=torch.float64).unsqueeze(0) * 1e-9
+    k = min(n_center, maxn)
+    tc = torch.topk(cs_r, k, dim=1).indices            # [bs, k] 局部列索引
+    ii, jj = torch.triu_indices(k, k, offset=1, device=dev)
+    a = tc[:, ii]; b = tc[:, jj]                        # [bs, npairs]
+    ncs = counts.unsqueeze(1)
+    vp = (a < ncs) & (b < ncs) & (ncs >= 2)
+    vp = vp & (torch.arange(len(ii), device=dev).unsqueeze(0) < top_pairs)
+    psamp, pidx = torch.where(vp)
+    a_sel = a[psamp, pidx]; b_sel = b[psamp, pidx]
+    pair_local = list(zip(a_sel.tolist(), b_sel.tolist()))
+    pu = curmat[psamp, a_sel]; pv = curmat[psamp, b_sel]
+    return pair_local, psamp, pu, pv
+
+
+def _pairs_loop(center_logit, cur_sample, cur, bs, n_center, top_pairs, dev):
+    """旧逐样本 pair 选择（审计参考，与 _pairs_vectorized 等价）。"""
+    pair_local = []; pair_sample = []; pu_list = []; pv_list = []
+    for s in range(bs):
+        scur = torch.where(cur_sample == s)[0]
+        if scur.numel() < 2:
+            continue
+        cs_r = (center_logit[scur] * 1e5).round() / 1e5
+        cs_r = cs_r.double() - torch.arange(scur.numel(), device=dev, dtype=torch.float64) * 1e-9
+        tc = torch.topk(cs_r, min(n_center, scur.numel())).indices
+        pairs = [(int(a), int(b)) for ii, a in enumerate(tc) for b in tc[ii + 1:]]
+        pairs = pairs[:top_pairs]
+        for (a, b) in pairs:
+            pair_local.append((a, b)); pair_sample.append(s)
+            pu_list.append(int(cur[scur[a]])); pv_list.append(int(cur[scur[b]]))
+    return pair_local, torch.tensor(pair_sample, dtype=torch.long, device=dev), \
+        torch.tensor(pu_list, dtype=torch.long, device=dev), torch.tensor(pv_list, dtype=torch.long, device=dev)
 
 
 def slice_prop_out(prop_out: Dict[str, Any], s: int, batch: Dict[str, Any]) -> Dict[str, Any]:

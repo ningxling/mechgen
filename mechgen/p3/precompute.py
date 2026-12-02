@@ -84,7 +84,9 @@ def _worker_fn(item):
     else:
         cands = P.generate_candidates(po, b, g_t, ck)
     from mechgen.p3.losses import precompute_targets
+    from mechgen.p3.ranker import Ranker
     targets = precompute_targets(g_t, sample.gold_delta, ck)
+    cand_feats = Ranker.cand_feats(cands, ck)
     return {
         "chain_id": sample.chain_id, "step": sample.step, "kind": sample.kind,
         "inputs": sample.inputs,
@@ -92,6 +94,7 @@ def _worker_fn(item):
         "gold_delta": delta_to_dict(sample.gold_delta),
         "gold_next_sig": sample.gold_next.signature() if sample.gold_next else None,
         "targets": targets,
+        "cand_feats": cand_feats,
         "candidates": [(delta_to_dict(c.delta), bool(c.valid),
                         c.next_state.signature() if c.next_state else None)
                        for c in cands],

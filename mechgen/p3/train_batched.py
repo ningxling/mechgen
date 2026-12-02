@@ -57,16 +57,22 @@ def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     pl_mean = L.proposal_loss_batched(po, b, records, weights)  # 一次批量化提议损失
     rank_sum = torch.zeros((), device=device)
     gold_hit = 0; rank_used = 0; ncand = 0
+    # ② ranker 跨样本一次批打分（有预计算 cand_feats 时）
+    feats = [r.get("cand_feats") for r in batch]
+    scores_list = rank.forward_batched(eo, feats) if all(f is not None for f in feats) else None
     for s, rec in enumerate(batch):
-        sl = slice(int(nptr[s]), int(nptr[s + 1]))
-        loc = {"node_h": nh[sl], "node_view": nvb[sl],
-               "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
         ck = records[s]["cur_keys"]
         cands = [CachedCand(dict_to_delta(cd), v, sig) for (cd, v, sig) in rec["candidates"]]
         ncand += len(cands)
         gi = next((i for i, c in enumerate(cands)
                    if c.valid and c.sig is not None and c.sig == rec["gold_next_sig"]), None)
-        scores = rank(loc, [cands], [ck])[0]
+        if scores_list is not None:
+            scores = scores_list[s]
+        else:
+            sl = slice(int(nptr[s]), int(nptr[s + 1]))
+            loc = {"node_h": nh[sl], "node_view": nvb[sl],
+                   "node_sample": torch.zeros_like(nsb[sl]), "pool": eo["pool"][s:s + 1]}
+            scores = rank(loc, [cands], [ck])[0]
         rl = L.rank_loss(scores, gi)
         rank_sum = rank_sum + rl["loss"]
         gold_hit += int(gi is not None); rank_used += int(rl["used"])
