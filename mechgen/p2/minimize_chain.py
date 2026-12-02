@@ -130,6 +130,11 @@ def minimize_chain(rec: Dict[str, Any], min_size: int = 8
 def verify_chain(orig: Dict[str, Any], new: Dict[str, Any]) -> List[str]:
     """验证：逐步化学身份与原链一致 + 连续性 + 自洽。"""
     problems = []
+    if not orig.get("graph0"):
+        # 无图记录原样保留，无化学可验；仅查未被改动
+        if orig.get("deltas") != new.get("deltas"):
+            problems.append("无图记录被改动")
+        return problems
     go = dict_to_graph(orig["graph0"])
     gn = dict_to_graph(new["graph0"])
     if chem_identity(go) != chem_identity(gn):
