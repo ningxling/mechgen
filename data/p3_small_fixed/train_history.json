@@ -1,0 +1,74 @@
+[
+  {
+    "epoch": 0,
+    "steps": 371,
+    "loss": 0.29936491748232724,
+    "rank_used": 0,
+    "gold_hit": 0,
+    "avg_cand": 109.44474393530997,
+    "seconds": 182.1
+  },
+  {
+    "epoch": 1,
+    "steps": 371,
+    "loss": 0.20984406455989796,
+    "rank_used": 2,
+    "gold_hit": 2,
+    "avg_cand": 104.31805929919138,
+    "seconds": 237.6
+  },
+  {
+    "epoch": 2,
+    "steps": 371,
+    "loss": 0.35955085520032604,
+    "rank_used": 17,
+    "gold_hit": 17,
+    "avg_cand": 104.9245283018868,
+    "seconds": 189.1
+  },
+  {
+    "epoch": 3,
+    "steps": 371,
+    "loss": 0.4647102180938676,
+    "rank_used": 31,
+    "gold_hit": 31,
+    "avg_cand": 108.3288409703504,
+    "seconds": 168.6
+  },
+  {
+    "epoch": 4,
+    "steps": 371,
+    "loss": 0.39316512051859315,
+    "rank_used": 27,
+    "gold_hit": 27,
+    "avg_cand": 113.05390835579514,
+    "seconds": 171.5
+  },
+  {
+    "epoch": 5,
+    "steps": 371,
+    "loss": 0.31313513933286835,
+    "rank_used": 41,
+    "gold_hit": 41,
+    "avg_cand": 111.67924528301887,
+    "seconds": 189.9
+  },
+  {
+    "epoch": 6,
+    "steps": 371,
+    "loss": 0.24409953518858496,
+    "rank_used": 5,
+    "gold_hit": 5,
+    "avg_cand": 111.64420485175202,
+    "seconds": 155.9
+  },
+  {
+    "epoch": 7,
+    "steps": 371,
+    "loss": 0.37340258301870843,
+    "rank_used": 25,
+    "gold_hit": 25,
+    "avg_cand": 116.38814016172506,
+    "seconds": 159.1
+  }
+]

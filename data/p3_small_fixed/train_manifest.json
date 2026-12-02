@@ -1,0 +1,25 @@
+{
+  "d_model": 48,
+  "n_layers": 2,
+  "heads": 4,
+  "seed": 0,
+  "class_weights": {
+    "atom": 50.0,
+    "bond": 50.0,
+    "pair": 50.0,
+    "center_pos": 30.841,
+    "_train_stats": {
+      "atoms": 88583,
+      "gold_atoms": 1637,
+      "center_gold": 2782,
+      "bonds": 88033,
+      "gold_bonds": 1226,
+      "new_bonds": 724,
+      "n_chains": 300,
+      "split": "train"
+    }
+  },
+  "vocab_hash": "3c24f31d08f31a7f",
+  "split": "train",
+  "limit_chains": 128
+}
