@@ -27,6 +27,8 @@ def main(argv=None) -> int:
     ap.add_argument("--source", default=str(ROOT / "data" / "flower_split_v1"))
     ap.add_argument("--minimized", default=str(ROOT / "data" / "flower_minimized_v1"))
     ap.add_argument("--splits", nargs="*", default=None)
+    ap.add_argument("--changed-only", action="store_true",
+                    help="只完整重放改动的链；未改动链仅确认与源字节一致（阶段3已验）")
     a = ap.parse_args(argv)
     splits = a.splits or SPLITS
     grand = Counter()
@@ -34,7 +36,7 @@ def main(argv=None) -> int:
     for sp in splits:
         if not list_shards(Path(a.minimized), sp):
             continue
-        n = 0; bad = 0; gain = 0; min_steps = 0; heavy = 0
+        n = 0; bad = 0; gain = 0; min_steps = 0; heavy = 0; n_changed = 0; n_unchanged = 0
         bad_examples = []
         src_iter = read_split(a.source, sp)
         min_iter = read_split(a.minimized, sp)
@@ -42,26 +44,35 @@ def main(argv=None) -> int:
             n += 1
             if orig["chain_id"] != new["chain_id"]:
                 bad += 1; bad_examples.append((orig["chain_id"], "chain_id 错位")); continue
+            mm = (new.get("meta") or {}).get("minimized") or {}
+            changed = mm.get("gain_total", 0) > 0
+            if a.changed_only and not changed:
+                # 未改动链：化学内容必须与源完全一致（否则说明被意外改动）
+                if orig.get("graph0") != new.get("graph0") or orig.get("deltas") != new.get("deltas"):
+                    bad += 1
+                    if len(bad_examples) < 5:
+                        bad_examples.append((orig["chain_id"], "未改动链却与源不一致"))
+                n_unchanged += 1
+                continue
+            n_changed += 1
             probs = verify_chain(orig, new)
             if probs:
                 bad += 1
                 if len(bad_examples) < 5:
                     bad_examples.append((orig["chain_id"], probs[:2]))
-            # Δ 缩减统计
-            so = sum(_size(dict_to_delta(d)) for d in orig.get("deltas") or [])
-            sn = sum(_size(dict_to_delta(d)) for d in new.get("deltas") or [])
-            gain += so - sn
-            mm = (new.get("meta") or {}).get("minimized") or {}
+            gain += mm.get("gain_total", 0)
             min_steps += mm.get("minimized", 0)
             heavy += mm.get("heavy_swaps", 0)
         grand["chains"] += n; grand["bad"] += bad; grand["gain"] += gain
         grand["min_steps"] += min_steps; grand["heavy"] += heavy
+        grand["changed"] += n_changed; grand["unchanged"] += n_unchanged
         all_bad += bad
-        print(f"{sp}: 链{n} BAD{bad} Δ总减{gain} 最小化步{min_steps} 重原子交换{heavy}")
+        print(f"{sp}: 链{n} 改动{n_changed} 未改动{n_unchanged} BAD{bad} "
+              f"Δ总减{gain} 最小化步{min_steps} 重原子交换{heavy}")
         for cid, pr in bad_examples:
             print("   BAD", cid, pr)
-    print(f"\n合计 链{grand['chains']} BAD{all_bad} Δ总减{grand['gain']} "
-          f"最小化步{grand['min_steps']} 重原子交换{grand['heavy']}")
+    print(f"\n合计 链{grand['chains']} 改动{grand['changed']} 未改动{grand['unchanged']} "
+          f"BAD{all_bad} Δ总减{grand['gain']} 最小化步{grand['min_steps']} 重原子交换{grand['heavy']}")
     print("✓ 验收通过（零BAD）" if all_bad == 0 else "✗ 验收失败")
     return 0 if all_bad == 0 else 1
 
