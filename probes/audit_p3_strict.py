@@ -163,6 +163,25 @@ def main():
         assert L.find_gold_idx([], nxt) is None
     check("mutation find_gold_idx 按 next-state 判等", mutation_gold_idx)
 
+    def mutation_kekule_signature_dedup():
+        # 同一芳香 SMILES 的不同 Kekulé 布局：不可依 RDKit 身份吞掉完整 Graph 状态
+        def ring(start):
+            atoms = {f"c{i}": C.Atom("C", n_h=1) for i in range(6)}
+            bonds = {}
+            for i in range(6):
+                x, y = f"c{i}", f"c{(i+1) % 6}"
+                bonds[tuple(sorted((x, y)))] = start if i % 2 == 0 else 3 - start
+            return C.Graph(atoms, bonds)
+        g_a, g_b = ring(1), ring(2)
+        assert g_a.signature() != g_b.signature()
+        assert K._chem_identity(g_a) == K._chem_identity(g_b)
+        da = C.Delta(bond_changes=[("c0", "c1", 1)]); db = C.Delta(bond_changes=[("c1", "c2", 2)])
+        ca = K.CandidateStep(da, g_a, True, delta_key=K.canonical_delta_key(da))
+        cb = K.CandidateStep(db, g_b, True, delta_key=K.canonical_delta_key(db))
+        out = K.dedup_candidates([ca, cb, ca])
+        assert len(out) == 2, "看似同一芳香结构的不同 Graph 状态被错误合并"
+    check("mutation Kekulé不同Graph签名不得被SMILES去重吞掉", mutation_kekule_signature_dedup)
+
     def mutation_ranker_align():
         # mutation: ranker 须给所有候选打分（含非法），scores 数 == 候选数（否则索引错位）
         rank = R.Ranker(48); rank.eval()

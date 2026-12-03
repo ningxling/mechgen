@@ -114,7 +114,9 @@ def dedup_candidates(cands: List[CandidateStep]) -> List[CandidateStep]:
         if not c.valid or c.next_state is None:
             out.append(c)            # 非法候选保留供诊断，但不算有效池
             continue
-        ident = _chem_identity(c.next_state)
+        # 与 clean 评估（完整下一状态签名）同口径。
+        # _chem_identity 的芳香 SMILES 会把不同 Kekulé 布局合并，错误丢弃表格中独立的状态。
+        ident = c.next_state.signature()
         if ident is not None and ident in seen_state:
             continue
         if ident is not None:
