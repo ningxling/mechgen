@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 import argparse, json, os, pickle, sys, time, types
+from typing import Any, Dict
 from pathlib import Path
 import torch
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,24 @@ from mechgen.p2.schema import dict_to_delta, dict_to_graph
 from mechgen.p3 import batching as B, ranker as R, propose as P
 from mechgen.p3.encoder import Encoder
 from mechgen.p3.train_batched import val_metric, CachedCand, iter_batches
+
+
+def _model_metadata(cp: Path, ck: Dict[str, Any]):
+    """优先正式manifest；中途ckpt缺manifest时仅从Encoder结构恢复，不猜默认值。"""
+    path = cp.parent / "train_manifest.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8")), "train_manifest"
+    enc_state = ck.get("enc", {})
+    try:
+        d_model = int(enc_state["cross.norm.weight"].shape[0])
+        assert int(enc_state["cross.attn.in_proj_weight"].shape[0]) == 3 * d_model
+        ids = {int(key.split(".")[1]) for key in enc_state if key.startswith("layers.")}
+        n_layers = max(ids) + 1
+        assert d_model > 0 and n_layers > 0
+    except Exception as e:
+        raise ValueError(f"缺少 {path}，且无法从 checkpoint 的 Encoder 结构恢复模型尺寸") from e
+    return {"d_model": d_model, "n_layers": n_layers}, "checkpoint_encoder_shapes"
+
 
 class Agg:
     def __init__(self):
@@ -37,19 +56,21 @@ def main(argv=None):
     ap.add_argument("--cache", required=True); ap.add_argument("--ckpt", required=True)
     ap.add_argument("--vocab-weights", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda"); ap.add_argument("--ks", default="1,5,10")
+    ap.add_argument("--crosscheck", action="store_true", help="额外调用旧val_metric逐项复核；默认单遍评估")
+    ap.add_argument("--limit", type=int, default=0, help="正数限制步数，0=全量")
     args = ap.parse_args(argv)
     cp = Path(args.ckpt)
-    man = json.loads((cp.parent / "train_manifest.json").read_text(encoding="utf-8"))
     with open(args.vocab_weights, "rb") as f:
         vw = pickle.load(f)
+    ck = torch.load(cp, map_location="cpu", weights_only=False)
+    man, metadata_source = _model_metadata(cp, ck)
     dev = torch.device(args.device)
     enc = Encoder(vw["vocab"], d_model=man["d_model"], n_layers=man["n_layers"]).to(dev)
     prop = P.Proposer(man["d_model"]).to(dev); rank = R.Ranker(man["d_model"]).to(dev)
-    ck = torch.load(cp, map_location="cpu", weights_only=False)
     enc.load_state_dict(ck["enc"]); prop.load_state_dict(ck["prop"]); rank.load_state_dict(ck["rank"])
     enc.eval(); prop.eval(); rank.eval()
     t0 = time.time()
-    overall = val_metric(enc, prop, rank, args.cache, dev, limit=0)
+    overall = val_metric(enc, prop, rank, args.cache, dev, limit=args.limit) if args.crosscheck else None
     groups = {}
     def agg(field, value):
         key = field + "=" + str(value)
@@ -65,6 +86,8 @@ def main(argv=None):
             feats = [r["cand_feats"] for r in batch]
             scores_batch = rank.forward_batched(eo, feats)
             for s, rec in enumerate(batch):
+                if args.limit > 0 and n >= args.limit:
+                    break
                 cands = rec["candidates"]
                 gi = next((i for i, (_cd, valid, sig) in enumerate(cands)
                            if valid and sig is not None and sig == rec["gold_next_sig"]), None)
@@ -86,13 +109,22 @@ def main(argv=None):
                 if n % 2000 == 0:
                     print(f"  分层评估 {n} 步 {time.time()-t0:.0f}s", flush=True)
     strat = {k: v.out() for k, v in groups.items()}
+    if "all=all" not in strat:
+        raise ValueError(f"评估缓存为空或 limit 没有有效样本: {args.cache} (limit={args.limit})")
+    if overall is None:
+        a = strat["all=all"]
+        overall = {"val_samples": a["samples"], "val_proposal_recall": a["proposal_recall"],
+                   "val_e2e_hit": a["e2e_hit"]}
     if strat["all=all"]["samples"] != overall["val_samples"]:
         raise AssertionError(f"总体计数不一致 {strat['all=all']} != {overall}")
     if strat["all=all"]["proposal_recall"] != overall["val_proposal_recall"] or strat["all=all"]["e2e_hit"] != overall["val_e2e_hit"]:
         raise AssertionError(f"总体指标不一致 {strat['all=all']} != {overall}")
     result = {"cache": args.cache, "ckpt": args.ckpt, "overall": overall,
               "stratified": {k: v for k, v in strat.items() if k != "all=all"},
-              "seconds": round(time.time() - t0, 1)}
+              "seconds": round(time.time() - t0, 1),
+              "single_pass_metrics": not args.crosscheck, "eval_limit": args.limit,
+              "model_metadata": {"d_model": man["d_model"], "n_layers": man["n_layers"],
+                                 "source": metadata_source}}
     out = Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(out.suffix + ".tmp")
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -79,11 +79,15 @@ def iter_batches_stream(cache_dir: Path, batch_size: int, epoch_seed: int, shuff
         yield out
 
 
+def _save_json_atomic(path: Path, value: Any):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
 def _save_history_atomic(path: Path, history: List[Dict]):
     """每个 epoch 原子落盘，避免末班机时/异常终止丢失已完成的监控历史。"""
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    _save_json_atomic(path, history)
 
 
 def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
@@ -220,6 +224,14 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
     if preload and shuffle_buffer > 0:
         raise ValueError("preload 与 shuffle_buffer 互斥：全量请使用有界流式 buffer")
+    # 训练初始即有 manifest；后续每个 epoch 原子更新，供中途评估/接管
+    man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
+           "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
+           "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
+           "init_weights": init_weights, "preload": preload, "shuffle_buffer": shuffle_buffer,
+           "resume": resume, "epochs_total": epochs,
+           "current_epoch": start_ep - 1, "state": "initialized"}
+    _save_json_atomic(out / "train_manifest.json", man)
     mem = None
     if preload:
         t0 = time.time()
@@ -264,12 +276,12 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
                         "rng": torch.get_rng_state(),
                         "cuda_rng": torch.cuda.get_rng_state() if dev.type == "cuda" else None,
                         "epoch": ep}, out / f"ckpt_ep{ep}.pt")
+        man["current_epoch"] = ep
+        man["state"] = "completed" if ep + 1 >= epochs else "training"
+        _save_json_atomic(out / "train_manifest.json", man)
     _save_history_atomic(out / "train_history.json", history)
-    man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
-           "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
-           "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
-           "init_weights": init_weights, "preload": preload, "shuffle_buffer": shuffle_buffer}
-    (out / "train_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    man["state"] = "completed"
+    _save_json_atomic(out / "train_manifest.json", man)
     return history
 
 
