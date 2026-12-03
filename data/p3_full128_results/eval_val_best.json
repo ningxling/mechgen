@@ -1,0 +1,276 @@
+{
+  "cache": "data/p3_cache_val_ep28_b128p128",
+  "ckpt": "data/p3_full128_b256/best_checkpoint.pt",
+  "overall": {
+    "val_samples": 41745,
+    "val_proposal_recall": 0.4529,
+    "val_e2e_hit": {
+      "1": 0.428,
+      "5": 0.4519,
+      "10": 0.4527
+    }
+  },
+  "stratified": {
+    "step=0": {
+      "samples": 14129,
+      "proposal_recall": 0.3396,
+      "e2e_hit": {
+        "1": 0.3263,
+        "5": 0.3379,
+        "10": 0.3394
+      },
+      "mrr": 0.3321,
+      "avg_candidates": 118.1
+    },
+    "kind=original": {
+      "samples": 41745,
+      "proposal_recall": 0.4529,
+      "e2e_hit": {
+        "1": 0.428,
+        "5": 0.4519,
+        "10": 0.4527
+      },
+      "mrr": 0.439,
+      "avg_candidates": 119.6
+    },
+    "delta_size=4": {
+      "samples": 36040,
+      "proposal_recall": 0.5192,
+      "e2e_hit": {
+        "1": 0.4913,
+        "5": 0.5181,
+        "10": 0.519
+      },
+      "mrr": 0.5037,
+      "avg_candidates": 122.7
+    },
+    "bond_changes=2": {
+      "samples": 34671,
+      "proposal_recall": 0.5396,
+      "e2e_hit": {
+        "1": 0.5106,
+        "5": 0.5384,
+        "10": 0.5394
+      },
+      "mrr": 0.5234,
+      "avg_candidates": 123.2
+    },
+    "new_bond=yes": {
+      "samples": 30973,
+      "proposal_recall": 0.3467,
+      "e2e_hit": {
+        "1": 0.3181,
+        "5": 0.3453,
+        "10": 0.3465
+      },
+      "mrr": 0.3307,
+      "avg_candidates": 120.4
+    },
+    "stereo_gold=no": {
+      "samples": 41745,
+      "proposal_recall": 0.4529,
+      "e2e_hit": {
+        "1": 0.428,
+        "5": 0.4519,
+        "10": 0.4527
+      },
+      "mrr": 0.439,
+      "avg_candidates": 119.6
+    },
+    "candidate_count=97-128": {
+      "samples": 39496,
+      "proposal_recall": 0.4779,
+      "e2e_hit": {
+        "1": 0.4517,
+        "5": 0.4769,
+        "10": 0.4778
+      },
+      "mrr": 0.4633,
+      "avg_candidates": 123.1
+    },
+    "step=>0": {
+      "samples": 27616,
+      "proposal_recall": 0.5108,
+      "e2e_hit": {
+        "1": 0.48,
+        "5": 0.5102,
+        "10": 0.5107
+      },
+      "mrr": 0.4938,
+      "avg_candidates": 120.4
+    },
+    "new_bond=no": {
+      "samples": 10772,
+      "proposal_recall": 0.7583,
+      "e2e_hit": {
+        "1": 0.7439,
+        "5": 0.7583,
+        "10": 0.7583
+      },
+      "mrr": 0.7506,
+      "avg_candidates": 117.4
+    },
+    "delta_size=6": {
+      "samples": 700,
+      "proposal_recall": 0.1214,
+      "e2e_hit": {
+        "1": 0.1214,
+        "5": 0.1214,
+        "10": 0.1214
+      },
+      "mrr": 0.1214,
+      "avg_candidates": 121.3
+    },
+    "bond_changes=4": {
+      "samples": 2040,
+      "proposal_recall": 0.0436,
+      "e2e_hit": {
+        "1": 0.0436,
+        "5": 0.0436,
+        "10": 0.0436
+      },
+      "mrr": 0.0436,
+      "avg_candidates": 114.1
+    },
+    "delta_size=3": {
+      "samples": 2448,
+      "proposal_recall": 0.0396,
+      "e2e_hit": {
+        "1": 0.029,
+        "5": 0.0392,
+        "10": 0.0392
+      },
+      "mrr": 0.0339,
+      "avg_candidates": 112.6
+    },
+    "bond_changes=1": {
+      "samples": 2011,
+      "proposal_recall": 0.0482,
+      "e2e_hit": {
+        "1": 0.0353,
+        "5": 0.0477,
+        "10": 0.0477
+      },
+      "mrr": 0.0412,
+      "avg_candidates": 73.2
+    },
+    "delta_size=5": {
+      "samples": 1244,
+      "proposal_recall": 0.0096,
+      "e2e_hit": {
+        "1": 0.0032,
+        "5": 0.0088,
+        "10": 0.0096
+      },
+      "mrr": 0.0062,
+      "avg_candidates": 113.3
+    },
+    "bond_changes=3": {
+      "samples": 2871,
+      "proposal_recall": 0.0042,
+      "e2e_hit": {
+        "1": 0.0014,
+        "5": 0.0038,
+        "10": 0.0042
+      },
+      "mrr": 0.0027,
+      "avg_candidates": 112.7
+    },
+    "candidate_count=65-96": {
+      "samples": 1277,
+      "proposal_recall": 0.0227,
+      "e2e_hit": {
+        "1": 0.0211,
+        "5": 0.0227,
+        "10": 0.0227
+      },
+      "mrr": 0.0218,
+      "avg_candidates": 85.4
+    },
+    "delta_size=2": {
+      "samples": 1177,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 44.9
+    },
+    "candidate_count=1-32": {
+      "samples": 672,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 11.8
+    },
+    "candidate_count=33-64": {
+      "samples": 300,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 49.6
+    },
+    "bond_changes=>4": {
+      "samples": 152,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 116.8
+    },
+    "delta_size=7": {
+      "samples": 26,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 100.3
+    },
+    "delta_size=8": {
+      "samples": 69,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 126.2
+    },
+    "delta_size=>8": {
+      "samples": 41,
+      "proposal_recall": 0.0,
+      "e2e_hit": {
+        "1": 0.0,
+        "5": 0.0,
+        "10": 0.0
+      },
+      "mrr": 0.0,
+      "avg_candidates": 127.4
+    }
+  },
+  "seconds": 261.9,
+  "single_pass_metrics": true,
+  "eval_limit": 0,
+  "model_metadata": {
+    "d_model": 128,
+    "n_layers": 4,
+    "source": "train_manifest"
+  }
+}

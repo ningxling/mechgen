@@ -1,0 +1,31 @@
+{
+  "d_model": 128,
+  "n_layers": 4,
+  "heads": 4,
+  "seed": 0,
+  "device": "cuda",
+  "class_weights": {
+    "atom": 50.0,
+    "bond": 50.0,
+    "pair": 50.0,
+    "center_pos": 30.841,
+    "_train_stats": {
+      "atoms": 88583,
+      "gold_atoms": 1637,
+      "center_gold": 2782,
+      "bonds": 88033,
+      "gold_bonds": 1226,
+      "new_bonds": 724,
+      "n_chains": 300,
+      "split": "train"
+    }
+  },
+  "vocab_hash": "3c24f31d08f31a7f",
+  "batch_size": 256,
+  "cache_dir": "data/p3_cache_full_ep28_b128p128",
+  "mode": "batched_cached",
+  "lr_schedule": "cosine",
+  "init_weights": "data/p3_trial128_best/ckpt_ep28.pt",
+  "preload": false,
+  "shuffle_buffer": 2048
+}

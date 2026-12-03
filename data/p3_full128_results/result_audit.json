@@ -1,0 +1,55 @@
+{
+  "baseline_complete": true,
+  "selected_epoch": 2,
+  "best_sha256": "9cfac4d8ca9f91b48ce91d6956234d51b9b36a96611e58fc60a93bf76effb354",
+  "full_reports": {
+    "val": {
+      "n": 41745,
+      "val_samples": 41745,
+      "val_proposal_recall": 0.4529,
+      "val_e2e_hit": {
+        "1": 0.428,
+        "5": 0.4519,
+        "10": 0.4527
+      },
+      "seconds": 261.9,
+      "conditional_hit_given_candidate": {
+        "1": 0.945021,
+        "5": 0.997792,
+        "10": 0.999558
+      },
+      "all_strata_count_complete": true
+    },
+    "test": {
+      "n": 41961,
+      "val_samples": 41961,
+      "val_proposal_recall": 0.4492,
+      "val_e2e_hit": {
+        "1": 0.4238,
+        "5": 0.4484,
+        "10": 0.4491
+      },
+      "seconds": 273.5,
+      "conditional_hit_given_candidate": {
+        "1": 0.943455,
+        "5": 0.998219,
+        "10": 0.999777
+      },
+      "all_strata_count_complete": true
+    }
+  },
+  "log_pipeline_done": true,
+  "coverage_architecture_and_smoke_complete": true,
+  "coverage_smoke": {
+    "initial_optimizer_steps": 8,
+    "resume_optimizer_steps": 4,
+    "scale": 1.0016045570373535,
+    "new14_nonzero": 2298,
+    "not_a_validated_coverage_improvement": true
+  },
+  "limits": [
+    "固定缓存与新在线去重候选池不能直接混比",
+    "CoverageRanker小训练不等于已提高总体覆盖率",
+    "prefix批量性能与CUDA尚未正式验收"
+  ]
+}

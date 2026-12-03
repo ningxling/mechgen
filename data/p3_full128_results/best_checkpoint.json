@@ -1,0 +1,22 @@
+{
+  "selected_by": "clean val e2e_hit@5 (tie: hit@10,hit@1,proposal,-loss)",
+  "source": "ckpt_ep2.pt",
+  "sha256": "9cfac4d8ca9f91b48ce91d6956234d51b9b36a96611e58fc60a93bf76effb354",
+  "metrics": {
+    "epoch": 2,
+    "loss": 0.09311922752134315,
+    "gold_hit": 151561,
+    "rank_used": 151561,
+    "steps": 335580,
+    "avg_cand": 119.49831734103044,
+    "lr": 5e-05,
+    "seconds": 9693.2,
+    "val_samples": 2000,
+    "val_proposal_recall": 0.4565,
+    "val_e2e_hit": {
+      "1": 0.4295,
+      "5": 0.456,
+      "10": 0.4565
+    }
+  }
+}
