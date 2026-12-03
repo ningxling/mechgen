@@ -1,0 +1,272 @@
+[
+  {
+    "epoch": 0,
+    "loss": 0.5646,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000997,
+    "seconds": 139.5
+  },
+  {
+    "epoch": 1,
+    "loss": 0.2368,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.00099,
+    "seconds": 132.4
+  },
+  {
+    "epoch": 2,
+    "loss": 0.1294,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000977,
+    "seconds": 138.6
+  },
+  {
+    "epoch": 3,
+    "loss": 0.0933,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000959,
+    "seconds": 140.2
+  },
+  {
+    "epoch": 4,
+    "loss": 0.0845,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000936,
+    "seconds": 134.1
+  },
+  {
+    "epoch": 5,
+    "loss": 0.0935,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000909,
+    "seconds": 139.9
+  },
+  {
+    "epoch": 6,
+    "loss": 0.0733,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000878,
+    "seconds": 129.9
+  },
+  {
+    "epoch": 7,
+    "loss": 0.0643,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000843,
+    "seconds": 134.2
+  },
+  {
+    "epoch": 8,
+    "loss": 0.0691,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000804,
+    "seconds": 133.8
+  },
+  {
+    "epoch": 9,
+    "loss": 0.0832,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000762,
+    "seconds": 134.2
+  },
+  {
+    "epoch": 10,
+    "loss": 0.0622,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000718,
+    "seconds": 132.5
+  },
+  {
+    "epoch": 11,
+    "loss": 0.0575,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000672,
+    "seconds": 126.4
+  },
+  {
+    "epoch": 12,
+    "loss": 0.0525,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000624,
+    "seconds": 133.0
+  },
+  {
+    "epoch": 13,
+    "loss": 0.0489,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000575,
+    "seconds": 133.8
+  },
+  {
+    "epoch": 14,
+    "loss": 0.0455,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000525,
+    "seconds": 133.0
+  },
+  {
+    "epoch": 15,
+    "loss": 0.0425,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000475,
+    "seconds": 131.4
+  },
+  {
+    "epoch": 16,
+    "loss": 0.0413,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000426,
+    "seconds": 125.8
+  },
+  {
+    "epoch": 17,
+    "loss": 0.0404,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000378,
+    "seconds": 131.0
+  },
+  {
+    "epoch": 18,
+    "loss": 0.0395,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000332,
+    "seconds": 130.8
+  },
+  {
+    "epoch": 19,
+    "loss": 0.037,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000288,
+    "seconds": 133.2
+  },
+  {
+    "epoch": 20,
+    "loss": 0.0361,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000246,
+    "seconds": 135.1
+  },
+  {
+    "epoch": 21,
+    "loss": 0.0348,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000207,
+    "seconds": 127.1
+  },
+  {
+    "epoch": 22,
+    "loss": 0.0341,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000172,
+    "seconds": 147.4
+  },
+  {
+    "epoch": 23,
+    "loss": 0.0339,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000141,
+    "seconds": 134.4
+  },
+  {
+    "epoch": 24,
+    "loss": 0.0337,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 0.000114,
+    "seconds": 131.2
+  },
+  {
+    "epoch": 25,
+    "loss": 0.0332,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 9.11e-05,
+    "seconds": 125.3
+  },
+  {
+    "epoch": 26,
+    "loss": 0.0327,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 7.32e-05,
+    "seconds": 130.8
+  },
+  {
+    "epoch": 27,
+    "loss": 0.0325,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 6.04e-05,
+    "seconds": 470.1
+  },
+  {
+    "epoch": 28,
+    "loss": 0.0323,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 5.26e-05,
+    "seconds": 586.0
+  },
+  {
+    "epoch": 29,
+    "loss": 0.0319,
+    "gold_hit": 879,
+    "steps": 8901,
+    "rank_used": 879,
+    "lr": 5e-05,
+    "seconds": 164.5
+  }
+]

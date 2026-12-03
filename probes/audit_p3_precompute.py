@@ -47,6 +47,38 @@ def main():
         finally:
             EV.load_model = old_load; PC._G.clear(); PC._G.update(old_g)
     check("worker 生成参数及 pair 中心配置透传", t_generator_config_propagates)
+
+    def t_resume_cache_and_atomic_shards():
+        import types
+        class DummyVocab:
+            def content_hash(self): return "dummy"
+        samples = [types.SimpleNamespace(chain_id=f"c{i}", step=i, kind="original") for i in range(3)]
+        def rec(s): return {"chain_id": s.chain_id, "step": s.step, "kind": s.kind}
+        old_fit, old_iter, old_init, old_worker = PC.fit_vocab, PC.iter_samples, PC._init_worker, PC._worker_fn
+        try:
+            PC.fit_vocab = lambda *args: DummyVocab()
+            PC.iter_samples = lambda *args, **kw: iter((s, None) for s in samples)
+            PC._init_worker = lambda *args, **kw: None
+            PC._worker_fn = lambda item: rec(item[0])
+            with tempfile.TemporaryDirectory(dir=str(ROOT / ".tmp")) as d:
+                out = Path(d)
+                PC.write_records(out, [rec(s) for s in samples[:2]], 0)
+                assert not (out / ".cache-00000.pkl.zst.tmp").exists(), "原子写残留临时分片"
+                man = PC.precompute("dummy", d, "x.pt", split="train", workers=1, resume_cache=True)
+                assert (man["steps"], man["run_steps"], man["resumed_records"], man["shards"]) == (3, 1, 2, 2), man
+                got = [PC._cache_identity(r) for r in PC.read_cache(out)]
+                assert got == [("c0", 0, "original"), ("c1", 1, "original"), ("c2", 2, "original")], got
+            with tempfile.TemporaryDirectory(dir=str(ROOT / ".tmp")) as d:
+                out = Path(d)
+                PC.write_records(out, [rec(samples[0])], 0); PC.write_records(out, [rec(samples[0])], 1)
+                try:
+                    PC._resume_cache_state(out)
+                    raise AssertionError("重复缓存未被拒绝")
+                except ValueError as e:
+                    assert "重复" in str(e)
+        finally:
+            PC.fit_vocab, PC.iter_samples, PC._init_worker, PC._worker_fn = old_fit, old_iter, old_init, old_worker
+    check("断点续算身份去重+原子分片+累计manifest", t_resume_cache_and_atomic_shards)
     print(f"{sum(checks)} 通过 / {len(checks)-sum(checks)} 失败")
     return 0 if all(checks) else 1
 

@@ -31,12 +31,36 @@ def _shard_path(out: Path, idx: int) -> Path:
 
 
 def write_records(out: Path, records: List[Dict], idx: int):
+    """原子写分片：中断只留下旧完整分片或临时文件，绝不露出半写 cache。"""
+    import os
     import zstandard as zstd
     cctx = zstd.ZstdCompressor(level=3)
-    with open(_shard_path(out, idx), "wb") as f:
-        with cctx.stream_writer(f) as w:
+    final = _shard_path(out, idx)
+    tmp = out / f".{final.name}.tmp"
+    with open(tmp, "wb") as f:
+        with cctx.stream_writer(f, closefd=False) as w:
             for r in records:
                 pickle.dump(r, w, protocol=4)
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, final)
+
+
+def _cache_identity(rec: Dict) -> tuple:
+    return (rec["chain_id"], int(rec["step"]), rec.get("kind", "original"))
+
+
+def _resume_cache_state(out: Path):
+    """读取已完成样本身份与下一分片号；重复/坏分片显式失败，不静默丢数据。"""
+    done = set(); n_seen = 0; next_idx = 0
+    files = sorted(list(out.glob("cache-*.pkl.zst")) + list(out.glob("cache-*.pkl.gz")))
+    for p in files:
+        next_idx = max(next_idx, int(p.name.split("-")[1].split(".")[0]) + 1)
+    for rec in read_cache(out):
+        key = _cache_identity(rec)
+        if key in done:
+            raise ValueError(f"缓存样本重复，不能安全续算: {key}")
+        done.add(key); n_seen += 1
+    return done, n_seen, next_idx
 
 
 def read_cache(out: Path) -> Iterator[Dict]:
@@ -111,12 +135,18 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
                limit_chains: int = 0, workers: int = 1, shard_size: int = 2000,
                sample_chains: int = 0, seed: int = 0, beam: str = "python", device: str = "cpu",
                beam_width: int = 128, max_pool: int = 128, top_edits: int = 96,
-               n_center: int = 16, top_pairs: int = 120):
+               n_center: int = 16, top_pairs: int = 120, resume_cache: bool = False):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     # 特征词表必须与 load_model/训练同源：始终拟合 train，不能按 val/test 重排索引
     vocab = fit_vocab(data_dir, "train")
-    t0 = time.time(); n = 0; buf = []; idx = 0
-    src = iter_samples(data_dir, split, vocab, limit_chains, sample_chains, seed)
+    t0 = time.time(); n = 0; buf = []; idx = 0; resumed_records = 0
+    done = set()
+    if resume_cache:
+        done, resumed_records, idx = _resume_cache_state(out)
+        print(f"续算缓存：已有 {resumed_records} 步，下一分片 {idx}", flush=True)
+    raw_src = iter_samples(data_dir, split, vocab, limit_chains, sample_chains, seed)
+    src = ((s, g) for s, g in raw_src
+           if (s.chain_id, int(s.step), s.kind) not in done)
     gen_args = (beam_width, max_pool, top_edits, n_center, top_pairs)
     if workers > 1:
         with mp.Pool(workers, initializer=_init_worker, initargs=(ckpt, data_dir, beam, device) + gen_args) as pool:
@@ -124,7 +154,7 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
                 buf.append(rec); n += 1
                 if len(buf) >= shard_size:
                     write_records(out, buf, idx); idx += 1; buf = []
-                    print(f"  预计算 {n} 步 …", flush=True)
+                    print(f"  预计算 {resumed_records + n} 步 …", flush=True)
     else:
         _init_worker(ckpt, data_dir, beam, device, *gen_args)
         for item in src:
@@ -134,13 +164,18 @@ def precompute(data_dir: str, out_dir: str, ckpt: str, split: str = "train",
                 print(f"  预计算 {n} 步 …", flush=True)
     if buf:
         write_records(out, buf, idx); idx += 1
-    man = {"source": data_dir, "split": split, "ckpt": ckpt, "steps": n,
+    man = {"source": data_dir, "split": split, "ckpt": ckpt,
+           "steps": resumed_records + n, "run_steps": n, "resumed_records": resumed_records,
            "shards": idx, "workers": workers, "sample_chains": sample_chains,
            "seed": seed, "beam": beam, "device": device, "seconds": round(time.time() - t0, 1),
            "beam_width": beam_width, "max_pool": max_pool, "top_edits": top_edits,
            "n_center": n_center, "top_pairs": top_pairs, "vocab_hash": vocab.content_hash()}
-    (out / "precompute_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"预计算完成 {n} 步 {idx} 分片 用时{man['seconds']}s")
+    man_path = out / "precompute_manifest.json"
+    man_tmp = out / ".precompute_manifest.json.tmp"
+    man_tmp.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    import os
+    os.replace(man_tmp, man_path)
+    print(f"预计算完成 {man['steps']} 步 {idx} 分片 用时{man['seconds']}s（本次新增 {n}）")
     return man
 
 
@@ -161,11 +196,12 @@ def main(argv=None) -> int:
     ap.add_argument("--top-edits", type=int, default=96)
     ap.add_argument("--n-center", type=int, default=16)
     ap.add_argument("--top-pairs", type=int, default=120)
+    ap.add_argument("--resume-cache", action="store_true", help="跳过缓存中已完成样本并按原子分片续算")
     a = ap.parse_args(argv)
     precompute(a.data, a.out, a.ckpt, a.split, a.limit_chains, a.workers,
                sample_chains=a.sample_chains, seed=a.seed, beam=a.beam, device=a.device,
                beam_width=a.beam_width, max_pool=a.max_pool, top_edits=a.top_edits,
-               n_center=a.n_center, top_pairs=a.top_pairs)
+               n_center=a.n_center, top_pairs=a.top_pairs, resume_cache=a.resume_cache)
     return 0
 
 

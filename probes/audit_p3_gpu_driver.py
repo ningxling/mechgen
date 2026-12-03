@@ -88,6 +88,12 @@ def main():
         for k in ("enc", "prop", "rank"):
             for p1, p2 in zip(c1[k].values(), c2[k].values()):
                 assert torch.allclose(p1, p2, atol=1e-5), f"续训 {k} 与连续不一致（lr调度状态未恢复?）"
+        import json
+        h1 = json.loads((d1 / "train_history.json").read_text(encoding="utf-8"))
+        h2 = json.loads((d2 / "train_history.json").read_text(encoding="utf-8"))
+        assert [h["epoch"] for h in h1] == [h["epoch"] for h in h2] == [0, 1, 2, 3], "续训丢失/重复 history"
+        for a, b in zip(h1, h2):
+            assert abs(a["loss"] - b["loss"]) < 1e-6, "续训 history loss 与连续不一致"
         shutil.rmtree(d1); shutil.rmtree(d2)
     check("续训==连续训练（含lr调度状态）", t_resume_equiv)
 

@@ -19,9 +19,13 @@ with open(a.vocab_weights, "rb") as f:
     vocab = pickle.load(f)["vocab"]
 fail = []
 print("rdkit", rdkit.__version__, "vocab", vocab.content_hash(), "graphs", len(items))
+import time
 for i, item in enumerate(items):
+    print("GRAPH_START", i, item["chain_id"], item["step"], flush=True)
+    t0 = time.time()
     g = dict_to_graph(item["g_t"])
     got = F.graph_to_tensors(g, vocab); exp = item["expected"]
+    print("GRAPH_DONE", i, round(time.time() - t0, 3), "s", flush=True)
     for key in ("node_x_cat", "node_num_mask", "edge_index", "edge_x_cat", "core", "bond_core"):
         same = np.array_equal(got[key], exp[key]) if isinstance(exp[key], np.ndarray) else got[key] == exp[key]
         if not same:

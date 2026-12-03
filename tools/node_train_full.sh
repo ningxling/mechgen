@@ -4,7 +4,7 @@ set -uo pipefail
 cd /workspace/proj
 export PYTHONPATH=/workspace/pylibs:/workspace/proj
 export PATH=/usr/local/corex/bin:$PATH
-CACHE="${1:-data/p3_cache_full_ep29_b128p128}"
+CACHE="${1:-data/p3_cache_full_ep28_b128p128}"
 OUT="${2:-data/p3_full128_b256}"
 EP="${3:-5}"
 echo "=== FULL_TRAIN cache=$CACHE out=$OUT epochs=$EP $(date) ==="
