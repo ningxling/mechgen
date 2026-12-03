@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # P3 128 全量基线训练：有界流式 shuffle（32GB cgroup）+ batch256 + checkpoint/resume。
-set -uo pipefail
+set -euo pipefail
 cd /workspace/proj
 export PYTHONPATH=/workspace/pylibs:/workspace/proj
 export PATH=/usr/local/corex/bin:$PATH

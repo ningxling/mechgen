@@ -79,6 +79,13 @@ def iter_batches_stream(cache_dir: Path, batch_size: int, epoch_seed: int, shuff
         yield out
 
 
+def _save_history_atomic(path: Path, history: List[Dict]):
+    """每个 epoch 原子落盘，避免末班机时/异常终止丢失已完成的监控历史。"""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
 def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
     b = B.collate(samples)
@@ -247,6 +254,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         if val_cache and (ep + 1) % val_every == 0:
             rec.update(val_metric(enc, prop, rank, val_cache, dev))
         history.append(rec)
+        _save_history_atomic(out / "train_history.json", history)
         print(f"ep{ep} loss{rec['loss']:.4f} gold命中{rec['gold_hit']}/{rec['steps']} "
               f"rank启用{rec['rank_used']} lr{rec['lr']:.2e} 用时{rec['seconds']}s"
               + (f" val召回{rec.get('val_proposal_recall')}" if val_cache else ""), flush=True)
@@ -256,7 +264,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
                         "rng": torch.get_rng_state(),
                         "cuda_rng": torch.cuda.get_rng_state() if dev.type == "cuda" else None,
                         "epoch": ep}, out / f"ckpt_ep{ep}.pt")
-    (out / "train_history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    _save_history_atomic(out / "train_history.json", history)
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
            "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
