@@ -69,7 +69,22 @@ def main():
         assert vm["val_samples"] == n, "val 样本数不符"
         assert abs(vm["val_proposal_recall"] - recall / n) < 1e-3, "val recall 不符"
         assert abs(vm["val_e2e_hit"]["1"] - hit1 / n) < 1e-3, "val e2e hit@1 不符"
-    check("val_metric==手动参考", t_val_metric)
+        # 有 cand_feats 时批打分也必须复现手动参考；limit=0 与项目惯例一致，为不限制
+        from mechgen.p3.precompute import write_records
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=str(ROOT / ".tmp")) as d:
+            fast_recs = []
+            for r in recs:
+                r2 = dict(r)
+                cc = [CachedCand(dict_to_delta(cd), v, sig) for cd, v, sig in r["candidates"]]
+                r2["cand_feats"] = R.Ranker.cand_feats(cc, r["inputs"]["cores"][0]["keys"])
+                fast_recs.append(r2)
+            write_records(Path(d), fast_recs, 0)
+            vf = val_metric(enc, prop, rank, d, torch.device("cpu"), limit=1000000)
+            vz = val_metric(enc, prop, rank, d, torch.device("cpu"), limit=0)
+            assert vf == vm, f"cand_feats 快速 val 与逐样本不一致: {vf} != {vm}"
+            assert vz == vm, f"limit=0 应是不限制而非不评估: {vz} != {vm}"
+    check("val_metric==手动参考+cand_feats批打分", t_val_metric)
 
     def t_resume_equiv():
         import shutil
@@ -96,6 +111,22 @@ def main():
             assert abs(a["loss"] - b["loss"]) < 1e-6, "续训 history loss 与连续不一致"
         shutil.rmtree(d1); shutil.rmtree(d2)
     check("续训==连续训练（含lr调度状态）", t_resume_equiv)
+
+    def t_warm_start():
+        import shutil, json
+        ref = ROOT / "data" / "_audit_warm_ref"; out = ROOT / "data" / "_audit_warm_out"
+        for d in (ref, out):
+            if d.exists(): shutil.rmtree(d)
+        train(str(CACHE), str(DATA), str(ref), epochs=1, batch_size=8, d_model=48, n_layers=2, seed=0)
+        hist = train(str(CACHE), str(DATA), str(out), epochs=1, batch_size=8, d_model=48, n_layers=2, seed=1,
+                     init_weights=str(ref / "ckpt_ep0.pt"))
+        assert len(hist) == 1 and hist[0]["epoch"] == 0, "warm-start 错拿旧 epoch"
+        ck = torch.load(out / "ckpt_ep0.pt", map_location="cpu", weights_only=False)
+        assert ck["sched"]["T_max"] == 1, "warm-start 错续旧 lr scheduler"
+        man = json.loads((out / "train_manifest.json").read_text(encoding="utf-8"))
+        assert man["init_weights"].endswith("ckpt_ep0.pt")
+        for d in (ref, out): shutil.rmtree(d)
+    check("warm-start仅权重且epoch/lr重开", t_warm_start)
 
     print("\n" + "=" * 56)
     print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")

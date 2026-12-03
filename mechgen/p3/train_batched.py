@@ -108,8 +108,10 @@ def val_metric(enc, prop, rank, val_cache: str, device, ks=(1, 5, 10), limit: in
             samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
             b = B.collate(samples); eo = enc(b)
             nptr = b["node_ptr"]; nh = eo["node_h"]; nvb = eo["node_view"]; nsb = eo["node_sample"]
+            feats = [r.get("cand_feats") for r in batch]
+            scores_batch = rank.forward_batched(eo, feats) if all(f is not None for f in feats) else None
             for s, rec in enumerate(batch):
-                if n >= limit:
+                if limit > 0 and n >= limit:
                     break
                 sl = slice(int(nptr[s]), int(nptr[s + 1]))
                 loc = {"node_h": nh[sl], "node_view": nvb[sl],
@@ -122,7 +124,7 @@ def val_metric(enc, prop, rank, val_cache: str, device, ks=(1, 5, 10), limit: in
                 if gi is None:
                     continue
                 recall += 1
-                scores = rank(loc, [cands], [ck])[0]
+                scores = scores_batch[s] if scores_batch is not None else rank(loc, [cands], [ck])[0]
                 if scores.numel():
                     order = torch.argsort(scores, descending=True).tolist()
                     gr = order.index(gi) + 1
@@ -138,7 +140,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
           log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
           resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = "",
-          preload: bool = False):
+          preload: bool = False, init_weights: str = ""):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
@@ -161,6 +163,11 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     elif lr_schedule == "step":
         sched = torch.optim.lr_scheduler.StepLR(opt, step_size=max(epochs // 3, 1), gamma=0.5)
     start_ep = 0; history = []
+    if init_weights:
+        assert not resume, "--init-weights 与 --resume 语义不同，禁止同时使用"
+        init = torch.load(init_weights, map_location="cpu", weights_only=False)
+        enc.load_state_dict(init["enc"]); prop.load_state_dict(init["prop"]); rank.load_state_dict(init["rank"])
+        print(f"warm-start 仅加载模型权重（新 optimizer/lr/epoch 起点）: {init_weights}", flush=True)
     hist_path = out / "train_history.json"
     if resume and hist_path.exists():
         try:
@@ -226,7 +233,8 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     (out / "train_history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
-           "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule}
+           "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
+           "init_weights": init_weights}
     (out / "train_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     return history
 
@@ -246,7 +254,8 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--val-cache", default="", help="缓存 val 集，训练中快速监控召回")
     ap.add_argument("--val-every", type=int, default=1)
-    ap.add_argument("--resume", default="", help="检查点续训")
+    ap.add_argument("--resume", default="", help="检查点续训（恢复 optimizer/lr/epoch）")
+    ap.add_argument("--init-weights", default="", help="warm-start（仅模型权重，全新 optimizer/lr/epoch）")
     ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "step", "none"])
     ap.add_argument("--vocab-weights", default="", help="预计算 vocab/weights pickle（节点免读原始数据）")
     ap.add_argument("--preload", action="store_true", help="预载缓存入 RAM + 每 epoch 种子 shuffle（大内存节点提速）")
@@ -254,7 +263,7 @@ def main(argv=None) -> int:
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
           a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
           val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule,
-          vocab_weights=a.vocab_weights, preload=a.preload)
+          vocab_weights=a.vocab_weights, preload=a.preload, init_weights=a.init_weights)
     return 0
 
 
