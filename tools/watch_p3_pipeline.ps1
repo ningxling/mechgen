@@ -10,7 +10,8 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 $py = "D:\Programs\Python\Python314\python.exe"
 $sshArgs = @("-p","2222","-o","BatchMode=yes","-o","StrictHostKeyChecking=no","-o","ConnectTimeout=20",$SshTarget)
 function Download([string]$remote,[string]$local) {
-  & $py -X utf8 "$session\tools\cm_download.py" $remote $local
+  # 只返回进程退出码；不能让下载输出消息混入 $rc 的比较
+  & $py -X utf8 "$session\tools\cm_download.py" $remote $local | Out-Null
   return $LASTEXITCODE
 }
 $lastCkpt = ""

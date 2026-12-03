@@ -13,3 +13,4 @@ if r.status_code == 200:
     print("saved", local)
 else:
     print(r.text[:200])
+    raise SystemExit(1)
