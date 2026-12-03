@@ -1,0 +1,39 @@
+{
+  "splits": {
+    "train": {
+      "records": 335580,
+      "candidate_recall": 0.4516,
+      "step0_candidate_recall": 0.3407,
+      "avg_candidates": 119.5,
+      "vocab_hash": "3c24f31d08f31a7f",
+      "audit_passed": true,
+      "remote_path": "proj/data/p3_cache_full_ep28_b128p128",
+      "remote_files_verified": 169,
+      "uploaded_bytes": 2261690313
+    },
+    "val": {
+      "records": 41745,
+      "candidate_recall": 0.4529,
+      "step0_candidate_recall": 0.3396,
+      "avg_candidates": 119.6,
+      "vocab_hash": "3c24f31d08f31a7f",
+      "audit_passed": true,
+      "remote_path": "proj/data/p3_cache_val_ep28_b128p128",
+      "remote_files_verified": 22,
+      "uploaded_bytes": 279806403
+    },
+    "test": {
+      "records": 41961,
+      "candidate_recall": 0.4492,
+      "step0_candidate_recall": 0.3338,
+      "avg_candidates": 119.7,
+      "vocab_hash": "3c24f31d08f31a7f",
+      "audit_passed": true,
+      "remote_path": "proj/data/p3_cache_test_ep28_b128p128",
+      "remote_files_verified": 22,
+      "uploaded_bytes": 284411289
+    }
+  },
+  "all_cache_audits_passed": true,
+  "all_remote_file_counts_verified": true
+}
