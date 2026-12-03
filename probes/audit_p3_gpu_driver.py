@@ -128,6 +128,26 @@ def main():
         for d in (ref, out): shutil.rmtree(d)
     check("warm-start仅权重且epoch/lr重开", t_warm_start)
 
+    def t_stream_batches():
+        from mechgen.p3.precompute import write_records
+        from mechgen.p3.train_batched import iter_batches_stream
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=str(ROOT / ".tmp")) as d:
+            write_records(Path(d), [{"id": i, "chain_id": "c", "step": i, "kind": "original"} for i in range(37)], 0)
+            def ids(seed):
+                return [r["id"] for b in iter_batches_stream(Path(d), 8, seed, 5) for r in b]
+            a, b, c = ids(77), ids(77), ids(78)
+            assert a == b, "同 seed 流式 shuffle 不确定"
+            assert a != c, "不同 epoch 顺序不变"
+            assert sorted(a) == list(range(37)) and len(set(a)) == 37, "样本重复/遗漏"
+        try:
+            train(str(CACHE), str(DATA), str(ROOT / ".tmp" / "_audit_preload_conflict"),
+                  epochs=0, batch_size=8, d_model=48, n_layers=2, preload=True, shuffle_buffer=8)
+            raise AssertionError("preload/buffer 冲突未拒绝")
+        except ValueError as e:
+            assert "互斥" in str(e)
+    check("有界流式shuffle确定性/全覆盖/内存模式互斥", t_stream_batches)
+
     print("\n" + "=" * 56)
     print(f"{sum(v for _, v in checks)} 通过 / {sum(not v for _, v in checks)} 失败")
     print("=" * 56)

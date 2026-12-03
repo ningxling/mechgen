@@ -59,6 +59,26 @@ def iter_batches_mem(records: List[Dict], batch_size: int, epoch_seed: int):
         yield buf
 
 
+def iter_batches_stream(cache_dir: Path, batch_size: int, epoch_seed: int, shuffle_buffer: int = 2048):
+    """有界 RAM 流式读取 + 确定性 buffer shuffle，避免全量缓存 preload 越过节点内存上限。"""
+    import random
+    rng = random.Random(epoch_seed)
+    pool = []; out = []
+    for rec in read_cache(Path(cache_dir)):
+        pool.append(rec)
+        if len(pool) > shuffle_buffer:
+            out.append(pool.pop(rng.randrange(len(pool))))
+            if len(out) >= batch_size:
+                yield out; out = []
+    rng.shuffle(pool)
+    for rec in pool:
+        out.append(rec)
+        if len(out) >= batch_size:
+            yield out; out = []
+    if out:
+        yield out
+
+
 def batch_loss(enc, prop, rank, batch: List[Dict], weights, device):
     samples = [types.SimpleNamespace(inputs=r["inputs"], kind=r["kind"]) for r in batch]
     b = B.collate(samples)
@@ -140,7 +160,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
           log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
           resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = "",
-          preload: bool = False, init_weights: str = ""):
+          preload: bool = False, init_weights: str = "", shuffle_buffer: int = 0):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
@@ -191,6 +211,8 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         start_ep = ck.get("epoch", -1) + 1
         history = [h for h in history if int(h.get("epoch", -1)) < start_ep]
         print(f"续训自 {resume}，起始 epoch {start_ep}", flush=True)
+    if preload and shuffle_buffer > 0:
+        raise ValueError("preload 与 shuffle_buffer 互斥：全量请使用有界流式 buffer")
     mem = None
     if preload:
         t0 = time.time()
@@ -200,8 +222,12 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
         enc.train(); prop.train(); rank.train()
         agg = {"loss": 0.0, "gold_hit": 0, "rank_used": 0, "steps": 0, "avg_cand": 0.0}; nb = 0
         t0 = time.time()
-        batch_it = iter_batches_mem(mem, batch_size, seed * 100000 + ep) if mem is not None \
-            else iter_batches(Path(cache_dir), batch_size)
+        if mem is not None:
+            batch_it = iter_batches_mem(mem, batch_size, seed * 100000 + ep)
+        elif shuffle_buffer > 0:
+            batch_it = iter_batches_stream(Path(cache_dir), batch_size, seed * 100000 + ep, shuffle_buffer)
+        else:
+            batch_it = iter_batches(Path(cache_dir), batch_size)
         for bi, batch in enumerate(batch_it):
             opt.zero_grad()
             loss, st = batch_loss(enc, prop, rank, batch, weights, dev)
@@ -234,7 +260,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
            "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
-           "init_weights": init_weights}
+           "init_weights": init_weights, "preload": preload, "shuffle_buffer": shuffle_buffer}
     (out / "train_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
     return history
 
@@ -258,12 +284,14 @@ def main(argv=None) -> int:
     ap.add_argument("--init-weights", default="", help="warm-start（仅模型权重，全新 optimizer/lr/epoch）")
     ap.add_argument("--lr-schedule", default="cosine", choices=["cosine", "step", "none"])
     ap.add_argument("--vocab-weights", default="", help="预计算 vocab/weights pickle（节点免读原始数据）")
-    ap.add_argument("--preload", action="store_true", help="预载缓存入 RAM + 每 epoch 种子 shuffle（大内存节点提速）")
+    ap.add_argument("--preload", action="store_true", help="预载缓存入 RAM + 每 epoch 种子 shuffle（仅限小缓存/确认内存足够）")
+    ap.add_argument("--shuffle-buffer", type=int, default=0, help="有界内存流式 shuffle buffer（全量建议 2048）")
     a = ap.parse_args(argv)
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
           a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
           val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule,
-          vocab_weights=a.vocab_weights, preload=a.preload, init_weights=a.init_weights)
+          vocab_weights=a.vocab_weights, preload=a.preload, init_weights=a.init_weights,
+          shuffle_buffer=a.shuffle_buffer)
     return 0
 
 

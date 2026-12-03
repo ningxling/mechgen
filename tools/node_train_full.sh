@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P3 128 全量基线训练：预载 RAM + batch256 + 每 epoch checkpoint + 自动 latest resume。
+# P3 128 全量基线训练：有界流式 shuffle（32GB cgroup）+ batch256 + checkpoint/resume。
 set -uo pipefail
 cd /workspace/proj
 export PYTHONPATH=/workspace/pylibs:/workspace/proj
@@ -19,7 +19,7 @@ if [ -z "$RESUME" ] && [ -f "$INIT" ]; then INIT_ARG="--init-weights $INIT"; ech
 /usr/bin/python3 -X utf8 -m mechgen.p3.train_batched \
   --cache "$CACHE" --out "$OUT" \
   --d-model 128 --n-layers 4 --batch-size 256 --epochs "$EP" --lr 1e-3 \
-  --lr-schedule cosine --device cuda --vocab-weights vocab_weights.pkl --preload \
+  --lr-schedule cosine --device cuda --vocab-weights vocab_weights.pkl --shuffle-buffer 2048 \
   --val-cache "$VAL" --val-every 1 $INIT_ARG \
   $RESUME
 echo "=== FULL_TRAIN_DONE $(date) ==="
