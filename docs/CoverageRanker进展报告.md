@@ -65,3 +65,51 @@
 ## 5. 后续报告规则
 
 每个阶段分别记录：模型/缓存版本、seed、输入样本、pool cap、max_actions、prefix 预算、scored_completed、apply_checked、wall time、skip/failure。只报告 paired gain/loss 与 CI，不凭 loss 下降或架构新颖性宣称覆盖模型成功。若小训练失败或 prefix 未达预期，也如实报告，不把“搭好架构”改写成“已解决覆盖”。
+
+## 6. Root 复核：架构、真实小训练与 beam 已跑通（2026-12-04）
+
+### 实际交付与通过项
+
+- `mechgen/p3/coverage.py`：CoverageRanker 完整模型、14 维 prefix 特征、子集与同 k 配对、full/prefix loss、显式 skipped；
+- `mechgen/p3/train_coverage.py`：真实 train-cache 训练、梯度白名单、历史与 opt/sched/rng、resume/init_weights；
+- `mechgen/p3/coverage_beam.py`：raw_mean/model prefix、完整 Δ 两种 apply_first 路径、成本计数；
+- `probes/audit_p3_coverage.py`、`probes/smoke_p3_coverage_train.py`、`probes/audit_p3_coverage_beam.py`。
+
+Root 独立实跑结果：
+
+| 项目 | 结果 |
+|---|---|
+| CoverageRanker 模型审计 | **10/10 通过** |
+| 真实 train 小训练 | **3/3 通过** |
+| coverage beam 审计 | **301/301 通过** |
+| 原 strict 回归 | **10/10 通过** |
+
+### 两项 root 审查修正，均已重新验收
+
+1. **完整 Δ 不能绕过新 prefix_score。**
+   已统一 full/prefix 都调用 prefix_score。`feature_scale` 与新列零初始化保留加载等价，但新头会随训练改变；独立 full InfoNCE 的首末层均有非零梯度。
+
+2. **双零鞍点已解除。**
+   发现 `feature_scale=0` 与新列权重=0 会使二者梯度相互乘零，prefix 特征永远无法学习。改为 **feature_scale=1、新列权重=0**：加载时仍与旧 Ranker 最大差 `7.63e-06`（阈值 1e-5），但新列能收到梯度。实测 full/prefix loss 下新列非零，真实 Adam step 后离开零；checkpoint 按保存值恢复，不覆盖历史 scale。
+
+### 真实小训练（只证明可训练闭环，不是覆盖提升）
+
+- train manifest split=train，vocab hash=3c24f31d08f31a7f；
+- 16 个 train step 样本，batch=4，CPU 单线程；
+- 初始 8 个 optimizer step + resume 4 个，均 finite loss、非零梯度且参数实际更新；
+- `resume==continuous` 的模型/opt/sched/RNG/history 完全一致；init_weights 从 epoch 0 与全新 optimizer 起步；
+- 小训练末段 scale 与新增列均离开初值，新增列数/最大绝对值已在 `.tmp/coverage_smoke_train/smoke_results.json` 记录。
+
+### beam/成本
+
+- 前 8 步 native 与 raw-mean 的 edit-id states、payload、Delta/signature/count 全部一致；
+- 所有真实模型候选均重新 execute_candidate，pool≤128，next_state 无重复；
+- gold 注入和 SMILES 身份旁路调用均为 0；全局 RNG 未被改变；
+- complete 的 apply_first=False 显著减少 apply_checked 次数；prefix 逐集合打分仍有显著成本，当前实现可运行但**不能宣称已具备全量生成效率**。
+
+### 尚未完成
+
+- 尚未做训练后 checkpoint 的 val/test paired coverage 证明；
+- 尚未做全量或 CUDA coverage 训练，不能从小训练 loss 推断化学覆盖提升；
+- prefix 的计算成本仍需后续优化或明确报告为限制；
+- 固定缓存基线的最终 best/test 继续独立验收，不能与此处架构/smoke 混为一谈。

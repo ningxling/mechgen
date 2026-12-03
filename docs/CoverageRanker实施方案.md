@@ -34,8 +34,9 @@
 `prefix_score = MLP([pool(G_t), pool(G_0), pool(G_target), candidate_embed, scaled_prefix_features])`。
 
 - 用 `deepcopy(Ranker.score)` 初始化，第一层扩为 `4*d_model + 14` 输入，保留旧权重，新增列初始化为 0。
-- `scaled_prefix_features = feature_scale * prefix_features`，`feature_scale` 初始为 0。
-- 因而**加载时、当 prefix feature_scale=0，完整 Δ 的输出必须与旧 Ranker 完全一致**，不是仅在数学上接近。
+- `scaled_prefix_features = feature_scale * prefix_features`。`feature_scale` 默认从 **1** 开始（或固定为 1），而**新增 14 列权重初始化为 0**。
+- 因而加载时新增特征对输出没有任何贡献，完整 Δ 的输出仍必须与旧 Ranker 完全一致。禁止把“新增列权重=0”与“feature_scale=0”同时设为零：那会让二者梯度互相乘零，导致 prefix 特征永远无法学习。
+- 必须额外审计：prefix_score 新 14 列在 loss 反传中收到非零梯度，并能在真实 optimizer step 后离开零。恢复 checkpoint 时仍按保存值加载，不覆盖历史配置。
 
 新增 prefix features（14 维）：
 
