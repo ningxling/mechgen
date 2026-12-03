@@ -29,6 +29,8 @@ def main(argv=None):
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--vocab-weights", required=True)
     ap.add_argument("--limit", type=int, default=128)
+    ap.add_argument("--stride", type=int, default=1, help="每隔N步取一个，用于跨分片无偏诊断")
+    ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--d-model", type=int, default=48)
     ap.add_argument("--n-layers", type=int, default=2)
@@ -36,10 +38,19 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="只跑名称含此子串的变体")
     a = ap.parse_args(argv)
     recs = []
-    for r in read_cache(Path(a.cache)):
+    for i, r in enumerate(read_cache(Path(a.cache))):
+        if i < a.start or (i - a.start) % a.stride:
+            continue
         recs.append(r)
         if len(recs) >= a.limit:
             break
+    if not recs:
+        raise ValueError("stride/start 选出空样本集")
+    cached_hit = [any(valid and sig == r["gold_next_sig"] for _d, valid, sig in r["candidates"]) for r in recs]
+    step0_mask = [int(r["step"]) == 0 for r in recs]
+    cached_metrics = {"recall": round(sum(cached_hit) / len(recs), 4),
+                      "step0_recall": round(sum(h for h, m in zip(cached_hit, step0_mask) if h and m) / max(sum(step0_mask), 1), 4),
+                      "n": len(recs), "step0_n": sum(step0_mask), "stride": a.stride, "start": a.start}
     with open(a.vocab_weights, "rb") as f:
         vw = pickle.load(f)
     dev = torch.device(a.device)
@@ -77,7 +88,7 @@ def main(argv=None):
                 if (i + 1) % 32 == 0:
                     print(f"  {v['name']} {i+1}/{len(recs)} hit={hit} {time.time()-t0:.0f}s", flush=True)
             row = dict(v)
-            row.update({"n": len(recs), "recall": round(hit / len(recs), 4),
+            row.update({"cached_reference": cached_metrics, "n": len(recs), "recall": round(hit / len(recs), 4),
                         "step0_recall": round(hit0 / max(n0, 1), 4), "step0_n": n0,
                         "avg_candidates": round(nc / len(recs), 1),
                         "seconds": round(time.time() - t0, 1),
