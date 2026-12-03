@@ -1,0 +1,110 @@
+{
+  "config": {
+    "ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\best_checkpoint.pt",
+    "ckpt_sha256": "9cfac4d8ca9f91b48ce91d6956234d51b9b36a96611e58fc60a93bf76effb354",
+    "vocab_hash": "3c24f31d08f31a7f",
+    "cache": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_val_ep28_b128p128",
+    "cache_size": 41745,
+    "stride": 51,
+    "limit": 16,
+    "pool": 128,
+    "beam": 128,
+    "max_actions": 8,
+    "top_edits": 96,
+    "device": "cpu",
+    "threads": 1,
+    "prefix": "shared_raw_mean",
+    "completion": "raw_mean_vs_original_ranker_forward",
+    "dedup": "next_state.signature",
+    "score_first": true,
+    "coverage_checkpoint_used": false,
+    "gold_injection": false
+  },
+  "n": 16,
+  "overall": {
+    "raw_hit": {
+      "n": 13,
+      "recall": 0.8125
+    },
+    "model_hit": {
+      "n": 13,
+      "recall": 0.8125
+    }
+  },
+  "paired": {
+    "n": 16,
+    "new_hit_vs_baseline": 0,
+    "lost_hit_vs_baseline": 0,
+    "delta_pp": 0.0,
+    "paired_bootstrap_delta_pp_ci95": [
+      0.0,
+      0.0
+    ],
+    "mcnemar_exact_two_sided_p": 1.0,
+    "bootstrap_replicates": 5000,
+    "bootstrap_seed": 20261204
+  },
+  "cost": {
+    "raw_apply_mean": 128.125,
+    "score_first_apply_mean": 128.375,
+    "scored_completed_mean": 1119.8125,
+    "completed_unique_mean": 1119.8125,
+    "raw_completed_mean": 1465.5625,
+    "apply_first_mean_on_first16": 1119.8125,
+    "shared_ms_mean": 26.904725000349572,
+    "raw_ms_mean": 31.956556249497226,
+    "model_ms_mean": 50.962406254257075
+  },
+  "groups": {
+    "step0": {
+      "n": 7,
+      "raw_hit": 5,
+      "model_hit": 5,
+      "delta_pp": 0.0
+    },
+    "step_gt0": {
+      "n": 9,
+      "raw_hit": 8,
+      "model_hit": 8,
+      "delta_pp": 0.0
+    },
+    "new_bond": {
+      "n": 10,
+      "raw_hit": 7,
+      "model_hit": 7,
+      "delta_pp": 0.0
+    },
+    "no_new_bond": {
+      "n": 6,
+      "raw_hit": 6,
+      "model_hit": 6,
+      "delta_pp": 0.0
+    },
+    "delta_size4": {
+      "n": 15,
+      "raw_hit": 12,
+      "model_hit": 12,
+      "delta_pp": 0.0
+    },
+    "delta_size6": {
+      "n": 0,
+      "raw_hit": 0,
+      "model_hit": 0,
+      "delta_pp": 0.0
+    }
+  },
+  "audit": {
+    "native_equivalence_n": 8,
+    "apply_first_equivalence_n": 16,
+    "replay_equal_n": 16,
+    "max_original_vs_coverage_score_diff": 0.0
+  },
+  "seconds": 9.4,
+  "progress": "data\\p3_lite0_score_first_ep2_smoke16.jsonl",
+  "records_file": "data\\p3_lite0_score_first_ep2_smoke16.jsonl",
+  "limits": [
+    "这是819步的在线候选覆盖配对验证，不是固定缓存全量val/test",
+    "Ranker只是已训练基线模型，没有加载CoverageRanker小训练权重",
+    "未进入完整机理路径/P4"
+  ]
+}
