@@ -1,0 +1,332 @@
+{
+  "sample": {
+    "cache_steps_verified": 41745,
+    "stride": 51,
+    "start": 0,
+    "stride_grid_n": 819,
+    "n": 4,
+    "selection": "inclusive round-linspace over full stride grid",
+    "grid_positions": [
+      0,
+      273,
+      545,
+      818
+    ],
+    "cache_indices_sha256": "a0833e0639fb381edf92161ca19f412647d47556e7556bf15def2cdf843419e4"
+  },
+  "trained_checkpoint": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\resumed\\ckpt_ep2.pt",
+  "note": "小样本真实推理闭环；不作为coverage提升或泛化证明",
+  "all_candidates_legal_unique": true,
+  "gold_injection_calls": 0,
+  "records": [
+    {
+      "chain_id": "flower_new_dataset:train:L0002108",
+      "step": 0,
+      "candidate_changes_vs_native": {
+        "base_complete": {
+          "jaccard_vs_native": 0.1797,
+          "novel_states": 89,
+          "lost_states": 89
+        },
+        "trained_complete": {
+          "jaccard_vs_native": 0.2549,
+          "novel_states": 76,
+          "lost_states": 76
+        },
+        "trained_prefix": {
+          "jaccard_vs_native": 0.0039,
+          "novel_states": 127,
+          "lost_states": 127
+        }
+      },
+      "native_hit": 1,
+      "base_complete_hit": 1,
+      "trained_complete_hit": 1,
+      "trained_prefix_hit": 1,
+      "native_n": 128,
+      "methods": {
+        "base_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 947,
+            "completed_unique": 643,
+            "scored_completed": 643,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 166.1772999796085,
+            "apply_checked_ms": 5.142699868883938,
+            "ms": 202.10100000258535
+          }
+        },
+        "trained_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 947,
+            "completed_unique": 643,
+            "scored_completed": 643,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 170.66709999926388,
+            "apply_checked_ms": 4.487199854338542,
+            "ms": 238.30820000148378
+          }
+        },
+        "trained_prefix": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1279,
+            "completed_unique": 1075,
+            "scored_completed": 1075,
+            "apply_checked": 162,
+            "prefix_score_calls": 21,
+            "prefix_score_items": 68922,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 17986.225400003605,
+            "complete_score_ms": 270.8773999765981,
+            "apply_checked_ms": 5.610400257864967,
+            "ms": 19215.55150000495
+          }
+        }
+      },
+      "apply_first_compare": {
+        "apply_late": 128,
+        "apply_first": 643,
+        "signatures_equal": true
+      }
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L0690354",
+      "step": 2,
+      "candidate_changes_vs_native": {
+        "base_complete": {
+          "jaccard_vs_native": 0.1963,
+          "novel_states": 86,
+          "lost_states": 86
+        },
+        "trained_complete": {
+          "jaccard_vs_native": 0.1636,
+          "novel_states": 92,
+          "lost_states": 92
+        },
+        "trained_prefix": {
+          "jaccard_vs_native": 0.0,
+          "novel_states": 128,
+          "lost_states": 128
+        }
+      },
+      "native_hit": 0,
+      "base_complete_hit": 0,
+      "trained_complete_hit": 0,
+      "trained_prefix_hit": 0,
+      "native_n": 128,
+      "methods": {
+        "base_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1574,
+            "completed_unique": 1130,
+            "scored_completed": 1130,
+            "apply_checked": 130,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 327.852200018242,
+            "apply_checked_ms": 29.82289993087761,
+            "ms": 470.1024999958463
+          }
+        },
+        "trained_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1574,
+            "completed_unique": 1130,
+            "scored_completed": 1130,
+            "apply_checked": 135,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 332.0508999750018,
+            "apply_checked_ms": 32.21850001136772,
+            "ms": 447.36759999068454
+          }
+        },
+        "trained_prefix": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1481,
+            "completed_unique": 1358,
+            "scored_completed": 1358,
+            "apply_checked": 218,
+            "prefix_score_calls": 21,
+            "prefix_score_items": 70220,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 20757.399599970086,
+            "complete_score_ms": 376.0840999893844,
+            "apply_checked_ms": 36.70039982534945,
+            "ms": 22151.118899986614
+          }
+        }
+      }
+    },
+    {
+      "chain_id": "flower_new_dataset:train:L1405408",
+      "step": 1,
+      "candidate_changes_vs_native": {
+        "base_complete": {
+          "jaccard_vs_native": 0.2929,
+          "novel_states": 70,
+          "lost_states": 70
+        },
+        "trained_complete": {
+          "jaccard_vs_native": 0.2673,
+          "novel_states": 74,
+          "lost_states": 74
+        },
+        "trained_prefix": {
+          "jaccard_vs_native": 0.1278,
+          "novel_states": 99,
+          "lost_states": 99
+        }
+      },
+      "native_hit": 1,
+      "base_complete_hit": 1,
+      "trained_complete_hit": 1,
+      "trained_prefix_hit": 1,
+      "native_n": 128,
+      "methods": {
+        "base_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1427,
+            "completed_unique": 1011,
+            "scored_completed": 1011,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 299.204600014491,
+            "apply_checked_ms": 16.67529993574135,
+            "ms": 365.88909997954033
+          }
+        },
+        "trained_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1427,
+            "completed_unique": 1011,
+            "scored_completed": 1011,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 261.49269999586977,
+            "apply_checked_ms": 16.006199934054166,
+            "ms": 326.4035000174772
+          }
+        },
+        "trained_prefix": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1245,
+            "completed_unique": 969,
+            "scored_completed": 969,
+            "apply_checked": 128,
+            "prefix_score_calls": 21,
+            "prefix_score_items": 69619,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 18981.14029999124,
+            "complete_score_ms": 253.83299999521114,
+            "apply_checked_ms": 50.88259989861399,
+            "ms": 20246.417899994412
+          }
+        }
+      }
+    },
+    {
+      "chain_id": "flower_new_dataset:test:L0215681",
+      "step": 1,
+      "candidate_changes_vs_native": {
+        "base_complete": {
+          "jaccard_vs_native": 0.2673,
+          "novel_states": 74,
+          "lost_states": 74
+        },
+        "trained_complete": {
+          "jaccard_vs_native": 0.2075,
+          "novel_states": 84,
+          "lost_states": 84
+        },
+        "trained_prefix": {
+          "jaccard_vs_native": 0.1034,
+          "novel_states": 104,
+          "lost_states": 104
+        }
+      },
+      "native_hit": 1,
+      "base_complete_hit": 1,
+      "trained_complete_hit": 1,
+      "trained_prefix_hit": 1,
+      "native_n": 128,
+      "methods": {
+        "base_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1631,
+            "completed_unique": 1173,
+            "scored_completed": 1173,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 299.63690001750365,
+            "apply_checked_ms": 12.986300105694681,
+            "ms": 361.9479999761097
+          }
+        },
+        "trained_complete": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1631,
+            "completed_unique": 1173,
+            "scored_completed": 1173,
+            "apply_checked": 128,
+            "prefix_score_calls": 0,
+            "prefix_score_items": 0,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 0.0,
+            "complete_score_ms": 318.90679997741245,
+            "apply_checked_ms": 11.635099945124239,
+            "ms": 397.021799988579
+          }
+        },
+        "trained_prefix": {
+          "n": 128,
+          "stats": {
+            "raw_completed": 1171,
+            "completed_unique": 1025,
+            "scored_completed": 1025,
+            "apply_checked": 128,
+            "prefix_score_calls": 21,
+            "prefix_score_items": 68086,
+            "complete_score_calls": 1,
+            "prefix_score_ms": 17646.51999992202,
+            "complete_score_ms": 254.27549998858012,
+            "apply_checked_ms": 11.82490008068271,
+            "ms": 18986.418299988145
+          }
+        }
+      }
+    }
+  ]
+}

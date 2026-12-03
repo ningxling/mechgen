@@ -1,0 +1,229 @@
+{
+  "passed": 3,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "真实train缓存2 epochs×4 optimizer steps，full/prefix/grad均有限且非零",
+      "passed": true
+    },
+    {
+      "name": "checkpoint保存/加载state与history不漂，审计字段齐全",
+      "passed": true
+    },
+    {
+      "name": "从真实epoch1 checkpoint短resume：history保留并新增4个有效step",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "details": {
+    "真实train缓存2 epochs×4 optimizer steps，full/prefix/grad均有限且非零": {
+      "optimizer_steps": 8,
+      "losses": [
+        0.6598296165466309,
+        0.7702268958091736,
+        11.918071746826172,
+        1.2192411422729492,
+        0.28325748443603516,
+        1.264811635017395,
+        6.355959415435791,
+        0.7826822996139526
+      ],
+      "full_losses": [
+        0.09623732417821884,
+        0.00020813828450627625,
+        8.257356643676758,
+        0.3583502769470215,
+        0.0006340306717902422,
+        0.001988185802474618,
+        5.233463764190674,
+        0.3666188716888428
+      ],
+      "prefix_losses": [
+        0.5635923147201538,
+        0.7700187563896179,
+        3.660715103149414,
+        0.860890805721283,
+        0.28262344002723694,
+        1.262823462486267,
+        1.1224956512451172,
+        0.4160633981227875
+      ],
+      "grad_norms": [
+        7.894036769866943,
+        7.559290885925293,
+        54.497928619384766,
+        6.52570104598999,
+        2.698590040206909,
+        7.15885591506958,
+        40.657142639160156,
+        4.007033824920654
+      ],
+      "changed_parameters": [
+        8,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "feature_scale_after_step": [
+        1.0,
+        0.999255895614624,
+        0.9995923042297363,
+        1.000221610069275,
+        1.0004990100860596,
+        1.0008128881454468,
+        1.0010982751846313,
+        1.0014592409133911
+      ],
+      "prefix_new14_nonzero_after_step": [
+        2256,
+        2271,
+        2282,
+        2293,
+        2295,
+        2295,
+        2296,
+        2296
+      ],
+      "skipped": {
+        "prefix_negative_gold_subset_excluded": 23202,
+        "prefix_negative_duplicate_excluded": 53660,
+        "prefix_pair_cap": 224,
+        "unsupported_action": 0,
+        "full_gold_state_excluded": 16,
+        "skipped_optimizer_steps": 0,
+        "zero_grad_steps": 0
+      },
+      "manifest": {
+        "config": {
+          "cache": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128",
+          "out": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\initial",
+          "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+          "vocab_weights": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\vocab_weights.pkl",
+          "split": "train",
+          "epochs": 2,
+          "batch_size": 4,
+          "lr": 0.001,
+          "d_model": 128,
+          "n_layers": 4,
+          "seed": 17,
+          "device": "cpu",
+          "max_records": 16,
+          "max_steps_per_epoch": 4,
+          "max_prefix_pairs": 8,
+          "full_weight": 1.0,
+          "prefix_weight": 1.0,
+          "grad_clip": 5.0,
+          "lr_schedule": "cosine",
+          "shuffle_buffer": 0,
+          "num_threads": 1,
+          "resume": "",
+          "init_weights": ""
+        },
+        "vocab_hash": "3c24f31d08f31a7f",
+        "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+        "cache_provenance": {
+          "manifest": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128\\precompute_manifest.json",
+          "split": "train",
+          "vocab_hash": "3c24f31d08f31a7f",
+          "source": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\flower_minimized_v1",
+          "precompute_ckpt": "data\\p3_trial128_best\\ckpt_ep28.pt"
+        },
+        "start_epoch": 0,
+        "last_epoch": 1,
+        "epochs_in_checkpoint_history": 2,
+        "trainable": [
+          "edit_proj",
+          "prefix_score",
+          "feature_scale"
+        ],
+        "frozen": [
+          "Encoder",
+          "Ranker.score"
+        ],
+        "wall_seconds_run": 5.42402982711792,
+        "note": "真实小训练只证明训练/保存/续训闭环，不是 coverage 提升证据。"
+      }
+    },
+    "checkpoint保存/加载state与history不漂，审计字段齐全": {
+      "checkpoint": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\initial\\ckpt_ep1.pt",
+      "history_epochs": 2,
+      "vocab_hash": "3c24f31d08f31a7f",
+      "feature_scale": 1.0014592409133911,
+      "prefix_new14_nonzero": 2296,
+      "prefix_new14_abs_max": 0.005633854307234287
+    },
+    "从真实epoch1 checkpoint短resume：history保留并新增4个有效step": {
+      "new_optimizer_steps": 4,
+      "new_losses": [
+        0.4837837219238281,
+        0.7242556810379028,
+        5.253674507141113,
+        1.334343671798706
+      ],
+      "new_grad_norms": [
+        3.697903633117676,
+        4.728184700012207,
+        38.7215690612793,
+        4.8399882316589355
+      ],
+      "history_preserved": true,
+      "scheduler_last_epoch": 3,
+      "feature_scale_after_step": [
+        1.0014973878860474,
+        1.001534104347229,
+        1.0015695095062256,
+        1.0016045570373535
+      ],
+      "prefix_new14_nonzero_after_step": [
+        2296,
+        2296,
+        2298,
+        2298
+      ],
+      "skipped": {
+        "prefix_negative_gold_subset_excluded": 11601,
+        "prefix_negative_duplicate_excluded": 26830,
+        "prefix_pair_cap": 112,
+        "unsupported_action": 0,
+        "full_gold_state_excluded": 8,
+        "skipped_optimizer_steps": 0,
+        "zero_grad_steps": 0
+      },
+      "checkpoint": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\resumed\\ckpt_ep2.pt"
+    }
+  },
+  "cache": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128",
+  "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+  "vocab_weights": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\vocab_weights.pkl",
+  "config": {
+    "cache": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128",
+    "out": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\initial",
+    "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+    "vocab_weights": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\vocab_weights.pkl",
+    "split": "train",
+    "epochs": 2,
+    "batch_size": 4,
+    "lr": 0.001,
+    "d_model": 128,
+    "n_layers": 4,
+    "seed": 17,
+    "device": "cpu",
+    "max_records": 16,
+    "max_steps_per_epoch": 4,
+    "max_prefix_pairs": 8,
+    "full_weight": 1.0,
+    "prefix_weight": 1.0,
+    "grad_clip": 5.0,
+    "lr_schedule": "cosine",
+    "shuffle_buffer": 0,
+    "num_threads": 1,
+    "resume": "",
+    "init_weights": ""
+  },
+  "note": "8+4个真实更新只验证训练闭环；未声称coverage提升。"
+}

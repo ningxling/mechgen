@@ -113,3 +113,23 @@ Root 独立实跑结果：
 - 尚未做全量或 CUDA coverage 训练，不能从小训练 loss 推断化学覆盖提升；
 - prefix 的计算成本仍需后续优化或明确报告为限制；
 - 固定缓存基线的最终 best/test 继续独立验收，不能与此处架构/smoke 混为一谈。
+
+## 7. 训练后 checkpoint 的真实推理闭环
+
+新增 `probes/probe_p3_coverage_checkpoint.py` 与 `probes/p3_coverage_checkpoint_smoke.json`，使用真实训练后 `ckpt_ep2.pt` 在 val 上做 native、初始化 Ranker 完整 Δ、训练后完整 Δ、训练后 prefix 四条路径对比。
+
+4 个预定义等间隔样例上：
+- 全部候选重新 execute_candidate 合法、next_state 无重复、pool≤128；gold 注入为 0；
+- `apply_first=False` 与 `apply_first=True` 的首例最终 signatures 一致，apply_checked 由 643 降为 128；
+- 完整 Δ 路径实测约 **0.24–0.45s/步**；prefix 路径约 **19.0–22.2s/步**，prefix score 是主要成本；
+- prefix 每步约 6.8–7.0 万个 prefix score items，必须明确成本，不能只报最终 pool cap=128；
+- prefix 与 native 的候选 Jaccard 为 **0–0.1278**，说明 prefix 确实在改变探索的组合，而不是只改显示排序；
+- 四个样例各方法的金标命中均为 3/4，与 native 一致。**不能拿这一小组命中率推断总体 coverage，也不能据此声称 prefix 有提升或下降。**
+
+已保存后续训练资产：`data/p3_coverage_smoke/`，包含 `ckpt_ep2.pt`、完整 history、manifest、真实 smoke 结果、SHA-256 和使用说明。下一次应使用 `init_weights` 进行新的 optimizer/lr/epoch 训练；原小实验的真实 resume 已单独通过等价性审计。
+
+### 下一次训练前的明确约束
+
+1. 先做 paired coverage（同 val、同预算/合法化/抽样）再扩大训练；不以 smoke loss 或小规模命中变化代替 coverage 证据。
+2. 当前 prefix 打分实现可运行但昂贵，必须先做批量评分或明确把 prefix 限制为小实验，不能直接承诺全量数据生成。
+3. CUDA 路径和长时间收敛尚未验证；今天完成的是**可训练架构 + 真实小训练 + 推理闭环**，不是已证明高覆盖的生产模型。

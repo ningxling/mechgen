@@ -1,0 +1,50 @@
+{
+  "config": {
+    "cache": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128",
+    "out": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\resumed",
+    "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+    "vocab_weights": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\vocab_weights.pkl",
+    "split": "train",
+    "epochs": 3,
+    "batch_size": 4,
+    "lr": 0.001,
+    "d_model": 128,
+    "n_layers": 4,
+    "seed": 17,
+    "device": "cpu",
+    "max_records": 16,
+    "max_steps_per_epoch": 4,
+    "max_prefix_pairs": 8,
+    "full_weight": 1.0,
+    "prefix_weight": 1.0,
+    "grad_clip": 5.0,
+    "lr_schedule": "cosine",
+    "shuffle_buffer": 0,
+    "num_threads": 1,
+    "resume": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\coverage_smoke_train\\initial\\ckpt_ep1.pt",
+    "init_weights": ""
+  },
+  "vocab_hash": "3c24f31d08f31a7f",
+  "init_ckpt": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_full128_results\\ckpt_ep0.pt",
+  "cache_provenance": {
+    "manifest": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_cache_full_ep28_b128p128\\precompute_manifest.json",
+    "split": "train",
+    "vocab_hash": "3c24f31d08f31a7f",
+    "source": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\flower_minimized_v1",
+    "precompute_ckpt": "data\\p3_trial128_best\\ckpt_ep28.pt"
+  },
+  "start_epoch": 2,
+  "last_epoch": 2,
+  "epochs_in_checkpoint_history": 3,
+  "trainable": [
+    "edit_proj",
+    "prefix_score",
+    "feature_scale"
+  ],
+  "frozen": [
+    "Encoder",
+    "Ranker.score"
+  ],
+  "wall_seconds_run": 2.591912031173706,
+  "note": "真实小训练只证明训练/保存/续训闭环，不是 coverage 提升证据。"
+}
