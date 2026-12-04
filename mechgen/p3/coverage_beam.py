@@ -16,12 +16,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import torch
 import mechgen.core as C
 from mechgen.p3 import candidate as K
+from mechgen.p3.tail_pool import merge_tail_pool
 from mechgen.p3.beam_gpu import _dedup_ids, _edit_tensors
 from mechgen.p3.propose import _collect_edits
 
 _NEG = -1e18
 _RAW = "raw_mean"
 _MODEL = "model"
+_TAIL = "mean_tail_guard"
 
 
 @dataclass(frozen=True)
@@ -323,6 +325,79 @@ def _rank_by_score(completed: Sequence[_Completed], scores: torch.Tensor) -> Lis
     )
 
 
+def _tail_guard_from_completed(completed: List[_Completed], g_t: C.Graph,
+                               cur_keys: List[str], max_pool: int, tail_quota: int,
+                               scorer, enc_out, sample: int, score_batch_size: int,
+                               stats: Dict[str, Any]) -> List[K.CandidateStep]:
+    """在同源completed上合并mean尾部与Ranker候选；不改prefix、Δ生成或化学筛选。"""
+    if isinstance(tail_quota, bool) or not isinstance(tail_quota, int):
+        raise TypeError("tail_quota必须是整数")
+    if not 0 <= tail_quota <= max_pool:
+        raise ValueError("tail_quota必须在[0, max_pool]内")
+    stats["tail_quota"] = tail_quota
+    stats["tail_cache_hits"] = 0
+    stats["tail_cache_unique"] = 0
+    # 端点直接委托原末级，避免另一套字面相似但tie-break不同的实现
+    if tail_quota == 0 or tail_quota == max_pool:
+        return _finalize_from_completed(
+            completed, g_t, cur_keys, max_pool,
+            _RAW if tail_quota == max_pool else _MODEL, False,
+            None if tail_quota == max_pool else scorer,
+            None if tail_quota == max_pool else enc_out,
+            sample, score_batch_size, stats)
+    # 与原model末级同源、同批次分数；mask不是化学合法性声明
+    items = _complete_items(completed, g_t, cur_keys, sample)
+    scores = _score_items(enc_out, items, scorer, score_batch_size, stats, "complete")
+    order = _rank_by_score(completed, scores)
+    cache = {}
+
+    def apply_once(entry):
+        # 缓存是单current图的短暂闭包，绝不跨step或不同g_t复用
+        key = K.canonical_delta_key(entry.delta)
+        if key not in cache:
+            cache[key] = _apply(g_t, entry, stats)
+        else:
+            stats["tail_cache_hits"] = stats.get("tail_cache_hits", 0) + 1
+        return cache[key]
+
+    baseline = []
+    for entry in completed:  # completed已经按raw_mean稳定排序
+        cand = apply_once(entry)
+        if cand.valid and cand.next_state is not None:
+            baseline.append(cand)
+            if len(baseline) >= max_pool:
+                break
+    baseline = K.dedup_candidates(baseline)
+    tail_sigs = {c.next_state.signature() for c in baseline[-tail_quota:]}
+    ranked = []
+    needed = set(tail_sigs)
+    for i in order:
+        cand = apply_once(completed[i])
+        if not cand.valid or cand.next_state is None:
+            continue
+        ranked.append(cand)
+        needed.add(cand.next_state.signature())
+        if len(needed) >= max_pool:
+            break
+    # 按需扫描Ranker时，mean尾部某些Δ可能在其很靠后的名次，尚未进入legal前缀。
+    # 这些Δ已经由baseline分支实际合法化并缓存，按原completed/Ranker顺序回填。
+    # 不执行新动作、不复制不同current图的缓存，也不把未验证候选放进池中。
+    source_position = {K.canonical_delta_key(completed[i].delta): pos
+                       for pos, i in enumerate(order)}
+    known = {c.delta_key for c in ranked}
+    for cand in baseline[-tail_quota:]:
+        if cand.delta_key not in known:
+            assert cand.delta_key in source_position, "tail与completed源不一致"
+            ranked.append(cand)
+    ranked.sort(key=lambda c: source_position[c.delta_key])
+    out = merge_tail_pool(baseline, ranked, tail_quota, max_pool)
+    stats["scored_completed"] = len(completed)
+    stats["tail_quota"] = tail_quota
+    stats["tail_cache_unique"] = len(cache)
+    stats["tail_ranked_apply"] = len(ranked)
+    return out
+
+
 def _finalize_from_completed(completed: List[_Completed], g_t: C.Graph,
                              cur_keys: List[str], max_pool: int,
                              complete_mode: str, apply_first: bool,
@@ -395,29 +470,32 @@ def generate_candidates_coverage(prop_out: Dict[str, Any], batch: Dict[str, Any]
                                  scorer=None, enc_out=None, sample: int = 0,
                                  apply_first: bool = False,
                                  score_batch_size: int = 4096,
-                                 return_stats: bool = False):
+                                 return_stats: bool = False, tail_quota: int = 101):
     """CoverageRanker 候选池入口；默认参数精确复刻 generate_candidates_gpu。
 
-    prefix_mode/complete_mode 分别取 ``raw_mean`` 或 ``model``。模型模式使用
-    ``scorer.score_many(enc_out, items)``；sample 是 enc_out 中的批样本号。
+    prefix_mode取raw_mean/model；complete_mode可取raw_mean/model或mean_tail_guard。
+    尾池保护模式仅支持raw_mean prefix、apply_first=False，并显式接受tail_quota。
+    模型模式使用``scorer.score_many(enc_out, items)``；sample是enc_out中的批样本号。
     ``return_stats=True`` 返回 ``(candidates, stats)``，否则与生产入口一样只返回列表。
 
     注意：函数没有 gold/gold_next/gold_delta 参数；模型分数永不替代合法性检查。
     """
     t0 = time.perf_counter()
     stats = _new_cost()
-    if prefix_mode not in (_RAW, _MODEL) or complete_mode not in (_RAW, _MODEL):
-        raise ValueError("prefix_mode/complete_mode 只能为 'raw_mean' 或 'model'")
+    if prefix_mode not in (_RAW, _MODEL) or complete_mode not in (_RAW, _MODEL, _TAIL):
+        raise ValueError("prefix_mode必须为raw_mean/model；complete_mode可为raw_mean/model/mean_tail_guard")
+    if complete_mode == _TAIL and (prefix_mode != _RAW or apply_first):
+        raise ValueError("mean_tail_guard目前只支持raw_mean prefix且apply_first=False")
     if not isinstance(apply_first, bool):
         raise TypeError("apply_first 必须是 bool")
     if not 1 <= max_pool <= 128:
         raise ValueError("max_pool 必须在 1..128；CoverageRanker 不允许扩大 cap")
     if top_edits <= 0:
         raise ValueError("top_edits 必须 > 0")
-    if complete_mode == _MODEL:
+    if complete_mode in (_MODEL, _TAIL):
         _score_method(scorer)
         if enc_out is None:
-            raise ValueError("complete_mode='model' 必须提供 enc_out")
+            raise ValueError("model或mean_tail_guard模式必须提供enc_out")
 
     def finish(cands):
         _check_final(cands, max_pool)
@@ -435,9 +513,14 @@ def generate_candidates_coverage(prop_out: Dict[str, Any], batch: Dict[str, Any]
         sample=sample, score_batch_size=score_batch_size, stats=stats)
     completed = _prepare_completed(
         all_states, payloads, edits, g_t, charge_balance, stats)
-    cands = _finalize_from_completed(
-        completed, g_t, cur_keys, max_pool, complete_mode, apply_first,
-        scorer, enc_out, sample, score_batch_size, stats)
+    if complete_mode == _TAIL:
+        cands = _tail_guard_from_completed(
+            completed, g_t, cur_keys, max_pool, tail_quota,
+            scorer, enc_out, sample, score_batch_size, stats)
+    else:
+        cands = _finalize_from_completed(
+            completed, g_t, cur_keys, max_pool, complete_mode, apply_first,
+            scorer, enc_out, sample, score_batch_size, stats)
     return finish(cands)
 
 

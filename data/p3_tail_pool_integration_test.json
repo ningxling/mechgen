@@ -1,0 +1,61 @@
+{
+  "real_cache_index": 784,
+  "cb_endpoint_checks": {
+    "raw_mean": {
+      "signatures_equal": true,
+      "costs_equal": true
+    },
+    "model": {
+      "signatures_equal": true,
+      "costs_equal": true
+    }
+  },
+  "memory_profile": {
+    "working_set_mb": 131.69140625,
+    "peak_working_set_mb": 270.8671875
+  },
+  "endpoints_and_tail_variants": "pass",
+  "gold_rank": 110,
+  "gold_delta": {
+    "atom": [
+      [
+        "m39",
+        1,
+        0,
+        0
+      ],
+      [
+        "m43",
+        0,
+        0,
+        0
+      ]
+    ],
+    "bond": [
+      [
+        "m37",
+        "m38",
+        2
+      ],
+      [
+        "m37",
+        "m43",
+        1
+      ],
+      [
+        "m38",
+        "m39",
+        0
+      ]
+    ]
+  },
+  "pool_max": 128,
+  "mean_tail_guard_cb_interface": {
+    "matched_audited_signatures": true,
+    "apply_checked": 151,
+    "tail_cache_hits": 10,
+    "tail_cache_unique": 151,
+    "scored_completed": 1289,
+    "pool_n": 128
+  }
+}

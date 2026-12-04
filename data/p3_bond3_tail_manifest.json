@@ -1,0 +1,116 @@
+{
+  "schema": "p3-bond3-tail-diagnosis-v1",
+  "model_checkpoint": {
+    "path": "data/p3_full128_results/best_checkpoint.pt",
+    "sha256": "9cfac4d8ca9f91b48ce91d6956234d51b9b36a96611e58fc60a93bf76effb354"
+  },
+  "validation_scope": {
+    "degenerate_cases": 118,
+    "residual_cases_retested": 7,
+    "matched_controls": 254,
+    "tail_quota": 101,
+    "full_new_policy_41745_val_completed": false
+  },
+  "production_change": "显式mean_tail_guard模式；raw_mean/model默认路径及旧checkpoint不变。",
+  "archive": {
+    "path": "p3_bond3_tail_evidence.zip",
+    "bytes": 103654,
+    "sha256": "d8b94b1400efc6f758616a9e4e320d5f45f9b4141f71c6f5d05fd877872b07ab",
+    "all_selected_file_hashes_verified": true,
+    "entries": [
+      "docs/P3三键退化诊断与尾池保护方案.md",
+      "mechgen/p3/coverage_beam.py",
+      "mechgen/p3/tail_pool.py",
+      "probes/bond3_selector_analysis.py",
+      "probes/audit_bond3_tail.py",
+      "probes/test_tail_pool.py",
+      "data/p3_bond3_tail_diagnosis118_v2.json",
+      "data/p3_bond3_tail_diagnosis118_v2.jsonl",
+      "data/p3_bond3_tail101_residual7_control256.json",
+      "data/p3_bond3_tail101_residual7_control256.jsonl",
+      "data/p3_bond3_tail_audit.json",
+      "data/p3_tail_pool_integration_test.json"
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "docs/P3三键退化诊断与尾池保护方案.md",
+      "bytes": 16922,
+      "sha256": "b851d20f148f6b4f6620f0c3fe0ca2c0ae388dd48362d53658f186c16b6a27d8",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "mechgen/p3/coverage_beam.py",
+      "bytes": 23171,
+      "sha256": "7335377c63ef262fac523daf972d489ab694282591dc0759bc7bd9712fd653d1",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "mechgen/p3/tail_pool.py",
+      "bytes": 2944,
+      "sha256": "8ee21a5910f795e37a70514226ef48720e94b0caf386f601e492c63db62e8d58",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "probes/bond3_selector_analysis.py",
+      "bytes": 17904,
+      "sha256": "ea1879c3796e2a0945e680735d04b2ede00eaa64f73d5a1b3c9901bc007da6dc",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "probes/audit_bond3_tail.py",
+      "bytes": 5944,
+      "sha256": "bec18ed8e25e6c0889004f519aa214a4b56d1a332c7733f3044005de2cc82002",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "probes/test_tail_pool.py",
+      "bytes": 6480,
+      "sha256": "7b0dbbd859930654c4436cc6717918da2a16cc56856e720b294e0909e158f20e",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_bond3_tail_diagnosis118_v2.json",
+      "bytes": 8771,
+      "sha256": "ee14232a83d961fbe29fc0e28d3b2de0d472350deb51069a7a14a9a88de9295d",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_bond3_tail_diagnosis118_v2.jsonl",
+      "bytes": 535217,
+      "sha256": "cf8d8291787c051ea134ffcaa0a4c4ef4890ebd3771ee8a15abfd8b6ca219e97",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_bond3_tail101_residual7_control256.json",
+      "bytes": 7794,
+      "sha256": "97ce3407a3dc556610b52a7de99b9c42787c1b48c405849ada73e23f5df095a8",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_bond3_tail101_residual7_control256.jsonl",
+      "bytes": 386684,
+      "sha256": "5d97ec361f645d1d932a315777fbe34dc9743510afd48f84a2d0c132972179a3",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_bond3_tail_audit.json",
+      "bytes": 8604,
+      "sha256": "e5511629b84968a10763f8deefbdd8955775c827ffbebcdb06e12a5e7891ee63",
+      "role": "code_or_evidence"
+    },
+    {
+      "path": "data/p3_tail_pool_integration_test.json",
+      "bytes": 1037,
+      "sha256": "e494d26dc488525d26bf0e0efe68934f5f5000b39cdd4f29358bf34d7f35394d",
+      "role": "code_or_evidence"
+    }
+  ],
+  "notes": [
+    "证据按next_state.signature评估；canonical SMILES只用于表示层诊断。",
+    "生成不接收gold_next/gold_delta；gold仅用于事后诊断。",
+    "诊断时全complete池的合法性成本不是生产端只apply入选候选的成本。",
+    "调试失败记录在.tmp/bond3_diagnostic_failure_trials，不纳入证据包。",
+    "本清单不包含自身哈希，以防自指循环。"
+  ]
+}
