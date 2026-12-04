@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "n": 819,
+  "data_rows_unique": true,
+  "code_and_checkpoint_hash_verified": true,
+  "pool_and_completed_cost_consistent": true,
+  "paired": {
+    "n": 819,
+    "new_hit_vs_baseline": 39,
+    "lost_hit_vs_baseline": 2,
+    "delta_pp": 4.5177,
+    "paired_bootstrap_delta_pp_ci95": [
+      3.0525,
+      6.105
+    ],
+    "mcnemar_exact_two_sided_p": 0.0,
+    "bootstrap_replicates": 5000,
+    "bootstrap_seed": 20261204
+  },
+  "mcnemar_exact_two_sided_p_unrounded": 7.839844329282641e-10,
+  "strata": {
+    "step0": {
+      "n": 265,
+      "new_hit": 19,
+      "lost_hit": 0,
+      "delta_pp": 7.1698
+    },
+    "step_gt0": {
+      "n": 554,
+      "new_hit": 20,
+      "lost_hit": 2,
+      "delta_pp": 3.2491
+    },
+    "new_bond": {
+      "n": 595,
+      "new_hit": 32,
+      "lost_hit": 0,
+      "delta_pp": 5.3782
+    },
+    "no_new_bond": {
+      "n": 224,
+      "new_hit": 7,
+      "lost_hit": 2,
+      "delta_pp": 2.2321
+    },
+    "delta_size4": {
+      "n": 723,
+      "new_hit": 31,
+      "lost_hit": 1,
+      "delta_pp": 4.1494
+    },
+    "delta_size6": {
+      "n": 8,
+      "new_hit": 0,
+      "lost_hit": 0,
+      "delta_pp": 0.0
+    }
+  },
+  "cost": {
+    "raw_apply_mean": 128.05494505494505,
+    "score_first_apply_mean": 129.25396825396825,
+    "score_first_vs_raw_apply_ratio": 1.0093633494474479,
+    "model_ms_vs_raw_finalize_ratio": 2.203955326013485,
+    "shared_prefix_ms_mean": 37.51233540732932,
+    "first16_apply_first_mean": 1237.625,
+    "first16_score_first_mean": 130.25,
+    "first16_apply_reduction_ratio": 9.501919385796546,
+    "scored_completed_mean": 1253.7167277167277,
+    "note": "apply-first均值只基于实际执行的前16个819网格样本，不外推为819全量before/after"
+  },
+  "notes": [
+    "强控制：同completed源、原Ranker.forward、无gold注入、pool=128、signature去重",
+    "不把819步在线结果称为固定缓存全量val/test或完整机理成功率",
+    "不把一组新模型prefix训练效果混入本次Ranker重排收益"
+  ]
+}
