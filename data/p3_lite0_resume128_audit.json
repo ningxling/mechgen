@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "partial_rows": 128,
+  "resumed_rows": 256,
+  "unique_cache_indices": 256,
+  "coverage_stats_and_quantitative_costs_identical": true,
+  "timestamps_and_runtime_ms_excluded": true,
+  "memory_profile": "data/p3_lite0_resume128_profile.json"
+}
