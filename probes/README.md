@@ -17,6 +17,7 @@
 | `bond3_selector_analysis.py` | 复原 118 个三键退化目标及 mean-tail / mean-head 候选轨迹 | [三键退化方案](../docs/P3三键退化诊断与尾池保护方案.md) |
 | `audit_bond3_tail.py` | 根因、rank 位置、对照 gain/loss 及固定 K 的离散保护审计 | [配对审计 JSON](../data/p3_bond3_tail_audit.json) |
 | `test_tail_pool.py` | 新尾池选择器的端点、源一致性、真实 P3、CB、成本/内存验证 | [集成测试 JSON](../data/p3_tail_pool_integration_test.json) |
+| `audit_p3_target_correspondence.py` | 零学习 diff(G_t,G_target) 基线；打乱 current↔target 对应检验 Encoder 是否读取 corr（只需 FlowER 官方 val.txt） | [外部评审](../docs/外部评审_目标对应未接入与止损建议.md) · [结果 JSON](../data/p3_target_correspondence_audit.json) |
 
 ### 一个只用于核对接口的真实案例
 

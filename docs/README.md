@@ -6,6 +6,7 @@
 |---|---|
 | 用一页理解项目目标、阶段演进与未解问题 | **[PROJECT_STATUS.md](PROJECT_STATUS.md)** |
 | 给我们一个可落地的建议或最小反例 | **[REQUEST_FOR_COMMENTS.md](REQUEST_FOR_COMMENTS.md)** |
+| 外部评审：模型未接入原子对应、零学习基线与止损建议 | [外部评审_目标对应未接入与止损建议.md](外部评审_目标对应未接入与止损建议.md) |
 | 哪些是预测、探针和数据证据 | [probes/README.md](../probes/README.md) |
 | 哪些模型/结果在仓库，哪些缓存需要重建 | [data/README.md](../data/README.md) |
 | 环境、依赖与结果复现边界 | [复现说明](REPRODUCIBILITY.md) |

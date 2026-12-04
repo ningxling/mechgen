@@ -1,0 +1,42 @@
+{
+ "source": "val.txt",
+ "chains": 2890,
+ "A_target_diff_baseline": {
+  "steps": 17714,
+  "skipped": 0,
+  "gold_bonds_subset_of_diff": 0.5042,
+  "gold_bond_keys_subset_of_diff": 0.5294,
+  "gold_bonds_disjoint_from_diff": 0.1438,
+  "first_step_subset": 0.4578,
+  "diff_size_median": 4.0,
+  "diff_size_p90": 8,
+  "by_bond_changes": {
+   "1": {
+    "n": 1322,
+    "subset": 0.6641
+   },
+   "2": {
+    "n": 12047,
+    "subset": 0.5453
+   },
+   "3": {
+    "n": 1901,
+    "subset": 0.2777
+   },
+   "4+": {
+    "n": 2444,
+    "subset": 0.3912
+   }
+  },
+  "enum_diff_subsets_le4_pool128_coverage": 0.4844,
+  "enum_mean_pool": 42.1
+ },
+ "B_encoder_correspondence": {
+  "samples": 6,
+  "corr_pairs": 419,
+  "corr_pairs_reassigned": 384,
+  "use_correspondence=False: max|Δh_current|": 0.0,
+  "use_correspondence=True: max|Δh_current|": 0.3371237814426422,
+  "corr_grad_abs_sum": 3.4557441531069344
+ }
+}

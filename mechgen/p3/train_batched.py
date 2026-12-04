@@ -171,7 +171,8 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
           d_model: int = 48, n_layers: int = 2, seed: int = 0, device: str = "cpu",
           log_every: int = 20, ckpt_every: int = 1, val_cache: str = "", val_every: int = 1,
           resume: str = "", lr_schedule: str = "cosine", vocab_weights: str = "",
-          preload: bool = False, init_weights: str = "", shuffle_buffer: int = 0):
+          preload: bool = False, init_weights: str = "", shuffle_buffer: int = 0,
+          use_corr: bool = False):
     torch.manual_seed(seed)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device)
@@ -184,7 +185,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     else:
         vocab = fit_vocab(data_dir, split)
         weights = fit_class_weights(data_dir, split, vocab)
-    enc = Encoder(vocab, d_model=d_model, n_layers=n_layers).to(dev)
+    enc = Encoder(vocab, d_model=d_model, n_layers=n_layers, use_correspondence=use_corr).to(dev)
     prop = P.Proposer(d_model).to(dev); rank = R.Ranker(d_model).to(dev)
     params = list(enc.parameters()) + list(prop.parameters()) + list(rank.parameters())
     opt = torch.optim.Adam(params, lr=lr)
@@ -197,7 +198,13 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     if init_weights:
         assert not resume, "--init-weights 与 --resume 语义不同，禁止同时使用"
         init = torch.load(init_weights, map_location="cpu", weights_only=False)
-        enc.load_state_dict(init["enc"]); prop.load_state_dict(init["prop"]); rank.load_state_dict(init["rank"])
+        if use_corr:
+            # 旧 checkpoint 没有 corr.*：只允许缺这一组参数，其余必须逐项对上
+            miss, unexp = enc.load_state_dict(init["enc"], strict=False)
+            assert not unexp and all(k.startswith("corr.") for k in miss), (miss, unexp)
+        else:
+            enc.load_state_dict(init["enc"])
+        prop.load_state_dict(init["prop"]); rank.load_state_dict(init["rank"])
         print(f"warm-start 仅加载模型权重（新 optimizer/lr/epoch 起点）: {init_weights}", flush=True)
     hist_path = out / "train_history.json"
     if resume and hist_path.exists():
@@ -228,7 +235,7 @@ def train(cache_dir: str, data_dir: str, out_dir: str, split: str = "train",
     man = {"d_model": d_model, "n_layers": n_layers, "heads": 4, "seed": seed, "device": device,
            "class_weights": weights, "vocab_hash": vocab.content_hash(), "batch_size": batch_size,
            "cache_dir": cache_dir, "mode": "batched_cached", "lr_schedule": lr_schedule,
-           "init_weights": init_weights, "preload": preload, "shuffle_buffer": shuffle_buffer,
+           "init_weights": init_weights, "use_corr": use_corr, "preload": preload, "shuffle_buffer": shuffle_buffer,
            "resume": resume, "epochs_total": epochs,
            "current_epoch": start_ep - 1, "state": "initialized"}
     _save_json_atomic(out / "train_manifest.json", man)
@@ -306,12 +313,14 @@ def main(argv=None) -> int:
     ap.add_argument("--vocab-weights", default="", help="预计算 vocab/weights pickle（节点免读原始数据）")
     ap.add_argument("--preload", action="store_true", help="预载缓存入 RAM + 每 epoch 种子 shuffle（仅限小缓存/确认内存足够）")
     ap.add_argument("--shuffle-buffer", type=int, default=0, help="有界内存流式 shuffle buffer（全量建议 2048）")
+    ap.add_argument("--use-corr", action="store_true",
+                    help="Encoder 使用 current↔target 原子对应（corr_current_target）；默认关闭以兼容旧 checkpoint")
     a = ap.parse_args(argv)
     train(a.cache, a.data, a.out, a.split, a.epochs, a.batch_size, a.lr,
           a.d_model, a.n_layers, a.seed, a.device, val_cache=a.val_cache,
           val_every=a.val_every, resume=a.resume, lr_schedule=a.lr_schedule,
           vocab_weights=a.vocab_weights, preload=a.preload, init_weights=a.init_weights,
-          shuffle_buffer=a.shuffle_buffer)
+          shuffle_buffer=a.shuffle_buffer, use_corr=a.use_corr)
     return 0
 
 

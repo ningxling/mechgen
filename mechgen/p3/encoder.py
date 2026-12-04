@@ -3,7 +3,9 @@
 
 规范§2.1/§4：d_field=16, d_num=16, d_model=128, 4 层消息传递, 1 层交叉注意力 4 heads。
 三视图（current/initial/target）共享同一基础编码器；角色/视图用 embedding 区分。
-correspondence 作独立关系（非化学键）。派生数值用 mask，失败不变 0。
+correspondence 作独立关系（非化学键）：仅当 use_correspondence=True 时由 CorrFusion 读取
+`corr_current_target`；默认 False 时（含已有全部 checkpoint）模型**不使用**原子对应。
+派生数值用 mask，失败不变 0。
 """
 from __future__ import annotations
 from typing import Any, Dict, List
@@ -97,11 +99,40 @@ class TargetCrossAttn(nn.Module):
         return out
 
 
+class CorrFusion(nn.Module):
+    """把 current 原子与其 map_id 对应的 target 原子表示融合（可选）。
+
+    背景：batching.encode_step 早已算出 `corr_current_target`，但旧 Encoder 从未读取。
+    TargetCrossAttn 对 target 原子没有任何位置/身份信息，对 current 原子而言 target
+    只是「一袋原子」——模型无法知道某个 current 原子在产物里变成了谁。
+    这里对每个有对应的 current 原子做 h_c ← LN(h_c + MLP([h_c, h_t, h_t - h_c]))。
+    """
+
+    def __init__(self, d_model: int = 128):
+        super().__init__()
+        self.mlp = nn.Sequential(nn.Linear(3 * d_model, d_model), nn.ReLU(),
+                                 nn.Linear(d_model, d_model))
+        self.norm = nn.LayerNorm(d_model)
+
+    def forward(self, h, corr):
+        if corr is None or len(corr) == 0:
+            return h
+        corr = torch.as_tensor(corr, dtype=torch.long, device=h.device)
+        ci, ti = corr[:, 0], corr[:, 1]
+        hc, ht = h[ci], h[ti]
+        out = h.clone()
+        out[ci] = self.norm(hc + self.mlp(torch.cat([hc, ht, ht - hc], dim=-1)))
+        return out
+
+
 class Encoder(nn.Module):
     def __init__(self, vocab: F.FeatureVocab, n_num: int = None,
                  d_model: int = 128, n_layers: int = 4, heads: int = 4, dropout: float = 0.1,
-                 d_field: int = 16):
+                 d_field: int = 16, use_correspondence: bool = False):
         super().__init__()
+        # 默认 False：与已有 checkpoint 的参数与输出逐位一致；True 需从头或 warm-start 重训
+        self.use_correspondence = use_correspondence
+        self.corr = CorrFusion(d_model) if use_correspondence else None
         n_num = n_num or len(F.ATOM_NUM_FIELDS)
         self.atom_embed = AtomEmbed(vocab, n_num, d_field=d_field, d_model=d_model)
         self.edge_embed = EdgeEmbed(d_field=d_field, d_model=d_model)
@@ -125,6 +156,8 @@ class Encoder(nn.Module):
         for layer in self.layers:
             h = layer(h, ei, e)
         h = self.cross(h, nv, ns, batch["batch_size"])
+        if self.corr is not None:
+            h = self.corr(h, batch.get("corr_current_target"))
         # 每样本每视图均值池化
         pools = []
         for s in range(batch["batch_size"]):
