@@ -11,8 +11,8 @@
     }
   },
   "memory_profile": {
-    "working_set_mb": 131.69140625,
-    "peak_working_set_mb": 270.8671875
+    "working_set_mb": 277.6171875,
+    "peak_working_set_mb": 280.90625
   },
   "endpoints_and_tail_variants": "pass",
   "gold_rank": 110,

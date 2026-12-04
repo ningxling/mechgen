@@ -13,6 +13,7 @@
   python selftest.py full       # 加上 PMechDB / FlowER 全量验证
 """
 import sys
+from pathlib import Path
 import zipfile
 from collections import Counter, defaultdict
 
@@ -21,7 +22,7 @@ from rdkit import RDLogger
 
 RDLogger.DisableLog("rdApp.*")
 
-sys.path.insert(0, r"D:\dsh vm工作区\会话\2026-11-29_机理生成")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mechgen.core import (Delta, apply, aromatic_rings,
                           check_valence, diff, from_rdkit, graph_smiles, to_rdkit)

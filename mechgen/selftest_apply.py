@@ -10,13 +10,14 @@
 运行：python mechgen/selftest_apply.py
 """
 import sys
+from pathlib import Path
 
 from rdkit import Chem
 from rdkit import RDLogger
 
 RDLogger.DisableLog("rdApp.*")
 
-sys.path.insert(0, r"D:\dsh vm工作区\会话\2026-11-29_机理生成")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mechgen.core import (Atom, Delta, Graph, apply, apply_checked,
                           check_valence, diff, element_tally, from_rdkit,

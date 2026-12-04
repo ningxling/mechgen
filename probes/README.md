@@ -2,7 +2,35 @@
 
 一次性测量脚本。**每个脚本对应 docs 里的一个结论**，留着是为了「数字可复现」。
 
-运行前设：`PY=D:\dsh vm工作区\.venv-ocr\Scripts\python.exe`
+运行前设：按 [复现说明](../docs/REPRODUCIBILITY.md) 获得所需环境，并从仓库根目录执行。以下历史上的 `PY=D:\dsh vm工作区\.venv-ocr\Scripts\python.exe` 仅为本项目原研发环境示例，并非第三方环境要求。
+
+## 近期 P3 候选、配对验证与尾池诊断
+
+这些入口与最近 stage 的实证绑定。**它们不是对所有化学类型的成功证明**，读取结果时请带上数据口径、候选源、预算和模型/代码 hash。
+
+| 脚本 | 用途 | 主要文档/证据 |
+|---|---|---|
+| `probe_p3_lite0_score_first.py` | 原 Ranker.forward 的 score-first 对照与候选方法 | [Lite-0全量 val 报告](../docs/Lite0全量val分片验证报告.md) |
+| `run_p3_lite0_full_val.py` | 同源 completed-Δ，mean 与原 Ranker 配对执行 | 同上 |
+| `lite0_stream_select.py`、`lite0_parallel_worker.py` | 惰性索引选择、worker 内存保护与分片续跑 | [内存与执行规范](../docs/Lite0全量val执行与内存规范.md) |
+| `merge_lite0_val_workers.py`、`audit_p3_lite0_full_val.py` | 按全局 cache-index 拼接、精确配对/显著性与 replay 审计 | [全量 val 报告](../docs/Lite0全量val分片验证报告.md) |
+| `bond3_selector_analysis.py` | 复原 118 个三键退化目标及 mean-tail / mean-head 候选轨迹 | [三键退化方案](../docs/P3三键退化诊断与尾池保护方案.md) |
+| `audit_bond3_tail.py` | 根因、rank 位置、对照 gain/loss 及固定 K 的离散保护审计 | [配对审计 JSON](../data/p3_bond3_tail_audit.json) |
+| `test_tail_pool.py` | 新尾池选择器的端点、源一致性、真实 P3、CB、成本/内存验证 | [集成测试 JSON](../data/p3_tail_pool_integration_test.json) |
+
+### 一个只用于核对接口的真实案例
+
+```bash
+python -X utf8 probes/test_tail_pool.py
+```
+
+这会实际生成真实样本 `cache_index=784` 的候选并核对尾池、原 mean 与 Ranker 端点。需要既定模型/cache/相关本地资产，**模型/cache/原始资料是否具备请参阅 [数据导航](../data/README.md) 和 [复现说明](../docs/REPRODUCIBILITY.md)**；不是一个纯离线下载即可运行的演示。
+
+### 全量或较长用途
+
+不要把小型 stride 探针、小型 smoke 或 directory 中的旧指标直接等同于全量 val。新版完整步骤结果应依据完整 manifest、原始 hash 记录与同一 cache-index 的 paired replay 判断。
+
+下面是原有的历史探针索引。
 
 ## 数据质量
 

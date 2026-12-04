@@ -1,242 +1,109 @@
-# 反应机理生成项目
+# MechGen：从反应到中间状态图的机理生成研究
 
-> ⚠️ **开工前必读 [项目纪律.md](docs/项目纪律.md)**：不许跳过阶段；长跑前必须先确认代码无误。
-> 阶段进度见 [P2计划与规范.md](docs/P2计划与规范.md) 第六节。
+> **研究原型，正在推进 P3：下一中间态的提出与选择。尚未证明能生成完整、合理机理。**
+>
+> 给定“反应物 + 条件 + 最终产物”，项目探索的是 `state → Δ → next_state` 的中间状态图，而不是直接让端到端模型画箭头。机理中的箭头/电子记账属于后续独立阶段。
 
-**创建**：2026-11-29
-**当前阶段**：P1 完成（状态转移算子）
+## 给外部评审者
 
----
+请先读：
 
-## 项目一句话
+1. **[项目阶段、证据与当前问题](docs/PROJECT_STATUS.md)** —— 一页看清项目怎么走到今天、结论边界在哪里；
+2. **[建议征求与具体问题](docs/REQUEST_FOR_COMMENTS.md)** —— 我们最希望讨论哪些选择，以及怎样给一个可证伪的建议；
+3. **[文档导航](docs/README.md)** 与 **[数据/证据导航](data/README.md)** —— 找到原始报告、复现实验和证据包。
 
-给定「反应物 + 条件 + 最终产物」，在**分子状态空间**做搜索，每步由模型预测
-一个**原子级差量 Δ**；用硬约束校验，用打分器排序；命中产物后用图差分 + 执行器
-重建箭头，输出可验证的机理。
+也可以直接通过 **[Issue 研究建议模板](https://github.com/ningxling/mechgen/issues/new/choose)** 提出意见。
 
-**核心取舍：推理层完全不管箭头。箭头只出现在输出层。**
+**当前尤其需要建议的是：** 在候选可达性、full-Δ 联合表示、困难候选训练、有限池的多样性，以及目标引导搜索之间，应该如何安排优先级，而不是继续给某个局部错误无限加补丁。
 
----
+> **For scientific reviewers:** We are studying state-graph generation rather than direct arrow generation. We have measured both a candidate-proposal bottleneck and a specific full-Δ selection failure. We welcome concrete criticism, counterexamples, and small falsifiable experiments — not claims that a larger model alone will solve mechanism generation.
 
-## 目录结构
+## 项目正在遵守的边界
 
-```
-2026-11-29_机理生成/
-├── README.md            ← 本文件
-│
-├── mechgen/             ★ 产品代码（唯一有维护价值的代码）
-│   ├── core.py              表示层：Graph/Atom/Delta/diff/apply/apply_checked/价态/芳香
-│   ├── executor.py          电子转移原语 + 质子转移 + materialize_h（输出层用）
-│   ├── selftest.py          P0 验收（表示层）
-│   ├── selftest_p1.py       P1 验收（执行器 + 隐患修复）
-│   ├── selftest_apply.py    P1 验收（状态转移可信性）
-│   ├── verify_apply_real.py P1 真实数据验收
-│   ├── verify_flower.py     P0 FlowER 验收
-│   ├── clean_pmechdb.py     PMechDB 统一索引清洗
-│   ├── diagnose_delta_to_arrows.py  Δ→箭头 的能力边界诊断（负面结果）
-│   └── report_p0.py         生成 P0 报告
-│
-├── docs/                设计文档与验收报告
-│   ├── 设计文档V2.md         ★ 当前定稿设计
-│   ├── P0完成报告.md         表示层验收
-│   ├── P1完成报告.md         ★ 状态转移算子验收
-│   ├── P2计划与规范.md       ★ 当前数据阶段进度与验收
-│   ├── P3输入特征与数据可用性规范.md  ★ 训练输入、条件与防泄漏基线
-│   ├── P3模型与张量设计规范.md    ★ 图编码、候选Δ排序、张量与训练接口
-│   ├── 外部反应数据集调研.md     ★ 外部机理、条件与独立评测数据取舍
-│   ├── 待办与遗留.md         ★ P5 必读（箭头书写需重新设计）
-│   ├── 多步数据盘点.md       FlowER 链结构分析
-│   ├── PMechDB清洗报告.md   清洗过程与结论
-│   ├── 抽检10条.txt         FlowER 抽样（已人工审阅）
-│   ├── ArrowFinder_*.md/json  论文仓库参考资料
-│   └── archive/             被取代的早期文档（方案演进记录）
-│       ├── 方案.md
-│       ├── 反应表示草案.md
-│       └── 项目方案V1.md
-│
-├── probes/             探针脚本（数字可复现），见 probes/README.md
-│   └── archive/            被取代的早期探针
-│
-├── data/               中间数据
-│   ├── pmechdb_clean.csv       12,789 条统一索引
-│   └── pmechdb_alignable.csv   11,694 条 Δ 可重建
-│
-└── reference/          外部参考源码（ArrowFinder 官方仓库片段）
-```
+- **单步 `next_state.signature()` 入池 ≠ 完整机理路径成立**，更不等于电子箭头已经正确；
+- 合法执行 `apply_checked` 也不自动等于化学机理合理；
+- 运行时不向生成器注入 gold 下一中间态；gold 用于标注、生成后的评价和错误分析；
+- 不能用 canonical SMILES 把不同的 next-state graph signature 合并；
+- raw-prefix、completed Δ、合法化、候选池规模和实际计算成本要分别报告；
+- 不把固定缓存、在线重生成、不同去重/生成源的结果简单串成“模型分数一路提升”。
 
----
+## 项目走过的主要阶段
 
-## 快速开始
+这是一张**阅读导航**，而不是笼统的完成度承诺。详细证据见[项目状态总览](docs/PROJECT_STATUS.md)。
 
-```bash
-PY=D:\dsh vm工作区\.venv-ocr\Scripts\python.exe
-cd 会话/2026-11-29_机理生成
-
-$PY -X utf8 mechgen/selftest.py          # P0 表示层（26 项）
-$PY -X utf8 mechgen/selftest_p1.py       # P1 执行器（33 项）
-$PY -X utf8 mechgen/selftest_apply.py    # P1 状态转移（22 项）
-$PY -X utf8 mechgen/verify_apply_real.py # 真实数据验收
-```
-
-环境：`D:\dsh vm工作区\.venv-ocr\Scripts\python.exe`（rdkit 2026.09.2）
-
----
-
-## 当前进度
-
-| 阶段 | 内容 | 状态 |
+| 阶段 | 核心工作与结果 | 关键文件 |
 |---|---|---|
-| P0 | 表示层（Graph / Delta / 价态 / 芳香）| ✅ 26/26 测试；PMechDB 99.92%、Δ 重建 100% |
-| P1 | 状态转移算子 `apply_checked` | ✅ 26+39 测试；真实数据 100%（12,912 步） |
-| 审计 | 十轮对抗性审计 | ✅ 33 个隐患全修复；226 项检查全过 |
-| P2 | 数据管线（FlowER → 状态转移对）| 未开始 |
-| P3 | 模型（Δ 生成 + 打分）| 未开始 |
-| P4 | 搜索（beam / bfs + H1/H2 对比）| 未开始 |
-| P5 | 输出（重建箭头）| 未开始 |
+| P0 / P1：表示与执行 | 显式 H 的全原子图、原子级 Δ、状态执行与检查；建立可信的状态转移基础。 | [P0完成报告](docs/P0完成报告.md) · [P1完成报告](docs/P1完成报告.md) |
+| P2：数据与独立评测协议 | FlowER 链/步骤清洗、H 等价归一、反应指纹防泄漏切分、独立 benchmark 协议。报告了约 **291,350 条链 / 2,550,312 步**的数据管线结果，但首版 P3 仅采用 original 基元步，不把 bridge 混入默认训练目标。 | [P2完成报告](docs/P2完成报告.md) · [独立benchmark协议](docs/P2阶段6_独立benchmark协议.md) · [用户决策记录](docs/P3用户决策记录.md) |
+| P3 初始训练与固定缓存基线 | 得到 epoch2 checkpoint；约 45% 的固定缓存 next-state proposal recall，首步、新增键和多键生成仍是明显瓶颈。 | [P3覆盖率诊断](docs/P3覆盖率诊断.md) · [固定128最终报告](docs/P3_full128最终报告.md) |
+| 候选治理与 Coverage 探索 | 修复“canonical SMILES 误合并不同 Kekulé signature”的去重问题；研究 prefix/完整 Δ 的配对选择、可训练 CoverageRanker 原型及多样化的 A/B。没有把所有负结果解释为“再训练大一些就好了”。 | [CoverageRanker进展](docs/CoverageRanker进展报告.md) · [P3覆盖率诊断](docs/P3覆盖率诊断.md) |
+| Lite-0：同 completed 源的全量配对验证 | 在 **41,745 个 val 步骤**上，mean 为 **62.08%**，原 Ranker 先打分再合法化为 **67.26%**；同时发现 `bond_changes=3` 净减少 **108** 个命中，不能笼统称为普遍改善。 | [全量val报告](docs/Lite0全量val分片验证报告.md) |
+| 当前问题定位与尾池实验 | 对其中 **118 个三键退化样本**逐一追踪：目标合法 Δ 本来就生成了，但 Ranker 把它排到 final-pool 外。增加可选的 `mean_tail_guard`，在该组追踪中保留了全部目标；**新策略尚未全量验收，未设为默认**。 | [三键退化方案](docs/P3三键退化诊断与尾池保护方案.md) · [证据包](data/p3_bond3_tail_evidence.zip) |
+| 下一阶段设计：full-Δ 联合表示与困难候选训练 | 计划补入原子、键端点、旧→新键阶及补偿变化，并以合法、同源的困难候选训练排序。**目前只有设计，尚未实现或训练新的联合 head。** | [设计文档](<docs/P3 FullDelta联合表示与困难候选训练设计.md>) |
+| P4 / P5 | 多步搜索、目标可达性、终止、回退与电子箭头仍未完成相应验收。 | [待办与遗留](docs/待办与遗留.md) |
 
-### P1 定位（重要）
+## 当前真正未解决的问题
 
-P1 交付的是 **`apply_checked(状态, Δ) → 下一状态`**，不是「电子转移语义」。
-搜索层每一步都依赖它。实测：
-
-| 数据 | 样本 | 通过且精确等于目标 |
-|---|---|---|
-| FlowER 基元步 | 1,218 | **100%** |
-| PMechDB 全量 | 11,694 | **100%** |
-
-`executor.py` 的电子转移原语单元正确，但**从 Δ 反推箭头在真实数据上仅 10.2%**
-—— 这是 P5 的难题，不影响搜索。
-
----
-
-## ⚠️ P5 必读
-
-**箭头书写要重新设计。** FlowER 的「基元步」粒度够用，但不是严格单步协同；
-若一步实际是两个事件合并，输出的箭头无法画成单组。详见
-[待办与遗留.md](docs/待办与遗留.md)。
-
----
-
-## 关键设计决定（速查）
-
-| 决定 | 内容 |
+| 问题 | 目前证据与限制 |
 |---|---|
-| H 显式 | H 是原子、有编号、可被搬运；隐式 H 须 `materialize_h` |
-| 键级 | 只有 1/2/3（Kekulé 主控），无 1.5 |
-| 芳香 | 六元环 + 稠环双视图；五元杂芳环不当作芳香 |
-| 孤对/空轨道/π | 不存，从价态现算 |
-| 试剂 vs 条件 | 能参与电子转移的进图；只有介质留条件层 |
-| 计量 | 不进状态，只在最后校验 |
-| Δ | 原子级修改，必须含 n_h |
-| 价态校验 | 严格档（C/N/O…）+ 宽松档（S/P/卤素只查上界） |
+| **候选可达性** | 固定缓存已经暴露 prefix/top-edit 截断和新键生成覆盖不足；全量失败中“目标根本没生成”与“生成但被低分淘汰”的比例，仍需要系统分解。 |
+| **full-Δ 联合表示** | 原 Ranker 主要使用触碰原子的均值与规模统计，键端点—新键阶—原子补偿的联合关系表达不足。118 个三键退化案例是这个层的直接反例，不代表全部失败根因。 |
+| **监督目标与多路径** | “非标注 next-state 的合法候选”不必是化学不合理路径。下一步排序模型如何不把其他合理机理一概压掉，仍需回答。 |
+| **从局部指标到完整路径** | 单步入池改善，可能因新选择改变后续状态分布而失效。需要短程 on-policy 回放、目标可达性、搜索/回退和最终机理验收。 |
+| **数据/动作支持范围** | 首版动作主要为键级、电荷、自由基；原子增删、手性与 E/Z 等在 FlowER 训练覆盖不足，显式保留但不声称解决。FlowER 没有独立条件元数据，缺失标为 unknown，不能解释成无条件。 |
+| **避免无限补丁** | 尾池可以保住某些已有合法状态，但不是普适评分修复。继续调 K、叠加前缀分支或训练大 scorer，都必须经过失败位置分解和独立对照。 |
 
----
+## 仓库怎么读
 
-## 代码纪律（硬约束，每次写完代码必做）
-
-**用户 2026-11-30 明确要求：每次写完代码，必须先做对抗性测试确认没漏洞，才能交付。**
-
-### 强制流程
-
-```
-写代码  →  功能测试通过  →  ★ 对抗性审计  →  修完  →  回归测试  →  交付
-                                    ↑
-                            不通过就不许往下走
+```text
+mechgen/           产品代码：Graph/Delta/apply_checked、Encoder、Proposer、Ranker、CB适配等
+probes/            复现探针、审计、配对评估；入口见 probes/README.md
+docs/              设计、验收与阶段报告；先读 docs/README.md 的导航
+  archive/         被取代的旧设计和旧说明（保留决策演进）
+data/              小型、经验证的结果/模型/证据包；哪些保留、哪些需重建见 data/README.md
+reference/         外部参考源码，不是本项目已经实现的机理结果
+tools/             检查点、任务记录等辅助工具
 ```
 
-**"功能测试通过"≠"可以交付"。** P0/P1 十轮审计共发现 33 个隐患，
-P2 阶段 0 一轮审计发现 5 个——**每次都是功能测试已过之后才挖出来的**。
+### 先从哪一个文件审阅？
 
-### 审计必须查什么
+- 化学表示和数据约束：[`mechgen/core.py`](mechgen/core.py) 与 [设计文档V2](docs/设计文档V2.md)；
+- 候选排序的实际接口：[`mechgen/p3/ranker.py`](mechgen/p3/ranker.py) 与 [`coverage_beam.py`](mechgen/p3/coverage_beam.py)；
+- 排名为什么出问题：[118 例追踪方案](docs/P3三键退化诊断与尾池保护方案.md) 及其逐条记录证据包；
+- 新联合 head 是否值得训练：先审阅 [联合表示与困难候选训练设计](<docs/P3 FullDelta联合表示与困难候选训练设计.md>)；
+- 结果、成本与内存如何审计：[`probes/`](probes/README.md) 和 [全量val执行与内存规范](docs/Lite0全量val执行与内存规范.md)。
 
-每次审计至少覆盖这六类：
+## 通过反馈希望解决什么
 
-| # | 类别 | 问什么 |
-|---|---|---|
-| 1 | **边界** | 空输入 / 最大最小 / 正好等于阈值 / 差一 |
-| 2 | **异常输入** | 类型错、格式错、非法值、缺失字段 |
-| 3 | **异常环境** | 文件损坏、磁盘满、中断、并发 |
-| 4 | **跨模块交互** | 新字段 × 旧机制（笛卡尔积）|
-| 5 | **校验器自身** | 它会崩吗？它的判断方法成立吗？|
-| 6 | **验证有效性** | 注入已知错误，看能不能抓到（变异测试）|
+我们不希望只收到“再训练大一点”或“再换个 loss”的泛化建议。更有帮助的是：
 
-### 硬性规矩
+- 建议中的假设是什么，适用哪一类反应/编辑？
+- 是给候选生成器、full-Δ 表示、训练数据，还是搜索目标改？为什么优先级在这里？
+- 怎样用一个不大的、能证伪的实验验证？应该额外看哪些失败组或替代路径？
+- 如果建议无效，最可能牺牲的是新键覆盖、少见化学类型、候选多样性、终止判断，还是实际推理成本？
 
-1. **审计脚本统一放 `probes/audit_*.py`**，命名带阶段/轮次
-2. **审计发现的每个问题都要记录**：严重度 + 后果 + 修法 + 是否回归
-3. **修完必须跑全量回归**，确认没破坏已有功能
-4. **不通过审计的代码不许进入下一阶段**
-5. **审计脚本本身也要能复现**（能重跑、结果确定）
+详见 **[建议征求文档](docs/REQUEST_FOR_COMMENTS.md)**。
 
-### 为什么这很重要
+## 复现与数据
 
-| 阶段 | 功能测试 | 对抗性审计发现 |
-|---|---|---|
-| P0/P1 | 98 项全过 | **33 个隐患** |
-| P2 阶段 0 | 43 项全过 | **5 个隐患** |
-
-其中多个是「功能正常但会静默出错」的类型：
-- map 号重复 → 原子静默丢失
-- 自由基过大 → 价态检查被绕过
-- zstd 截断 → 损坏被当成空数据
-
-**这类 bug 不会让程序崩溃，只会让结果悄悄错掉。** 只有主动对抗才能发现。
-
----
-
-## 目录纪律（硬约束，每轮都要守）
-
-**1. 工作区根目录 `D:\dsh vm工作区\` 一律不新建任何文件/目录。**
-它是多对话共用的，只允许白名单：`会话/ 课程/ 实验/ 项目/ _archive/ tools/ .tools/ .tmp/ README.md`。
-
-**2. 本项目的所有产出只放这四个子目录：**
-
-| 子目录 | 放什么 | 禁止 |
-|---|---|---|
-| `mechgen/` | 产品代码 + 验收脚本 | 临时调试脚本 |
-| `docs/` | 设计文档、验收报告 | 中间数据 |
-| `probes/` | 一次性测量脚本（配 README 索引） | 产品代码 |
-| `data/` | 中间数据（可复现的优先不入库） | 大文件 |
-
-**3. 临时文件写法**：一律写到 `probes/` 或系统的临时目录，
-**用完立即删**，不得留在 `mechgen/` 或本文件夹根下。
-
-**4. 每轮收尾必查**：
-```powershell
-# 根目录不该有今天新增
-Get-ChildItem D:\dsh vm工作区 -File | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-8) }
-# 本项目不该有垃圾
-Get-ChildItem -Recurse | Where-Object { $_.Name -match "__pycache__|\.pyc$|\.tmp$" }
-```
-
-**5. 本文件夹根下只允许 `README.md`，别的都进子目录。**
-
-**6. 被取代的旧文件进 `archive/`，不删**（保留"为什么改主意"的证据）。
-
-## 版本管理 / 回滚 / 实验记录
-
-- **仓库**：https://github.com/ningxling/mechgen （私有）
-- **数据不进 git**（135 MB，靠检查点管理）；代码、文档、实验记录进 git
-
-### 检查点（破坏性重建前必做）
+- 本地自检入口（依赖已配置的原研发环境）：
 
 ```bash
-python tools/checkpoint.py save --name <名字> --stage <阶段> --note "说明"
-python tools/checkpoint.py list
-python tools/checkpoint.py restore --name <名字> --yes
+python -X utf8 mechgen/selftest.py
+python -X utf8 mechgen/selftest_p1.py
+python -X utf8 mechgen/selftest_apply.py
 ```
 
-- 检查点含数据完整副本 + 每分片 sha256 + 代码 commit
-- `save` **拒绝覆盖**已有检查点
-- `restore` **校验 sha256**，损坏则拒绝；且回滚前自动给当前数据留保险
-- 对抗性测试：`python probes/audit_checkpoint.py`（11 项）
+- 本次已从**项目目录之外**执行上述三个入口，结果为 **26 PASS / 26**、**33 PASS / 33**、**39 PASS / 39**；尾池真实集成测试也通过。它与刚写入的入口记录见 [实测结果 JSON](data/reproducibility_entrypoint_checks.json)。这证明的是当前入口、路径与该样例的检查，**不代表重新跑过全部 P0–P2 数据集回归或已经解决化学机理生成**。
+- 全量 P3 评测、流式处理、worker 内存与 resume 请读 [全量val执行与内存规范](docs/Lite0全量val执行与内存规范.md)。
+- **大型原始/派生训练缓存不随此导航就一并入库**；已追踪的小型报告和核验过的 archive 见 [数据导航](data/README.md)。
 
-### 实验记录
+## 历史记录
 
-```bash
-python tools/checkpoint.py log --stage 3 --action "..." --result "..." \
-    --verdict pass --next "..."
-python tools/checkpoint.py show -n 20
-```
+旧首页保留为 [P1 阶段的旧入口](docs/archive/README_P1阶段旧入口.md)。它反映当时“P1 已完成、P2/P3 未开始”的状态，不能代替当前阶段导航。
 
-追加写入 `experiments.jsonl`，每条带时间戳与代码 commit，旧行永不改动。
+旧设计、审计和当时的负结果继续保存在 `docs/` 与 `docs/archive/`。本项目选择保留这些记录，包括不支持泛化提升的 A/B 和已有失败，不把历史改写成一条没有试错的路线。
+
+## 项目边界与许可访问
+
+当前为**私人研究仓库**。欢迎具备访问权限的合作者通过 Issue 提出具体建议；公开仓库可见性、数据再分发和开源协议不在本次文档整理中自动改变。

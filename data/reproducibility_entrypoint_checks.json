@@ -1,0 +1,50 @@
+{
+  "working_directory": "repository_parent_directory（在项目根目录之外执行）",
+  "full_p2_regression_rerun": false,
+  "new_full_delta_head_implemented_or_trained": false,
+  "purpose": "验证文档导航中的轻量入口和仓库根路径可移植性；非全量化学机理或新模型效果验证",
+  "environment": {
+    "python": "3.10.11",
+    "rdkit": "2026.09.2",
+    "numpy": "2.2.6",
+    "torch": "2.14.1+cpu"
+  },
+  "path_portability_repair": {
+    "chemical_or_model_weight_changes": false,
+    "change": "将硬编码本机项目路径改为Path(__file__).resolve().parents[1]",
+    "files": [
+      "mechgen/selftest.py",
+      "mechgen/selftest_p1.py",
+      "mechgen/selftest_apply.py"
+    ]
+  },
+  "tests": [
+    {
+      "scope": "P0轻量自检，非full PMechDB全量重跑",
+      "exit_code": 0,
+      "reported_result": "26 PASS / 0 FAIL",
+      "script": "mechgen/selftest.py"
+    },
+    {
+      "scope": "P1执行器基础自检",
+      "exit_code": 0,
+      "reported_result": "33 PASS / 0 FAIL",
+      "script": "mechgen/selftest_p1.py"
+    },
+    {
+      "scope": "apply_checked状态转移检查",
+      "exit_code": 0,
+      "reported_result": "39 PASS / 0 FAIL",
+      "script": "mechgen/selftest_apply.py"
+    },
+    {
+      "pool_max": 128,
+      "exit_code": 0,
+      "apply_checked": 151,
+      "reported_result": "真实cache_index=784候选与接口检查通过",
+      "scored_completed": 1289,
+      "tail_cache_hits": 10,
+      "script": "probes/test_tail_pool.py"
+    }
+  ]
+}

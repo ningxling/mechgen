@@ -11,13 +11,14 @@
 """
 import itertools
 import sys
+from pathlib import Path
 
 from rdkit import Chem
 from rdkit import RDLogger
 
 RDLogger.DisableLog("rdApp.*")
 
-sys.path.insert(0, r"D:\dsh vm工作区\会话\2026-11-29_机理生成")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mechgen.core import Atom, Graph, check_valence, from_rdkit, graph_smiles
 from mechgen.executor import (ArrowSpec, ExecutorError, apply_arrow, apply_step,

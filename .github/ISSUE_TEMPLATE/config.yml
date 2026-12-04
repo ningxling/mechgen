@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "先了解项目阶段与当前问题"
+    url: "https://github.com/ningxling/mechgen/blob/main/docs/PROJECT_STATUS.md"
+    about: "阅读已验证证据、实验边界和尚未解决的优先级判断"
+  - name: "如何给一个更有用的建议"
+    url: "https://github.com/ningxling/mechgen/blob/main/docs/REQUEST_FOR_COMMENTS.md"
+    about: "具体问题、最小验证以及适用范围"
+  - name: "数据、证据与复现入口"
+    url: "https://github.com/ningxling/mechgen/blob/main/docs/REPRODUCIBILITY.md"
+    about: "环境、缓存/资产、证据 hash 和当前复现边界"
