@@ -1,0 +1,73 @@
+{
+  "success": true,
+  "mode": "parallel_worker_resume_group",
+  "per_worker_memory_limit_gb": 1.75,
+  "num_workers": 4,
+  "original_probe_sha256": "8b509f384f2447d4025744baeb0dde7ec7f9b739497a11f1849dc86c1b377e12",
+  "seconds": 3986.2,
+  "seconds_source": "max recorded main-processing seconds among four workers; not a CPU-time sum",
+  "workers": [
+    {
+      "worker_id": 0,
+      "n": 10437,
+      "start_cache_index": 0,
+      "end_cache_index": 41744,
+      "parent_raw": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w0.json",
+      "progress": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w0.jsonl",
+      "profile": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w0_profile.json",
+      "seconds": 3976.9,
+      "peak_working_set_mb": 346.7734375,
+      "source_worker_sha256": "9bc4ded90462f43032a5970b410035678e3246c15450454e98df2e41a56583e0",
+      "config_file_sha256": "f937aa6e36df296ea0d9ae2de102e320714ec339c422a79c004af264b309a712",
+      "profile_sha256": "808f81aa6dcdbb79019b50f36f2834c60a06dd7e06278c46c146522b5268b4d4"
+    },
+    {
+      "worker_id": 1,
+      "n": 10436,
+      "start_cache_index": 1,
+      "end_cache_index": 41741,
+      "parent_raw": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w1.json",
+      "progress": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w1.jsonl",
+      "profile": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w1_profile.json",
+      "seconds": 3979.1,
+      "peak_working_set_mb": 345.17578125,
+      "source_worker_sha256": "9bc4ded90462f43032a5970b410035678e3246c15450454e98df2e41a56583e0",
+      "config_file_sha256": "d6668d0c1692307e3c3fb289398fb8ae8a11e1993f408b20b8bbafc52b014113",
+      "profile_sha256": "cce11c8f5c4f63d72d6dfdf307ec17a01e093d6c37c67fc6a62208f975cba7c5"
+    },
+    {
+      "worker_id": 2,
+      "n": 10436,
+      "start_cache_index": 2,
+      "end_cache_index": 41742,
+      "parent_raw": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w2.json",
+      "progress": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w2.jsonl",
+      "profile": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w2_profile.json",
+      "seconds": 3986.2,
+      "peak_working_set_mb": 335.8203125,
+      "source_worker_sha256": "9bc4ded90462f43032a5970b410035678e3246c15450454e98df2e41a56583e0",
+      "config_file_sha256": "98af4a2a7d9aa1ca01a4f0623271fd0e3c32d5fb0c3897266ebad0ba2f44d0b1",
+      "profile_sha256": "4a05bdd53152753cd644005d087f3e55d0db2f3df3d46da1b2943b572a5daf9c"
+    },
+    {
+      "worker_id": 3,
+      "n": 10436,
+      "start_cache_index": 3,
+      "end_cache_index": 41743,
+      "parent_raw": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w3.json",
+      "progress": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w3.jsonl",
+      "profile": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\.tmp\\lite0_parallel_full_w3_profile.json",
+      "seconds": 3977.0,
+      "peak_working_set_mb": 341.0,
+      "source_worker_sha256": "9bc4ded90462f43032a5970b410035678e3246c15450454e98df2e41a56583e0",
+      "config_file_sha256": "6b92638eea07a3808b99efe83d8c41e4621ef3f8901fc6f822ebfe661c1094c8",
+      "profile_sha256": "a287dee05064e168b11ca7efec1f38907915751f896e9bdd3a1312e31a1be3d5"
+    }
+  ],
+  "parent_checkpoint": {
+    "path": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_lite0_fullval_parent_checkpoint.jsonl",
+    "sha256": "fde4499515fa36de3616b6215b04afb04560eeab9926ba39bf23d1f57816fb1b",
+    "valid_prefix_steps": 16969,
+    "partial_tail": null
+  }
+}

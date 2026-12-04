@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """全量Lite-0 val与流式内存/断点产物验收；不重新生成、不改变gold。"""
 from __future__ import annotations
-import argparse, hashlib, json, math
+import argparse, hashlib, json, math, random
 from pathlib import Path
 import sys
 import numpy as np
@@ -24,17 +24,62 @@ def exact_binomial(gains, losses):
     return math.exp(logp), logp
 
 
+def stable_paired_delta(base, other, mask, seed: int, replicates: int):
+    """保持旧配对统计定义与大整数安全的McNemar计算；bootstrap调用序列一致。"""
+    idx = [i for i, yes in enumerate(mask) if yes]
+    n = len(idx)
+    if not n:
+        return {"n": 0}
+    gains = sum(other[i] and not base[i] for i in idx)
+    losses = sum(base[i] and not other[i] for i in idx)
+    delta = (sum(other[i] for i in idx) - sum(base[i] for i in idx)) / n
+    p_exact, _log_p = exact_binomial(gains, losses)
+    rng = random.Random(seed)
+    boots = []
+    for _ in range(replicates):
+        diff = 0
+        for _j in range(n):
+            i = idx[rng.randrange(n)]
+            diff += int(other[i]) - int(base[i])
+        boots.append(diff / n)
+    boots.sort()
+    lo = boots[round(0.025 * (len(boots) - 1))]
+    hi = boots[round(0.975 * (len(boots) - 1))]
+    return {"n": n, "new_hit_vs_baseline": gains, "lost_hit_vs_baseline": losses,
+            "delta_pp": round(100 * delta, 4),
+            "paired_bootstrap_delta_pp_ci95": [round(100 * lo, 4), round(100 * hi, 4)],
+            "mcnemar_exact_two_sided_p": round(p_exact, 8),
+            "bootstrap_replicates": replicates, "bootstrap_seed": seed}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--result", default=str(ROOT / "data/p3_lite0_score_first_ep2_val41745.json"))
     ap.add_argument("--profile", default=str(ROOT / "data/p3_lite0_fullval_profile.json"))
+    ap.add_argument("--progress", default="", help="可选：覆盖result中的逐条记录路径，支持.jsonl.zst")
     args = ap.parse_args(argv)
     p = Path(args.result)
     result = json.loads(p.read_text(encoding="utf-8"))
     progress = Path(result["progress"])
     if not progress.is_absolute():
         progress = ROOT / progress
-    parsed = [json.loads(x) for x in progress.read_text(encoding="utf-8").splitlines() if x]
+    if args.progress:
+        progress = Path(args.progress)
+    if not progress.is_absolute():
+        progress = ROOT / progress
+    if str(progress).endswith(".zip"):
+        import zipfile
+        with zipfile.ZipFile(progress) as zf:
+            text = zf.read("fullval_records.jsonl").decode("utf-8")
+        parsed = [json.loads(x) for x in text.splitlines() if x]
+    elif str(progress).endswith(".zst"):
+        import io
+        import zstandard as zstd
+        with progress.open("rb") as f, zstd.ZstdDecompressor().stream_reader(f) as reader:
+            with io.TextIOWrapper(reader, encoding="utf-8") as text:
+                parsed = [json.loads(line) for line in text if line.strip()]
+    else:
+        parsed = [json.loads(x) for x in progress.read_text(encoding="utf-8").splitlines() if x]
     assert parsed[0]["config"] == result["config"]
     rows = parsed[1:]
     n = len(rows)
@@ -59,17 +104,42 @@ def main(argv=None):
         if x["apply_first_checked"] is not None:
             assert x["apply_first_signatures_equal"] is True
             assert x["apply_first_checked"] >= x["model_stats"]["apply_checked"]
-    profile = json.loads(Path(args.profile).read_text(encoding="utf-8"))
-    assert profile["success"] and profile["mode"] == "stream_real_generation"
-    assert profile["memory_limit_gb"] == 8.0
-    assert profile["original_probe_sha256"] == cfg["probe_sha256"]
-    max_peak = max(profile["initial"]["peak_working_set_mb"],
-                   profile["final"]["peak_working_set_mb"],
-                   *(x["memory"]["peak_working_set_mb"] for x in profile["memory_samples"]))
-    assert max_peak < 8 * 1024, f"内存峰值超过保护线: {max_peak}"
+    profile_path = Path(args.profile)
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    if "workers" in profile:
+        assert profile["success"] and profile["mode"] == "parallel_worker_resume_group"
+        assert profile["per_worker_memory_limit_gb"] == 1.75
+        assert profile["original_probe_sha256"] == cfg["probe_sha256"]
+        assert len(profile["workers"]) == 4
+        peak_by_worker = []
+        for expected_wid, worker in enumerate(profile["workers"]):
+            wp = Path(worker["profile"])
+            if not wp.is_absolute():
+                wp = ROOT / wp
+            wp_data = json.loads(wp.read_text(encoding="utf-8"))
+            assert wp_data["success"] and wp_data["mode"] == "mod_worker_resume"
+            assert wp_data["runtime_function_pointers_restored"] is True
+            assert wp_data["actual_parameters"]["worker_id"] == expected_wid
+            assert wp_data["actual_parameters"]["stride"] == 4
+            assert wp_data["per_worker_memory_limit_gb"] == 1.75
+            assert wp_data["original_probe_sha256"] == cfg["probe_sha256"]
+            peak = wp_data["peak_working_set_mb"]
+            assert 0 <= peak < 1.75 * 1024
+            peak_by_worker.append(peak)
+        # 独立进程各自历史峰值的和是保守上界，不冒充精确同时刻峰值
+        max_peak = sum(peak_by_worker)
+        assert max_peak < 7 * 1024, f"四路峰值和超过组预算: {max_peak}"
+    else:
+        assert profile["success"] and profile["mode"] == "stream_real_generation"
+        assert profile["memory_limit_gb"] == 8.0
+        assert profile["original_probe_sha256"] == cfg["probe_sha256"]
+        max_peak = max(profile["initial"]["peak_working_set_mb"],
+                       profile["final"]["peak_working_set_mb"],
+                       *(x["memory"]["peak_working_set_mb"] for x in profile["memory_samples"]))
+        assert max_peak < 8 * 1024, f"内存峰值超过保护线: {max_peak}"
     baseline = [bool(x["raw_hit"]) for x in rows]
     model = [bool(x["model_hit"]) for x in rows]
-    paired = _paired_delta(baseline, model, [True] * n, 20261204, 5000)
+    paired = stable_paired_delta(baseline, model, [True] * n, 20261204, 5000)
     assert paired == result["paired"]
     exact_p, log_p = exact_binomial(paired["new_hit_vs_baseline"], paired["lost_hit_vs_baseline"])
 
@@ -90,7 +160,7 @@ def main(argv=None):
 
     # 生成结束之后读取标签做多键分析，不是候选生成的gold注入
     bond_buckets = {1: [], 2: [], 3: [], 4: [], ">4": []}
-    for i, rec in enumerate(read_cache(cfg["cache"])):
+    for i, rec in enumerate(read_cache(Path(cfg["cache"]))):
         nb = len(rec["gold_delta"].get("bond") or [])
         bucket = nb if nb <= 4 else ">4"
         assert i == rows[i]["cache_index"]
@@ -117,7 +187,10 @@ def main(argv=None):
     cost["score_vs_raw_apply_ratio"] = cost["score_first_apply_mean"] / cost["raw_apply_mean"]
     audit = {"passed": True, "n": n, "unique_consecutive_cache_indices": True,
              "complete_grid_no_duplicate": True, "code_and_checkpoint_hash_match": True,
-             "stream_peak_working_set_mb": max_peak, "memory_limit_gb": 8.0,
+             "stream_peak_working_set_mb": max_peak,
+             "memory_limit_gb": profile.get("per_worker_memory_limit_gb", profile.get("memory_limit_gb", 8.0)),
+             "peak_is_sum_of_independent_worker_peaks": "workers" in profile,
+             "group_peak_budget_gb": 7.0 if "workers" in profile else 8.0,
              "profile_seconds": profile["seconds"], "overall": result["overall"],
              "paired": paired, "mcnemar_exact_two_sided_p": exact_p,
              "mcnemar_log_two_sided_p": log_p,

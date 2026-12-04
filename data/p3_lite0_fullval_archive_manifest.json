@@ -1,0 +1,17 @@
+{
+  "source_jsonl": "data\\p3_lite0_score_first_ep2_val41745_merged.jsonl",
+  "archive": "data\\p3_lite0_score_first_ep2_val41745_merged.jsonl.zst",
+  "raw_bytes": 48728504,
+  "archive_bytes": 3864960,
+  "sha256_uncompressed": "75f515531716d222125e01da3efdb0a36df80051f7c1ce63836137ca3ef6c06b",
+  "decompress_verified": true,
+  "format": "utf-8 JSONL compressed by zstandard",
+  "portable_zip": {
+    "path": "data\\p3_lite0_score_first_ep2_val41745_records.zip",
+    "bytes": 3812990,
+    "inner_file": "fullval_records.jsonl",
+    "compression": "ZIP_DEFLATED",
+    "decompressed_sha256": "75f515531716d222125e01da3efdb0a36df80051f7c1ce63836137ca3ef6c06b",
+    "verified": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "source": "data\\p3_lite0_score_first_ep2_val41745_merged.jsonl",
+  "sha256": "fde4499515fa36de3616b6215b04afb04560eeab9926ba39bf23d1f57816fb1b",
+  "valid_prefix_steps": 16969,
+  "note": "原顺序前缀快照仅读保留；之后四路mod4续跑。worker.sample_i与全局cache_index分别记账。",
+  "final_result": "D:\\dsh vm工作区\\会话\\2026-11-29_机理生成\\data\\p3_lite0_score_first_ep2_val41745_merged.json",
+  "archive": "data\\p3_lite0_score_first_ep2_val41745_merged.jsonl.zst"
+}
