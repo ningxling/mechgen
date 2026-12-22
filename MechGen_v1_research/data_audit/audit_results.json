@@ -1,0 +1,3403 @@
+{
+  "schema": "mechgen_v1_flower_amidation_audit_v1",
+  "torch_imported": false,
+  "elapsed_sec": 570.03,
+  "peak_commit_MiB": 1640,
+  "plan_verification": {
+    "plan_path": "D:\\机理生成\\MechGen_G26\\runs\\g26_flower_v3_m2\\plan.json",
+    "plan_sha256": "ac6de1273d3295ae48126a83f7c9c4f9cd00cc42d21a8471af9abade0d7bd3f3",
+    "shard_sha256": {
+      "cache-train-00000.npz": "fed91d078e45fd3cdede8f37ad1d9244ceca248af4e068ab5a645c469eebbb53",
+      "cache-train-00001.npz": "4caf23a29cf27423ddd3b76440162062ce686e29f8a979f033795741cd0bef52",
+      "cache-train-00002.npz": "0d9351aeff17d99208fb57500f55c283d85d32d52df9e1866452933ff377a9bb",
+      "cache-train-00003.npz": "98afbcf60483d76e183b0ff190229851a69b36816e121f26ae2ddcef20de2913",
+      "cache-train-00004.npz": "b5975192cc6a30e3324e681ad21c1bea0b97d469508171fbafdb5f625f3039de"
+    },
+    "total_source_rows": 1044705,
+    "monitor_stats": {
+      "total_primary_blocks": 201860,
+      "n_mon_blocks": 1216,
+      "n_mon_small": 1024,
+      "n_mon_ge4": 1024,
+      "n_excluded_train_rows": 8512
+    },
+    "exact_match_with_plan": true
+  },
+  "cleaning_provenance": {
+    "flower_clean_audit_sha256": "c4b5078fa0fff76a39927fc685116110e4cf5f802ffe7a596961e179edc6df84",
+    "revision": "v3",
+    "orig_total_rows": 1251545,
+    "out_total_rows": 1044705,
+    "total_stats": {
+      "quarantine_blocks": 16219,
+      "quarantine_rows": 64908,
+      "drop_source_blocked_fp": 13261,
+      "f2_kept_by_pka": 33135,
+      "f2_swapped": 19780,
+      "f2_duplicate_paths_removed": 6791,
+      "f2_duplicate_paths_NaH": 4259,
+      "f2_imid_nim_first": 478,
+      "drop_multiple_base_paths": 928,
+      "f1_blocks_repaired": 14395,
+      "f1_orig_rows": 197229,
+      "f1_new_rows": 86370,
+      "f1_multi_sink": 7325,
+      "f2_duplicate_paths_OH_RO": 2187,
+      "drop_unresolved_boc_nminus": 289,
+      "drop_identity_proton_transfer": 167,
+      "f2_duplicate_paths_CO3_PO4_F": 279,
+      "drop_source_dev_h2_target": 728,
+      "drop_imid_no_path": 182,
+      "drop_non_substitution": 153,
+      "drop_boc_skip_sink_mismatch": 136,
+      "drop_boc_skip_no_unique_root": 100,
+      "drop_imid_tail": 1,
+      "drop_imid_no_valid_regio_path": 94,
+      "drop_ambiguous_branch": 98,
+      "drop_boc_skip_multi_boc": 49,
+      "f2_duplicate_paths_WEAK_BASE": 66,
+      "drop_boc_skip_no_second_acid": 4,
+      "drop_source_unknown_element": 9,
+      "drop_dependent_branch": 16,
+      "drop_competing_incoming": 3,
+      "drop_boc_skip_no_matching_sink": 1
+    },
+    "source_scan_by_shard": {
+      "shard_0": {
+        "orig_blocks": 46751,
+        "orig_rows": 268009,
+        "failed_blocks": 2826,
+        "failed_reasons": {
+          "blocked_fp": 2658,
+          "dev_h2_target": 166,
+          "unknown_element": 2
+        }
+      },
+      "shard_1": {
+        "orig_blocks": 46714,
+        "orig_rows": 266110,
+        "failed_blocks": 2808,
+        "failed_reasons": {
+          "blocked_fp": 2664,
+          "dev_h2_target": 141,
+          "unknown_element": 3
+        }
+      },
+      "shard_2": {
+        "orig_blocks": 46786,
+        "orig_rows": 267497,
+        "failed_blocks": 2852,
+        "failed_reasons": {
+          "blocked_fp": 2683,
+          "dev_h2_target": 166,
+          "unknown_element": 3
+        }
+      },
+      "shard_3": {
+        "orig_blocks": 46763,
+        "orig_rows": 270233,
+        "failed_blocks": 2782,
+        "failed_reasons": {
+          "blocked_fp": 2619,
+          "dev_h2_target": 162,
+          "unknown_element": 1
+        }
+      },
+      "shard_4": {
+        "orig_blocks": 31066,
+        "orig_rows": 179696,
+        "failed_blocks": 2730,
+        "failed_reasons": {
+          "blocked_fp": 2637,
+          "dev_h2_target": 93
+        }
+      }
+    }
+  },
+  "stage_counts": {
+    "total_blocks": 201860,
+    "train_active_blocks": 200644,
+    "no_cn_form_op": 111605,
+    "has_cn_form_op": 90255,
+    "cn_form_no_coo_env": 60435,
+    "coo_cn_candidates": 29820,
+    "status_not_carboxylic_amidation": 16565,
+    "status_matched": 12024,
+    "monitor_blocks": 1216,
+    "status_boundary_carbonyl_altered": 68,
+    "status_boundary_tetrahedral_adduct": 1163
+  },
+  "missing_or_unidentifiable": {
+    "replay_fail": 0,
+    "rdkit_fail": 0,
+    "no_root_or_sink": 0,
+    "boundary_tetrahedral_adduct": 1163,
+    "boundary_carbonyl_altered": 68,
+    "boundary_no_form_op_on_path": 0,
+    "total_identifiable_amidation_blocks": 12024,
+    "total_missing_in_candidates": 0
+  },
+  "summary_all_flower_clean": {
+    "label": "all_flower_clean_carboxylic_amidation",
+    "blocks": 12024,
+    "unique_chains": 11871,
+    "duplicate_blocks": 153,
+    "total_rows": 136491,
+    "total_ge4_rows": 7386,
+    "exposed_rows_m2_active": 142106,
+    "train_active_blocks": 11900,
+    "monitor_blocks": 124,
+    "multi_root_blocks": 6502,
+    "multi_sink_blocks": 7400,
+    "chain_conflicts_act_vs_direct": 0,
+    "by_block": {
+      "count": 12024,
+      "activator_status": {
+        "yes": 11505,
+        "no_activator": 275,
+        "no_known_but_extra_frag": 121,
+        "additive_only": 123
+      },
+      "activator_cats": {
+        "uronium_aminium": 6913,
+        "carbodiimide": 2587,
+        "phosphonium_phosphoric": 1162,
+        "CDI": 763,
+        "acyl_sulfonyl_anhydride": 93,
+        "triazine": 17,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 791,
+        "HOBt": 561,
+        "HOAt": 75,
+        "PFP": 11,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10973,
+        "false": 1051
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6715,
+        "O_acylisourea_carbodiimide": 2357,
+        "phosphoryl_phosphonium_activated": 1085,
+        "none": 1043,
+        "acyl_imidazole_CDI": 731,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1043,
+        "false": 10981
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10844,
+        "preserved_all": 617,
+        "preserved_partial": 44,
+        "n/a": 519
+      },
+      "acid_form": {
+        "free_COOH": 10343,
+        "carboxylate_COO-": 1681
+      },
+      "nuc_subclass": {
+        "amine": 10807,
+        "alkyl_aryl_or_parent_hydrazine": 483,
+        "acyl_hydrazide": 477,
+        "ammonia_NH3": 120,
+        "carbazate": 84,
+        "amide_or_carbamate": 38,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5925,
+        "other(heavy=C,H=0,q=0)": 3969,
+        "H2O": 993,
+        "other(heavy=P,H=0,q=0)": 816,
+        "other(heavy=P,H=0,q=-1)": 271,
+        "OH-": 50
+      },
+      "molecularity": {
+        "intermolecular": 11910,
+        "intramolecular": 114
+      },
+      "clean_tags": {
+        "unchanged": 12017,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 11505,
+        "forms_activated_int": 10888,
+        "direct_attack_free_acid": 617,
+        "preserved_all": 617,
+        "preserved_partial": 44,
+        "consumed_all": 10844,
+        "direct_and_preserved_all": 617,
+        "alt_branch_activated_in_block": 7267
+      },
+      "no_known_activator": {
+        "count": 275,
+        "direct_attack_free_acid": 275,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10844,
+        "yes|act_int=0|direct=1|pres=preserved_all": 617,
+        "no_activator|act_int=0|direct=1|pres=n/a": 275,
+        "additive_only|act_int=0|direct=1|pres=n/a": 110,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    },
+    "by_unique_chain": {
+      "count": 11871,
+      "activator_status": {
+        "yes": 11356,
+        "no_activator": 273,
+        "no_known_but_extra_frag": 121,
+        "additive_only": 121
+      },
+      "activator_cats": {
+        "uronium_aminium": 6813,
+        "carbodiimide": 2557,
+        "phosphonium_phosphoric": 1152,
+        "CDI": 755,
+        "acyl_sulfonyl_anhydride": 92,
+        "triazine": 17,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 780,
+        "HOBt": 553,
+        "HOAt": 74,
+        "PFP": 11,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10832,
+        "false": 1039
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6617,
+        "O_acylisourea_carbodiimide": 2332,
+        "phosphoryl_phosphonium_activated": 1075,
+        "none": 1031,
+        "acyl_imidazole_CDI": 723,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1031,
+        "false": 10840
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10703,
+        "preserved_all": 609,
+        "preserved_partial": 44,
+        "n/a": 515
+      },
+      "acid_form": {
+        "free_COOH": 10205,
+        "carboxylate_COO-": 1666
+      },
+      "nuc_subclass": {
+        "amine": 10669,
+        "alkyl_aryl_or_parent_hydrazine": 476,
+        "acyl_hydrazide": 471,
+        "ammonia_NH3": 120,
+        "carbazate": 84,
+        "amide_or_carbamate": 36,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5835,
+        "other(heavy=C,H=0,q=0)": 3928,
+        "H2O": 981,
+        "other(heavy=P,H=0,q=0)": 809,
+        "other(heavy=P,H=0,q=-1)": 268,
+        "OH-": 50
+      },
+      "molecularity": {
+        "intermolecular": 11761,
+        "intramolecular": 110
+      },
+      "clean_tags": {
+        "unchanged": 11864,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 11356,
+        "forms_activated_int": 10747,
+        "direct_attack_free_acid": 609,
+        "preserved_all": 609,
+        "preserved_partial": 44,
+        "consumed_all": 10703,
+        "direct_and_preserved_all": 609,
+        "alt_branch_activated_in_block": 7162
+      },
+      "no_known_activator": {
+        "count": 273,
+        "direct_attack_free_acid": 273,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10703,
+        "yes|act_int=0|direct=1|pres=preserved_all": 609,
+        "no_activator|act_int=0|direct=1|pres=n/a": 273,
+        "additive_only|act_int=0|direct=1|pres=n/a": 108,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    }
+  },
+  "summary_all_train_active": {
+    "label": "train_active_carboxylic_amidation",
+    "blocks": 11900,
+    "unique_chains": 11749,
+    "duplicate_blocks": 151,
+    "total_rows": 134888,
+    "total_ge4_rows": 7218,
+    "exposed_rows_m2_active": 142106,
+    "train_active_blocks": 11900,
+    "monitor_blocks": 0,
+    "multi_root_blocks": 6439,
+    "multi_sink_blocks": 7320,
+    "chain_conflicts_act_vs_direct": 0,
+    "by_block": {
+      "count": 11900,
+      "activator_status": {
+        "yes": 11383,
+        "no_activator": 274,
+        "no_known_but_extra_frag": 121,
+        "additive_only": 122
+      },
+      "activator_cats": {
+        "uronium_aminium": 6828,
+        "carbodiimide": 2570,
+        "phosphonium_phosphoric": 1160,
+        "CDI": 745,
+        "acyl_sulfonyl_anhydride": 93,
+        "triazine": 17,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 784,
+        "HOBt": 555,
+        "HOAt": 73,
+        "PFP": 11,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10852,
+        "false": 1048
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6630,
+        "O_acylisourea_carbodiimide": 2341,
+        "phosphoryl_phosphonium_activated": 1083,
+        "none": 1040,
+        "acyl_imidazole_CDI": 713,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1040,
+        "false": 10860
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10723,
+        "preserved_all": 616,
+        "preserved_partial": 44,
+        "n/a": 517
+      },
+      "acid_form": {
+        "free_COOH": 10241,
+        "carboxylate_COO-": 1659
+      },
+      "nuc_subclass": {
+        "amine": 10694,
+        "alkyl_aryl_or_parent_hydrazine": 481,
+        "acyl_hydrazide": 476,
+        "ammonia_NH3": 113,
+        "carbazate": 84,
+        "amide_or_carbamate": 37,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5891,
+        "other(heavy=C,H=0,q=0)": 3884,
+        "H2O": 990,
+        "other(heavy=P,H=0,q=0)": 814,
+        "other(heavy=P,H=0,q=-1)": 271,
+        "OH-": 50
+      },
+      "molecularity": {
+        "intermolecular": 11788,
+        "intramolecular": 112
+      },
+      "clean_tags": {
+        "unchanged": 11893,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 11383,
+        "forms_activated_int": 10767,
+        "direct_attack_free_acid": 616,
+        "preserved_all": 616,
+        "preserved_partial": 44,
+        "consumed_all": 10723,
+        "direct_and_preserved_all": 616,
+        "alt_branch_activated_in_block": 7187
+      },
+      "no_known_activator": {
+        "count": 274,
+        "direct_attack_free_acid": 274,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10723,
+        "yes|act_int=0|direct=1|pres=preserved_all": 616,
+        "no_activator|act_int=0|direct=1|pres=n/a": 274,
+        "additive_only|act_int=0|direct=1|pres=n/a": 109,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    },
+    "by_unique_chain": {
+      "count": 11749,
+      "activator_status": {
+        "yes": 11235,
+        "no_activator": 272,
+        "no_known_but_extra_frag": 121,
+        "additive_only": 121
+      },
+      "activator_cats": {
+        "uronium_aminium": 6729,
+        "carbodiimide": 2540,
+        "phosphonium_phosphoric": 1150,
+        "CDI": 737,
+        "acyl_sulfonyl_anhydride": 92,
+        "triazine": 17,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 773,
+        "HOBt": 547,
+        "HOAt": 73,
+        "PFP": 11,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10712,
+        "false": 1037
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6533,
+        "O_acylisourea_carbodiimide": 2316,
+        "phosphoryl_phosphonium_activated": 1073,
+        "none": 1029,
+        "acyl_imidazole_CDI": 705,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1029,
+        "false": 10720
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10583,
+        "preserved_all": 608,
+        "preserved_partial": 44,
+        "n/a": 514
+      },
+      "acid_form": {
+        "free_COOH": 10105,
+        "carboxylate_COO-": 1644
+      },
+      "nuc_subclass": {
+        "amine": 10557,
+        "alkyl_aryl_or_parent_hydrazine": 475,
+        "acyl_hydrazide": 470,
+        "ammonia_NH3": 113,
+        "carbazate": 84,
+        "amide_or_carbamate": 35,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5802,
+        "other(heavy=C,H=0,q=0)": 3843,
+        "H2O": 979,
+        "other(heavy=P,H=0,q=0)": 807,
+        "other(heavy=P,H=0,q=-1)": 268,
+        "OH-": 50
+      },
+      "molecularity": {
+        "intermolecular": 11641,
+        "intramolecular": 108
+      },
+      "clean_tags": {
+        "unchanged": 11742,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 11235,
+        "forms_activated_int": 10627,
+        "direct_attack_free_acid": 608,
+        "preserved_all": 608,
+        "preserved_partial": 44,
+        "consumed_all": 10583,
+        "direct_and_preserved_all": 608,
+        "alt_branch_activated_in_block": 7083
+      },
+      "no_known_activator": {
+        "count": 272,
+        "direct_attack_free_acid": 272,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10583,
+        "yes|act_int=0|direct=1|pres=preserved_all": 608,
+        "no_activator|act_int=0|direct=1|pres=n/a": 272,
+        "additive_only|act_int=0|direct=1|pres=n/a": 108,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    }
+  },
+  "summary_hydrazine_flower_clean": {
+    "label": "all_flower_clean_hydrazine_subset",
+    "blocks": 1058,
+    "unique_chains": 1045,
+    "duplicate_blocks": 13,
+    "total_rows": 4341,
+    "total_ge4_rows": 13,
+    "exposed_rows_m2_active": 4342,
+    "train_active_blocks": 1055,
+    "monitor_blocks": 3,
+    "multi_root_blocks": 51,
+    "multi_sink_blocks": 55,
+    "chain_conflicts_act_vs_direct": 0,
+    "by_block": {
+      "count": 1058,
+      "activator_status": {
+        "yes": 632,
+        "no_activator": 275,
+        "additive_only": 110,
+        "no_known_but_extra_frag": 41
+      },
+      "activator_cats": {
+        "carbodiimide": 234,
+        "uronium_aminium": 181,
+        "acyl_sulfonyl_anhydride": 91,
+        "phosphonium_phosphoric": 76,
+        "CDI": 33,
+        "triazine": 17
+      },
+      "additives": {
+        "HOBt": 233,
+        "HOAt": 36,
+        "DMAP": 33,
+        "PFP": 3
+      },
+      "forms_activated_intermediate": {
+        "true": 15,
+        "false": 1043
+      },
+      "activated_intermediate_type": {
+        "none": 1043,
+        "O_acylisourea_carbodiimide": 9,
+        "phosphoryl_phosphonium_activated": 3,
+        "uronium_activated": 2,
+        "acyl_imidazole_CDI": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1043,
+        "false": 15
+      },
+      "reagent_preserved_in_sink": {
+        "preserved_all": 617,
+        "n/a": 426,
+        "consumed_all": 15
+      },
+      "acid_form": {
+        "free_COOH": 1058
+      },
+      "nuc_subclass": {
+        "alkyl_aryl_or_parent_hydrazine": 483,
+        "acyl_hydrazide": 477,
+        "carbazate": 84,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2
+      },
+      "leave_form": {
+        "H2O": 993,
+        "OH-": 50,
+        "other(heavy=C,H=0,q=-1)": 10,
+        "other(heavy=P,H=0,q=0)": 3,
+        "other(heavy=C,H=0,q=0)": 2
+      },
+      "molecularity": {
+        "intermolecular": 1054,
+        "intramolecular": 4
+      },
+      "clean_tags": {
+        "unchanged": 1051,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 632,
+        "forms_activated_int": 15,
+        "direct_attack_free_acid": 617,
+        "preserved_all": 617,
+        "preserved_partial": 0,
+        "consumed_all": 15,
+        "direct_and_preserved_all": 617,
+        "alt_branch_activated_in_block": 11
+      },
+      "no_known_activator": {
+        "count": 275,
+        "direct_attack_free_acid": 275,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=0|direct=1|pres=preserved_all": 617,
+        "no_activator|act_int=0|direct=1|pres=n/a": 275,
+        "additive_only|act_int=0|direct=1|pres=n/a": 110,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "yes|act_int=1|direct=0|pres=consumed_all": 15
+      }
+    },
+    "by_unique_chain": {
+      "count": 1045,
+      "activator_status": {
+        "yes": 623,
+        "no_activator": 273,
+        "additive_only": 108,
+        "no_known_but_extra_frag": 41
+      },
+      "activator_cats": {
+        "carbodiimide": 228,
+        "uronium_aminium": 179,
+        "acyl_sulfonyl_anhydride": 90,
+        "phosphonium_phosphoric": 76,
+        "CDI": 33,
+        "triazine": 17
+      },
+      "additives": {
+        "HOBt": 228,
+        "HOAt": 35,
+        "DMAP": 33,
+        "PFP": 3
+      },
+      "forms_activated_intermediate": {
+        "true": 14,
+        "false": 1031
+      },
+      "activated_intermediate_type": {
+        "none": 1031,
+        "O_acylisourea_carbodiimide": 8,
+        "phosphoryl_phosphonium_activated": 3,
+        "uronium_activated": 2,
+        "acyl_imidazole_CDI": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1031,
+        "false": 14
+      },
+      "reagent_preserved_in_sink": {
+        "preserved_all": 609,
+        "n/a": 422,
+        "consumed_all": 14
+      },
+      "acid_form": {
+        "free_COOH": 1045
+      },
+      "nuc_subclass": {
+        "alkyl_aryl_or_parent_hydrazine": 476,
+        "acyl_hydrazide": 471,
+        "carbazate": 84,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2
+      },
+      "leave_form": {
+        "H2O": 981,
+        "OH-": 50,
+        "other(heavy=C,H=0,q=-1)": 9,
+        "other(heavy=P,H=0,q=0)": 3,
+        "other(heavy=C,H=0,q=0)": 2
+      },
+      "molecularity": {
+        "intermolecular": 1042,
+        "intramolecular": 3
+      },
+      "clean_tags": {
+        "unchanged": 1038,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 623,
+        "forms_activated_int": 14,
+        "direct_attack_free_acid": 609,
+        "preserved_all": 609,
+        "preserved_partial": 0,
+        "consumed_all": 14,
+        "direct_and_preserved_all": 609,
+        "alt_branch_activated_in_block": 10
+      },
+      "no_known_activator": {
+        "count": 273,
+        "direct_attack_free_acid": 273,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=0|direct=1|pres=preserved_all": 609,
+        "no_activator|act_int=0|direct=1|pres=n/a": 273,
+        "additive_only|act_int=0|direct=1|pres=n/a": 108,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "yes|act_int=1|direct=0|pres=consumed_all": 14
+      }
+    }
+  },
+  "summary_hydrazine_train_active": {
+    "label": "train_active_hydrazine_subset",
+    "blocks": 1055,
+    "unique_chains": 1043,
+    "duplicate_blocks": 12,
+    "total_rows": 4329,
+    "total_ge4_rows": 13,
+    "exposed_rows_m2_active": 4342,
+    "train_active_blocks": 1055,
+    "monitor_blocks": 0,
+    "multi_root_blocks": 51,
+    "multi_sink_blocks": 55,
+    "chain_conflicts_act_vs_direct": 0,
+    "by_block": {
+      "count": 1055,
+      "activator_status": {
+        "yes": 631,
+        "no_activator": 274,
+        "additive_only": 109,
+        "no_known_but_extra_frag": 41
+      },
+      "activator_cats": {
+        "carbodiimide": 233,
+        "uronium_aminium": 181,
+        "acyl_sulfonyl_anhydride": 91,
+        "phosphonium_phosphoric": 76,
+        "CDI": 33,
+        "triazine": 17
+      },
+      "additives": {
+        "HOBt": 232,
+        "HOAt": 35,
+        "DMAP": 33,
+        "PFP": 3
+      },
+      "forms_activated_intermediate": {
+        "true": 15,
+        "false": 1040
+      },
+      "activated_intermediate_type": {
+        "none": 1040,
+        "O_acylisourea_carbodiimide": 9,
+        "phosphoryl_phosphonium_activated": 3,
+        "uronium_activated": 2,
+        "acyl_imidazole_CDI": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1040,
+        "false": 15
+      },
+      "reagent_preserved_in_sink": {
+        "preserved_all": 616,
+        "n/a": 424,
+        "consumed_all": 15
+      },
+      "acid_form": {
+        "free_COOH": 1055
+      },
+      "nuc_subclass": {
+        "alkyl_aryl_or_parent_hydrazine": 481,
+        "acyl_hydrazide": 476,
+        "carbazate": 84,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2
+      },
+      "leave_form": {
+        "H2O": 990,
+        "OH-": 50,
+        "other(heavy=C,H=0,q=-1)": 10,
+        "other(heavy=P,H=0,q=0)": 3,
+        "other(heavy=C,H=0,q=0)": 2
+      },
+      "molecularity": {
+        "intermolecular": 1051,
+        "intramolecular": 4
+      },
+      "clean_tags": {
+        "unchanged": 1048,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 631,
+        "forms_activated_int": 15,
+        "direct_attack_free_acid": 616,
+        "preserved_all": 616,
+        "preserved_partial": 0,
+        "consumed_all": 15,
+        "direct_and_preserved_all": 616,
+        "alt_branch_activated_in_block": 11
+      },
+      "no_known_activator": {
+        "count": 274,
+        "direct_attack_free_acid": 274,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=0|direct=1|pres=preserved_all": 616,
+        "no_activator|act_int=0|direct=1|pres=n/a": 274,
+        "additive_only|act_int=0|direct=1|pres=n/a": 109,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "yes|act_int=1|direct=0|pres=consumed_all": 15
+      }
+    },
+    "by_unique_chain": {
+      "count": 1043,
+      "activator_status": {
+        "yes": 622,
+        "no_activator": 272,
+        "additive_only": 108,
+        "no_known_but_extra_frag": 41
+      },
+      "activator_cats": {
+        "carbodiimide": 227,
+        "uronium_aminium": 179,
+        "acyl_sulfonyl_anhydride": 90,
+        "phosphonium_phosphoric": 76,
+        "CDI": 33,
+        "triazine": 17
+      },
+      "additives": {
+        "HOBt": 227,
+        "HOAt": 35,
+        "DMAP": 33,
+        "PFP": 3
+      },
+      "forms_activated_intermediate": {
+        "true": 14,
+        "false": 1029
+      },
+      "activated_intermediate_type": {
+        "none": 1029,
+        "O_acylisourea_carbodiimide": 8,
+        "phosphoryl_phosphonium_activated": 3,
+        "uronium_activated": 2,
+        "acyl_imidazole_CDI": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 1029,
+        "false": 14
+      },
+      "reagent_preserved_in_sink": {
+        "preserved_all": 608,
+        "n/a": 421,
+        "consumed_all": 14
+      },
+      "acid_form": {
+        "free_COOH": 1043
+      },
+      "nuc_subclass": {
+        "alkyl_aryl_or_parent_hydrazine": 475,
+        "acyl_hydrazide": 470,
+        "carbazate": 84,
+        "other_N_N": 12,
+        "sulfonyl_hydrazide": 2
+      },
+      "leave_form": {
+        "H2O": 979,
+        "OH-": 50,
+        "other(heavy=C,H=0,q=-1)": 9,
+        "other(heavy=P,H=0,q=0)": 3,
+        "other(heavy=C,H=0,q=0)": 2
+      },
+      "molecularity": {
+        "intermolecular": 1040,
+        "intramolecular": 3
+      },
+      "clean_tags": {
+        "unchanged": 1036,
+        "swap": 7
+      },
+      "with_stoich_activator": {
+        "count": 622,
+        "forms_activated_int": 14,
+        "direct_attack_free_acid": 608,
+        "preserved_all": 608,
+        "preserved_partial": 0,
+        "consumed_all": 14,
+        "direct_and_preserved_all": 608,
+        "alt_branch_activated_in_block": 10
+      },
+      "no_known_activator": {
+        "count": 272,
+        "direct_attack_free_acid": 272,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 18
+      },
+      "crosstab": {
+        "yes|act_int=0|direct=1|pres=preserved_all": 608,
+        "no_activator|act_int=0|direct=1|pres=n/a": 272,
+        "additive_only|act_int=0|direct=1|pres=n/a": 108,
+        "no_known_but_extra_frag|act_int=0|direct=1|pres=n/a": 41,
+        "yes|act_int=1|direct=0|pres=consumed_all": 14
+      }
+    }
+  },
+  "summary_non_hydrazine_flower_clean": {
+    "label": "all_flower_clean_non_hydrazine_subset",
+    "blocks": 10966,
+    "unique_chains": 10826,
+    "duplicate_blocks": 140,
+    "total_rows": 132150,
+    "total_ge4_rows": 7373,
+    "exposed_rows_m2_active": 137764,
+    "train_active_blocks": 10845,
+    "monitor_blocks": 121,
+    "multi_root_blocks": 6451,
+    "multi_sink_blocks": 7345,
+    "chain_conflicts_act_vs_direct": 0,
+    "by_block": {
+      "count": 10966,
+      "activator_status": {
+        "yes": 10873,
+        "no_known_but_extra_frag": 80,
+        "additive_only": 13
+      },
+      "activator_cats": {
+        "uronium_aminium": 6732,
+        "carbodiimide": 2353,
+        "phosphonium_phosphoric": 1086,
+        "CDI": 730,
+        "acyl_sulfonyl_anhydride": 2,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 758,
+        "HOBt": 328,
+        "HOAt": 39,
+        "PFP": 8,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10958,
+        "false": 8
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6713,
+        "O_acylisourea_carbodiimide": 2348,
+        "phosphoryl_phosphonium_activated": 1082,
+        "acyl_imidazole_CDI": 730,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 0,
+        "false": 10966
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10829,
+        "preserved_partial": 44,
+        "n/a": 93
+      },
+      "acid_form": {
+        "free_COOH": 9285,
+        "carboxylate_COO-": 1681
+      },
+      "nuc_subclass": {
+        "amine": 10807,
+        "ammonia_NH3": 120,
+        "amide_or_carbamate": 38,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5915,
+        "other(heavy=C,H=0,q=0)": 3967,
+        "other(heavy=P,H=0,q=0)": 813,
+        "other(heavy=P,H=0,q=-1)": 271
+      },
+      "molecularity": {
+        "intermolecular": 10856,
+        "intramolecular": 110
+      },
+      "clean_tags": {
+        "unchanged": 10966
+      },
+      "with_stoich_activator": {
+        "count": 10873,
+        "forms_activated_int": 10873,
+        "direct_attack_free_acid": 0,
+        "preserved_all": 0,
+        "preserved_partial": 44,
+        "consumed_all": 10829,
+        "direct_and_preserved_all": 0,
+        "alt_branch_activated_in_block": 7256
+      },
+      "no_known_activator": {
+        "count": 0,
+        "direct_attack_free_acid": 0,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 0
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10829,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    },
+    "by_unique_chain": {
+      "count": 10826,
+      "activator_status": {
+        "yes": 10733,
+        "no_known_but_extra_frag": 80,
+        "additive_only": 13
+      },
+      "activator_cats": {
+        "uronium_aminium": 6634,
+        "carbodiimide": 2329,
+        "phosphonium_phosphoric": 1076,
+        "CDI": 722,
+        "acyl_sulfonyl_anhydride": 2,
+        "boronic_acid_cat": 1
+      },
+      "additives": {
+        "DMAP": 747,
+        "HOBt": 325,
+        "HOAt": 39,
+        "PFP": 8,
+        "NHS": 7,
+        "Oxyma": 2
+      },
+      "forms_activated_intermediate": {
+        "true": 10818,
+        "false": 8
+      },
+      "activated_intermediate_type": {
+        "uronium_activated": 6615,
+        "O_acylisourea_carbodiimide": 2324,
+        "phosphoryl_phosphonium_activated": 1072,
+        "acyl_imidazole_CDI": 722,
+        "other_unrecognized_reagent_bound": 78,
+        "bonded_to_other_heavy_atom": 8,
+        "active_ester_HOBt": 3,
+        "active_ester_Oxyma": 2,
+        "active_ester_CCNC#[N+]CCCN(C)C_HOBt": 1,
+        "active_ester_CC[N+]#CNCCCN(C)C_HOBt": 1
+      },
+      "direct_attack_free_acid": {
+        "true": 0,
+        "false": 10826
+      },
+      "reagent_preserved_in_sink": {
+        "consumed_all": 10689,
+        "preserved_partial": 44,
+        "n/a": 93
+      },
+      "acid_form": {
+        "free_COOH": 9160,
+        "carboxylate_COO-": 1666
+      },
+      "nuc_subclass": {
+        "amine": 10669,
+        "ammonia_NH3": 120,
+        "amide_or_carbamate": 36,
+        "imine_or_heteroarom_N": 1
+      },
+      "leave_form": {
+        "other(heavy=C,H=0,q=-1)": 5826,
+        "other(heavy=C,H=0,q=0)": 3926,
+        "other(heavy=P,H=0,q=0)": 806,
+        "other(heavy=P,H=0,q=-1)": 268
+      },
+      "molecularity": {
+        "intermolecular": 10719,
+        "intramolecular": 107
+      },
+      "clean_tags": {
+        "unchanged": 10826
+      },
+      "with_stoich_activator": {
+        "count": 10733,
+        "forms_activated_int": 10733,
+        "direct_attack_free_acid": 0,
+        "preserved_all": 0,
+        "preserved_partial": 44,
+        "consumed_all": 10689,
+        "direct_and_preserved_all": 0,
+        "alt_branch_activated_in_block": 7152
+      },
+      "no_known_activator": {
+        "count": 0,
+        "direct_attack_free_acid": 0,
+        "forms_activated_int": 0,
+        "bonded_other_heavy": 0,
+        "with_acid_cat": 0
+      },
+      "crosstab": {
+        "yes|act_int=1|direct=0|pres=consumed_all": 10689,
+        "no_known_but_extra_frag|act_int=1|direct=0|pres=n/a": 72,
+        "yes|act_int=1|direct=0|pres=preserved_partial": 44,
+        "additive_only|act_int=1|direct=0|pres=n/a": 13,
+        "no_known_but_extra_frag|act_int=0|direct=0|pres=n/a": 8
+      }
+    }
+  },
+  "examples": {
+    "all_act_consumed": [
+      {
+        "shard": 0,
+        "block_idx": 27206,
+        "row_start": 143234,
+        "row_end": 143250,
+        "n_rows": 16,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 16,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": true,
+        "chain_key": "C1CNC1.CCN(CC)CC.CN(C)C=O.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.Cl.F[P-](F)(F)(F)(F)F.O=C(O)C1CN(C(c2ccccc2)c2ccccc2)C1.[Na+].[OH-]>>CCN(CC)CC.CN(C)C=O.CN(C)P(=O)(N(C)C)N(C)C.Cl.F[P-](F)(F)(F)(F)F.O.O=C(C1CN(C(c2ccccc2)c2ccccc2)C1)N1CCC1.On1nnc2ccccc21.[Na+]",
+        "root_smi": "C1CNC1.CCN(CC)CC.CN(C)C=O.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.Cl.F[P-](F)(F)(F)(F)F.O=C(O)C1CN(C(c2ccccc2)c2ccccc2)C1.[Na+].[OH-]",
+        "sink_smi": "CCN(CC)CC.CN(C)C=O.CN(C)P(=O)(N(C)C)N(C)C.Cl.F[P-](F)(F)(F)(F)F.O.O=C(C1CN(C(c2ccccc2)c2ccccc2)C1)N1CCC1.On1nnc2ccccc21.[Na+]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "phosphonium_phosphoric"
+        ],
+        "activator_details": [
+          "BOP/PyBOP/PyAOP"
+        ],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "phosphoryl_phosphonium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=P,H=0,q=0)",
+        "path_len": 8,
+        "t_attack": 5,
+        "step0_ops": "CLEAVE(O27-H93,owner=O27); FORM(O54-H93,owner=O54)",
+        "attack_ops": "CLEAVE(C25-O26,owner=O26); FORM(C25-N49,owner=N49)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 13811,
+        "row_start": 73475,
+        "row_end": 73491,
+        "n_rows": 16,
+        "n_ge4_rows": 2,
+        "exposed_rows_m2": 18,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "C1CNCCN1.CC(C)c1ccc2c(Nc3cc(C(=O)O)ccc3Sc3ccc(NC(=O)OC(C)(C)C)cc3)ncnc2n1.CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CS(C)=O.F[P-](F)(F)(F)(F)F>>CC(C)c1ccc2c(Nc3cc(C(=O)N4CCNCC4)ccc3Sc3ccc(NC(=O)OC(C)(C)C)cc3)ncnc2n1.CCOC(C)=O.CC[NH+](C(C)C)C(C)C.CN(C)C(=O)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.On1nnc2cccnc21",
+        "root_smi": "C1CNCCN1.CC(C)c1ccc2c(Nc3cc(C(=O)O)ccc3Sc3ccc(NC(=O)OC(C)(C)C)cc3)ncnc2n1.CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CS(C)=O.F[P-](F)(F)(F)(F)F",
+        "sink_smi": "CC(C)c1ccc2c(Nc3cc(C(=O)N4CCNCC4)ccc3Sc3ccc(NC(=O)OC(C)(C)C)cc3)ncnc2n1.CCOC(C)=O.CC[NH+](C(C)C)C(C)C.CN(C)C(=O)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.On1nnc2cccnc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "uronium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 8,
+        "t_attack": 5,
+        "step0_ops": "CLEAVE(O16-H93,owner=O16); FORM(N58-H93,owner=N58)",
+        "attack_ops": "CLEAVE(C14-O15,owner=O15); CLEAVE(N40-C41,owner=N40); FORM(C14-N72,owner=N72); FORM(O16-C41,owner=O16)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 21791,
+        "row_start": 114930,
+        "row_end": 114946,
+        "n_rows": 16,
+        "n_ge4_rows": 3,
+        "exposed_rows_m2": 19,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CCN(C(C)C)C(C)C.CN(C)C(On1nnc2ccc[nH+]c21)=[N+](C)C.CN(C)C=O.Cc1ccc(F)c(NC(=O)Nc2ccc(Oc3ccnc(-c4cc(C(=O)[O-])c[nH]4)c3)cc2)c1.Cl.F[P-](F)(F)(F)(F)F.O.OC1CCNC1>>CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.CN(C)C=O.Cc1ccc(F)c(NC(=O)Nc2ccc(Oc3ccnc(-c4cc(C(=O)N5CCC(O)C5)c[nH]4)c3)cc2)c1.Cl.F[P-](F)(F)(F)(F)F.O.On1nnc2ccc[nH+]c21",
+        "root_smi": "CCN(C(C)C)C(C)C.CN(C)C(On1nnc2ccc[nH+]c21)=[N+](C)C.CN(C)C=O.Cc1ccc(F)c(NC(=O)Nc2ccc(Oc3ccnc(-c4cc(C(=O)[O-])c[nH]4)c3)cc2)c1.Cl.F[P-](F)(F)(F)(F)F.O.OC1CCNC1",
+        "sink_smi": "CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.CN(C)C=O.Cc1ccc(F)c(NC(=O)Nc2ccc(Oc3ccnc(-c4cc(C(=O)N5CCC(O)C5)c[nH]4)c3)cc2)c1.Cl.F[P-](F)(F)(F)(F)F.O.On1nnc2ccc[nH+]c21",
+        "acid_form": "carboxylate_COO-",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "uronium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 7,
+        "t_attack": 4,
+        "step0_ops": "CLEAVE(N14-C3,owner=N14); FORM(C3-O54,owner=O54)",
+        "attack_ops": "CLEAVE(N2-C3,owner=N2); CLEAVE(C52-O53,owner=O53); FORM(C3-O54,owner=O54); FORM(C52-N68,owner=N68)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 20998,
+        "row_start": 110693,
+        "row_end": 110709,
+        "n_rows": 16,
+        "n_ge4_rows": 2,
+        "exposed_rows_m2": 18,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.NCc1ccc(-c2ccnc(C(F)(F)F)c2)cc1.O=C(O)c1ccc(-c2cnccn2)cc1>>CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.O=C(NCc1ccc(-c2ccnc(C(F)(F)F)c2)cc1)c1ccc(-c2cnccn2)cc1.On1nnc2ccc[nH+]c21",
+        "root_smi": "CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.NCc1ccc(-c2ccnc(C(F)(F)F)c2)cc1.O=C(O)c1ccc(-c2cnccn2)cc1",
+        "sink_smi": "CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.O=C(NCc1ccc(-c2ccnc(C(F)(F)F)c2)cc1)c1ccc(-c2cnccn2)cc1.On1nnc2ccc[nH+]c21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "uronium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 8,
+        "t_attack": 5,
+        "step0_ops": "CLEAVE(H122-O64,owner=O64); FORM(N12-H122,owner=N12)",
+        "attack_ops": "CLEAVE(C62-O63,owner=O63); FORM(N39-C62,owner=N39)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 28685,
+        "row_start": 149413,
+        "row_end": 149429,
+        "n_rows": 16,
+        "n_ge4_rows": 1,
+        "exposed_rows_m2": 17,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(=O)N(C)C.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2ccc[nH+]c21)=[N+](C)C.CNCCOC.F[P-](F)(F)(F)(F)F.O=C([O-])c1ccc(C2CCN(c3ccc4nnc(C(F)(F)F)n4n3)CC2)cc1>>CC(=O)N(C)C.CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.COCCN(C)C(=O)c1ccc(C2CCN(c3ccc4nnc(C(F)(F)F)n4n3)CC2)cc1.F[P-](F)(F)(F)(F)F.On1nnc2ccc[nH+]c21",
+        "root_smi": "CC(=O)N(C)C.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2ccc[nH+]c21)=[N+](C)C.CNCCOC.F[P-](F)(F)(F)(F)F.O=C([O-])c1ccc(C2CCN(c3ccc4nnc(C(F)(F)F)n4n3)CC2)cc1",
+        "sink_smi": "CC(=O)N(C)C.CCN(C(C)C)C(C)C.CN(C)C(=O)N(C)C.COCCN(C)C(=O)c1ccc(C2CCN(c3ccc4nnc(C(F)(F)F)n4n3)CC2)cc1.F[P-](F)(F)(F)(F)F.On1nnc2ccc[nH+]c21",
+        "acid_form": "carboxylate_COO-",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "uronium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 7,
+        "t_attack": 4,
+        "step0_ops": "CLEAVE(C18-N29,owner=N29); FORM(C18-O54,owner=O54)",
+        "attack_ops": "CLEAVE(C52-O53,owner=O53); FORM(N5-C52,owner=N5)"
+      }
+    ],
+    "all_act_preserved_direct": [
+      {
+        "shard": 1,
+        "block_idx": 1595,
+        "row_start": 8973,
+        "row_end": 8977,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(C)=O.CCN(CC)CC.CS(=O)(=O)Cl.Cc1cccc(C(=O)N(N)C(C)(C)C)c1.ClCCl.O=C(O)c1c[nH]nn1.O=C([O-])O.[Na+]>>CC(C)=O.CCN(CC)CC.CS(=O)(=O)Cl.Cc1cccc(C(=O)N(NC(=[OH+])c2c[nH]nn2)C(C)(C)C)c1.ClCCl.O=C([O-])O.[Na+].[OH-]",
+        "root_smi": "CC(C)=O.CCN(CC)CC.CS(=O)(=O)Cl.Cc1cccc(C(=O)N(N)C(C)(C)C)c1.ClCCl.O=C(O)c1c[nH]nn1.O=C([O-])O.[Na+]",
+        "sink_smi": "CC(C)=O.CCN(CC)CC.CS(=O)(=O)Cl.Cc1cccc(C(=O)N(NC(=[OH+])c2c[nH]nn2)C(C)(C)C)c1.ClCCl.O=C([O-])O.[Na+].[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "acyl_sulfonyl_anhydride"
+        ],
+        "activator_details": [
+          "sulfonyl_Cl"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C28-O29,owner=O29); FORM(N16-C28,owner=N16)",
+        "attack_ops": "CLEAVE(C28-O29,owner=O29); FORM(N16-C28,owner=N16)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 42535,
+        "row_start": 218338,
+        "row_end": 218342,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCN(CC)CC.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.NNC(=O)Cc1ccc(OCc2ccccc2)cc1.Nc1ncccc1C(=O)O.O>>CCN(CC)CC.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.Nc1ncccc1C(=O)NNC(=O)Cc1ccc(OCc2ccccc2)cc1.O.O",
+        "root_smi": "CCN(CC)CC.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.NNC(=O)Cc1ccc(OCc2ccccc2)cc1.Nc1ncccc1C(=O)O.O",
+        "sink_smi": "CCN(CC)CC.CN(C)[P+](On1nnc2ccccc21)(N(C)C)N(C)C.CS(C)=O.F[P-](F)(F)(F)(F)F.Nc1ncccc1C(=O)NNC(=O)Cc1ccc(OCc2ccccc2)cc1.O.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "phosphonium_phosphoric"
+        ],
+        "activator_details": [
+          "BOP/PyBOP/PyAOP"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C58-O59,owner=O59); FORM(N10-C58,owner=N10)",
+        "attack_ops": "CLEAVE(C58-O59,owner=O59); FORM(N10-C58,owner=N10)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 31091,
+        "row_start": 161698,
+        "row_end": 161702,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCN=C=NCCCN(C)C.Cl.ClCCl.NNC(N)=S.O=C(O)Cc1ccc(F)cc1.Oc1cccc2[nH]nnc12>>CCN=C=NCCCN(C)C.Cl.ClCCl.NC(=S)NNC(=O)Cc1ccc(F)cc1.O.Oc1cccc2[nH]nnc12",
+        "root_smi": "CCN=C=NCCCN(C)C.Cl.ClCCl.NNC(N)=S.O=C(O)Cc1ccc(F)cc1.Oc1cccc2[nH]nnc12",
+        "sink_smi": "CCN=C=NCCCN(C)C.Cl.ClCCl.NC(=S)NNC(=O)Cc1ccc(F)cc1.O.Oc1cccc2[nH]nnc12",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [
+          "Oc1cccc2[nH]nnc12"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C19-O20,owner=O20); FORM(C19-N24,owner=N24)",
+        "attack_ops": "CLEAVE(C19-O20,owner=O20); FORM(C19-N24,owner=N24)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 4713,
+        "row_start": 25801,
+        "row_end": 25805,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(=O)NN.CCN(CC)CC.COC(=O)c1ccc(C(=O)O)cc1.ClCCl.O.O=C(Cl)C(=O)Cl>>CCN(CC)CC.COC(=O)c1ccc(C(=O)NNC(C)=O)cc1.ClCCl.O.O.O=C(Cl)C(=O)Cl",
+        "root_smi": "CC(=O)NN.CCN(CC)CC.COC(=O)c1ccc(C(=O)O)cc1.ClCCl.O.O=C(Cl)C(=O)Cl",
+        "sink_smi": "CCN(CC)CC.COC(=O)c1ccc(C(=O)NNC(C)=O)cc1.ClCCl.O.O.O=C(Cl)C(=O)Cl",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "acyl_sulfonyl_anhydride"
+        ],
+        "activator_details": [
+          "oxalyl_Cl"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C20-O21,owner=O21); FORM(C20-N3,owner=N3)",
+        "attack_ops": "CLEAVE(C20-O21,owner=O21); FORM(C20-N3,owner=N3)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 14416,
+        "row_start": 77243,
+        "row_end": 77247,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C(=NC1CCCCC1)=NC1CCCCC1.CCN(CC)CC.CN(C)C=O.Cl.NN1CCCNC1=O.O=C(NC1CCCCC1)NC1CCCCC1.O=C(O)c1cc(=O)c(OCc2ccccc2)c[nH]1.On1nnc2ccccc21>>C(=NC1CCCCC1)=NC1CCCCC1.CCN(CC)CC.CN(C)C=O.Cl.O.O=C(NC1CCCCC1)NC1CCCCC1.O=C(NN1CCCNC1=O)c1cc(=O)c(OCc2ccccc2)c[nH]1.On1nnc2ccccc21",
+        "root_smi": "C(=NC1CCCCC1)=NC1CCCCC1.CCN(CC)CC.CN(C)C=O.Cl.NN1CCCNC1=O.O=C(NC1CCCCC1)NC1CCCCC1.O=C(O)c1cc(=O)c(OCc2ccccc2)c[nH]1.On1nnc2ccccc21",
+        "sink_smi": "C(=NC1CCCCC1)=NC1CCCCC1.CCN(CC)CC.CN(C)C=O.Cl.O.O=C(NC1CCCCC1)NC1CCCCC1.O=C(NN1CCCNC1=O)c1cc(=O)c(OCc2ccccc2)c[nH]1.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [
+          "O=C(NC1CCCCC1)NC1CCCCC1"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C62-O63,owner=O63); FORM(N40-C62,owner=N40)",
+        "attack_ops": "CLEAVE(C62-O63,owner=O63); FORM(N40-C62,owner=N40)"
+      }
+    ],
+    "all_no_act_direct": [
+      {
+        "shard": 0,
+        "block_idx": 35340,
+        "row_start": 184021,
+        "row_end": 184025,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)(C)OC(=O)N(N)CC1CC1.O=C(O)c1ccc(C2CC2)c(OCC2CC2)n1>>CC(C)(C)OC(=O)N(CC1CC1)NC(=O)c1ccc(C2CC2)c(OCC2CC2)n1.O",
+        "root_smi": "CC(C)(C)OC(=O)N(N)CC1CC1.O=C(O)c1ccc(C2CC2)c(OCC2CC2)n1",
+        "sink_smi": "CC(C)(C)OC(=O)N(CC1CC1)NC(=O)c1ccc(C2CC2)c(OCC2CC2)n1.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "carbazate",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C19-O20,owner=O20); FORM(N10-C19,owner=N10)",
+        "attack_ops": "CLEAVE(C19-O20,owner=O20); FORM(N10-C19,owner=N10)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 21214,
+        "row_start": 112095,
+        "row_end": 112099,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "Cc1ccc(C(=O)O)nc1-c1cccc(Cl)c1.NN1CCCCC1>>Cc1ccc(C(=O)NN2CCCCC2)nc1-c1cccc(Cl)c1.O",
+        "root_smi": "Cc1ccc(C(=O)O)nc1-c1cccc(Cl)c1.NN1CCCCC1",
+        "sink_smi": "Cc1ccc(C(=O)NN2CCCCC2)nc1-c1cccc(Cl)c1.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C8-O9,owner=O9); FORM(N19-C8,owner=N19)",
+        "attack_ops": "CLEAVE(C8-O9,owner=O9); FORM(N19-C8,owner=N19)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 22713,
+        "row_start": 119551,
+        "row_end": 119555,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C1CCOC1.N#Cc1ccc2c(cc(C(F)F)n2CC(=O)O)c1Cl.NN>>C1CCOC1.N#Cc1ccc2c(cc(C(F)F)n2CC(=O)NN)c1Cl.O",
+        "root_smi": "C1CCOC1.N#Cc1ccc2c(cc(C(F)F)n2CC(=O)O)c1Cl.NN",
+        "sink_smi": "C1CCOC1.N#Cc1ccc2c(cc(C(F)F)n2CC(=O)NN)c1Cl.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C17-O18,owner=O18); FORM(C17-N20,owner=N20)",
+        "attack_ops": "CLEAVE(C17-O18,owner=O18); FORM(C17-N20,owner=N20)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 42850,
+        "row_start": 219965,
+        "row_end": 219969,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "NNc1ccccc1.O=C(O)c1ccncc1Nc1ccc(I)cc1F>>O.O=C(NNc1ccccc1)c1ccncc1Nc1ccc(I)cc1F",
+        "root_smi": "NNc1ccccc1.O=C(O)c1ccncc1Nc1ccc(I)cc1F",
+        "sink_smi": "O.O=C(NNc1ccccc1)c1ccncc1Nc1ccc(I)cc1F",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N21,owner=N21)",
+        "attack_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N21,owner=N21)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 9046,
+        "row_start": 48599,
+        "row_end": 48603,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)(CC(=O)O)c1ccccc1.Nn1nc(-c2ccnc(Cl)c2)c2ccccc2c1=O>>CC(C)(CC(=O)Nn1nc(-c2ccnc(Cl)c2)c2ccccc2c1=O)c1ccccc1.O",
+        "root_smi": "CC(C)(CC(=O)O)c1ccccc1.Nn1nc(-c2ccnc(Cl)c2)c2ccccc2c1=O",
+        "sink_smi": "CC(C)(CC(=O)Nn1nc(-c2ccnc(Cl)c2)c2ccccc2c1=O)c1ccccc1.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N14,owner=N14)",
+        "attack_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N14,owner=N14)"
+      }
+    ],
+    "all_extra_unrec_frag": [
+      {
+        "shard": 0,
+        "block_idx": 12733,
+        "row_start": 68042,
+        "row_end": 68047,
+        "n_rows": 5,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 5,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "C(#[N+]C1CCCCC1)NC1CCCCC1.C=CCON=C(C(=O)[O-])c1csc(NC(c2ccccc2)(c2ccccc2)c2ccccc2)n1.CC(=O)OCC1=C(C(=O)O)N2C(=O)C(N)C2SC1.CCN(CC)CC.Cl.ClCCl.O>>C=CCON=C(C(=O)NC1C(=O)N2C(C(=O)O)=C(COC(C)=O)CSC12)c1csc(NC(c2ccccc2)(c2ccccc2)c2ccccc2)n1.CCN(CC)CC.Cl.ClCCl.O.[O-]C(NC1CCCCC1)=[NH+]C1CCCCC1",
+        "root_smi": "C(#[N+]C1CCCCC1)NC1CCCCC1.C=CCON=C(C(=O)[O-])c1csc(NC(c2ccccc2)(c2ccccc2)c2ccccc2)n1.CC(=O)OCC1=C(C(=O)O)N2C(=O)C(N)C2SC1.CCN(CC)CC.Cl.ClCCl.O",
+        "sink_smi": "C=CCON=C(C(=O)NC1C(=O)N2C(C(=O)O)=C(COC(C)=O)CSC12)c1csc(NC(c2ccccc2)(c2ccccc2)c2ccccc2)n1.CCN(CC)CC.Cl.ClCCl.O.[O-]C(NC1CCCCC1)=[NH+]C1CCCCC1",
+        "acid_form": "carboxylate_COO-",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [
+          "C(#[N+]C1CCCCC1)NC1CCCCC1"
+        ],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "other_unrecognized_reagent_bound",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 4,
+        "t_attack": 1,
+        "step0_ops": "CLEAVE(C55-N56,owner=N56); FORM(O14-C55,owner=O14)",
+        "attack_ops": "CLEAVE(C12-O13,owner=O13); FORM(C12-N49,owner=N49)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 25102,
+        "row_start": 132576,
+        "row_end": 132586,
+        "n_rows": 10,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 10,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(C)(C)n1nccc1Nc1cccc(CC2(c3n[nH]c(=O)o3)CCNCC2)n1.CC[N+]#CNCCCN(C)C.Cl.Cl.Cl.O=C([O-])c1cccc(Cl)c1F.c1ccncc1>>CC(C)(C)n1nccc1Nc1cccc(CC2(c3n[nH]c(=O)o3)CCN(C(=O)c3cccc(Cl)c3F)CC2)n1.CC[NH+]=C([O-])NCCCN(C)C.Cl.Cl.Cl.c1ccncc1",
+        "root_smi": "CC(C)(C)n1nccc1Nc1cccc(CC2(c3n[nH]c(=O)o3)CCNCC2)n1.CC[N+]#CNCCCN(C)C.Cl.Cl.Cl.O=C([O-])c1cccc(Cl)c1F.c1ccncc1",
+        "sink_smi": "CC(C)(C)n1nccc1Nc1cccc(CC2(c3n[nH]c(=O)o3)CCN(C(=O)c3cccc(Cl)c3F)CC2)n1.CC[NH+]=C([O-])NCCCN(C)C.Cl.Cl.Cl.c1ccncc1",
+        "acid_form": "carboxylate_COO-",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [
+          "CC[N+]#CNCCCN(C)C"
+        ],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "other_unrecognized_reagent_bound",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 4,
+        "t_attack": 1,
+        "step0_ops": "CLEAVE(C37-N38,owner=N38); FORM(C37-O48,owner=O48)",
+        "attack_ops": "CLEAVE(C46-O47,owner=O47); FORM(N18-C46,owner=N18)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 6535,
+        "row_start": 35786,
+        "row_end": 35790,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC#N.CC(=O)N1C(=O)N(C(C)=O)C2C1N(C(C)=O)C(=O)N2C(C)=O.CC(=O)O.CCO.NNc1ccc(OCC(=O)O)cc1>>CC#N.CC(=O)N1C(=O)N(C(C)=O)C2C1N(C(C)=O)C(=O)N2C(C)=O.CC(=[OH+])NNc1ccc(OCC(=O)O)cc1.CCO.[OH-]",
+        "root_smi": "CC#N.CC(=O)N1C(=O)N(C(C)=O)C2C1N(C(C)=O)C(=O)N2C(C)=O.CC(=O)O.CCO.NNc1ccc(OCC(=O)O)cc1",
+        "sink_smi": "CC#N.CC(=O)N1C(=O)N(C(C)=O)C2C1N(C(C)=O)C(=O)N2C(C)=O.CC(=[OH+])NNc1ccc(OCC(=O)O)cc1.CCO.[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CC(=O)N1C(=O)N(C(C)=O)C2C1N(C(C)=O)C(=O)N2C(C)=O"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C1-O2,owner=O2); FORM(C1-N39,owner=N39)",
+        "attack_ops": "CLEAVE(C1-O2,owner=O2); FORM(C1-N39,owner=N39)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 18231,
+        "row_start": 96279,
+        "row_end": 96283,
+        "n_rows": 4,
+        "n_ge4_rows": 1,
+        "exposed_rows_m2": 5,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1cccc(O)c1>>CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=[OH+])NNC(=O)c2cccc(O)c2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "root_smi": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1cccc(O)c1",
+        "sink_smi": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=[OH+])NNC(=O)c2cccc(O)c2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N52,owner=N52)",
+        "attack_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N52,owner=N52)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 1722,
+        "row_start": 9673,
+        "row_end": 9678,
+        "n_rows": 5,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 5,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(C(=O)[O-])n1cc(Cl)c(-c2cc(Cl)ccc2C#N)cc1=O.CC(C)[N+]#CNC(C)C.CC(Cl)Cl.Nc1ccc(C(=O)O)c(F)c1>>CC(C(=O)Nc1ccc(C(=O)O)c(F)c1)n1cc(Cl)c(-c2cc(Cl)ccc2C#N)cc1=O.CC(C)NC([O-])=[NH+]C(C)C.CC(Cl)Cl",
+        "root_smi": "CC(C(=O)[O-])n1cc(Cl)c(-c2cc(Cl)ccc2C#N)cc1=O.CC(C)[N+]#CNC(C)C.CC(Cl)Cl.Nc1ccc(C(=O)O)c(F)c1",
+        "sink_smi": "CC(C(=O)Nc1ccc(C(=O)O)c(F)c1)n1cc(Cl)c(-c2cc(Cl)ccc2C#N)cc1=O.CC(C)NC([O-])=[NH+]C(C)C.CC(Cl)Cl",
+        "acid_form": "carboxylate_COO-",
+        "intermolecular": true,
+        "is_hydrazine": false,
+        "nuc_subclass": "amine",
+        "att_role": "N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CC(C)[N+]#CNC(C)C",
+          "CC(Cl)Cl"
+        ],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "other_unrecognized_reagent_bound",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 4,
+        "t_attack": 1,
+        "step0_ops": "CLEAVE(C3-N4,owner=N4); FORM(O18-C3,owner=O18)",
+        "attack_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N32,owner=N32)"
+      }
+    ],
+    "hyd_act_consumed": [
+      {
+        "shard": 0,
+        "block_idx": 24002,
+        "row_start": 126881,
+        "row_end": 126889,
+        "n_rows": 8,
+        "n_ge4_rows": 1,
+        "exposed_rows_m2": 9,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CN(C)C=O.O=C(O)c1cncc(Br)c1.O=C(n1ccnc1)n1ccnc1.c1ccc(C2=NNCC2)cc1>>CN(C)C=O.O=C(c1cncc(Br)c1)N1CCC(c2ccccc2)=N1.O=C=O.c1c[nH]cn1.c1c[nH]cn1",
+        "root_smi": "CN(C)C=O.O=C(O)c1cncc(Br)c1.O=C(n1ccnc1)n1ccnc1.c1ccc(C2=NNCC2)cc1",
+        "sink_smi": "CN(C)C=O.O=C(c1cncc(Br)c1)N1CCC(c2ccccc2)=N1.O=C=O.c1c[nH]cn1.c1c[nH]cn1",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "other_N_N",
+        "att_role": "substituted_N(alkyl_aryl)",
+        "activator_status": "yes",
+        "activator_cats": [
+          "CDI"
+        ],
+        "activator_details": [
+          "CDI/CDT"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "acyl_imidazole_CDI",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 8,
+        "t_attack": 5,
+        "step0_ops": "CLEAVE(H41-O9,owner=O9); FORM(N15-H41,owner=N15)",
+        "attack_ops": "CLEAVE(C7-O8,owner=O8); FORM(N26-C7,owner=N26)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 7834,
+        "row_start": 42333,
+        "row_end": 42349,
+        "n_rows": 16,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 16,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(C)Nc1cc(Nc2ccc3ncsc3c2)ncc1C(=O)O.CCN(C(C)C)C(C)C.CCOC(=O)C(N)=NN.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F>>CCN(C(C)C)C(C)C.CCOC(=O)C(N)=N[NH2+]C(=O)c1cnc(Nc2ccc3ncsc3c2)cc1NC(C)C.CN(C)C([O-])=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.[O-]n1nnc2ccc[nH+]c21",
+        "root_smi": "CC(C)Nc1cc(Nc2ccc3ncsc3c2)ncc1C(=O)O.CCN(C(C)C)C(C)C.CCOC(=O)C(N)=NN.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F",
+        "sink_smi": "CCN(C(C)C)C(C)C.CCOC(=O)C(N)=N[NH2+]C(=O)c1cnc(Nc2ccc3ncsc3c2)cc1NC(C)C.CN(C)C([O-])=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.[O-]n1nnc2ccc[nH+]c21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "other_N_N",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "uronium_activated",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 7,
+        "t_attack": 5,
+        "step0_ops": "CLEAVE(H125-O58,owner=O58); FORM(N12-H125,owner=N12)",
+        "attack_ops": "CLEAVE(C56-O57,owner=O57); FORM(N37-C56,owner=N37)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 37860,
+        "row_start": 195700,
+        "row_end": 195710,
+        "n_rows": 10,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 10,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CCN=C=NCCCN(C)C.ClCCl.O=C(O)c1ccc(-c2ccccn2)s1.Oc1ccccc1C1CC(c2cccnc2)=NN1>>CCN=C([O-])NCCCN(C)C.ClCCl.O=C(c1ccc(-c2ccccn2)s1)[NH+]1N=C(c2cccnc2)CC1c1ccccc1O",
+        "root_smi": "CCN=C=NCCCN(C)C.ClCCl.O=C(O)c1ccc(-c2ccccn2)s1.Oc1ccccc1C1CC(c2cccnc2)=NN1",
+        "sink_smi": "CCN=C([O-])NCCCN(C)C.ClCCl.O=C(c1ccc(-c2ccccn2)s1)[NH+]1N=C(c2cccnc2)CC1c1ccccc1O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "other_N_N",
+        "att_role": "substituted_N(alkyl_aryl)",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "O_acylisourea_carbodiimide",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 4,
+        "t_attack": 2,
+        "step0_ops": "CLEAVE(O24-H70,owner=O24); FORM(N5-H70,owner=N5)",
+        "attack_ops": "CLEAVE(C22-O23,owner=O23); FORM(C22-N33,owner=N33)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 37378,
+        "row_start": 192529,
+        "row_end": 192537,
+        "n_rows": 8,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 8,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": true,
+        "chain_key": "C(=NC1CCCCC1)=NC1CCCCC1.CN(C)C=O.O=C(O)CCCCCNN1C(=O)C=CC1=O.O=[N+]([O-])c1cc(S(=O)(=O)[O-])ccc1O.[Na+]>>CN(C)C=O.O=C1CCCCCN1N1C(=O)C=CC1=O.O=[N+]([O-])c1cc(S(=O)(=O)[O-])ccc1O.[Na+].[O-]C(NC1CCCCC1)=[NH+]C1CCCCC1",
+        "root_smi": "C(=NC1CCCCC1)=NC1CCCCC1.CN(C)C=O.O=C(O)CCCCCNN1C(=O)C=CC1=O.O=[N+]([O-])c1cc(S(=O)(=O)[O-])ccc1O.[Na+]",
+        "sink_smi": "CN(C)C=O.O=C1CCCCCN1N1C(=O)C=CC1=O.O=[N+]([O-])c1cc(S(=O)(=O)[O-])ccc1O.[Na+].[O-]C(NC1CCCCC1)=[NH+]C1CCCCC1",
+        "acid_form": "free_COOH",
+        "intermolecular": false,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "substituted_N(alkyl_aryl)",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "O=[N+]([O-])c1cc(S(=O)(=O)[O-])ccc1O"
+        ],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "O_acylisourea_carbodiimide",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=-1)",
+        "path_len": 5,
+        "t_attack": 2,
+        "step0_ops": "CLEAVE(O11-H63,owner=O11); FORM(N18-H63,owner=N18)",
+        "attack_ops": "CLEAVE(C10-O12,owner=O12); FORM(C10-N4,owner=N4)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 8971,
+        "row_start": 48180,
+        "row_end": 48197,
+        "n_rows": 17,
+        "n_ge4_rows": 3,
+        "exposed_rows_m2": 20,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": true,
+        "chain_key": "C(=NC1CCCCC1)=NC1CCCCC1.CCCCCCCCCCCCCCOc1ccccc1NC(=O)c1cc(Sc2nnnn2-c2cccc(C(=O)O)c2)c2ccccc2c1O.CN(C)C=O.Nc1ccc(NNC=O)cc1>>CCCCCCCCCCCCCCOc1ccccc1NC(=O)c1cc(Sc2nnnn2-c2cccc(C(=O)N(C=O)Nc3ccc(N)cc3)c2)c2ccccc2c1O.CN(C)C=O.O=C(NC1CCCCC1)NC1CCCCC1",
+        "root_smi": "C(=NC1CCCCC1)=NC1CCCCC1.CCCCCCCCCCCCCCOc1ccccc1NC(=O)c1cc(Sc2nnnn2-c2cccc(C(=O)O)c2)c2ccccc2c1O.CN(C)C=O.Nc1ccc(NNC=O)cc1",
+        "sink_smi": "CCCCCCCCCCCCCCOc1ccccc1NC(=O)c1cc(Sc2nnnn2-c2cccc(C(=O)N(C=O)Nc3ccc(N)cc3)c2)c2ccccc2c1O.CN(C)C=O.O=C(NC1CCCCC1)NC1CCCCC1",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "substituted_N(acyl_CO)",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": true,
+        "activated_intermediate_type": "O_acylisourea_carbodiimide",
+        "direct_attack_free_acid": false,
+        "alt_branch_activated_in_block": true,
+        "reagent_preserved_in_sink": "consumed_all",
+        "leave_form": "other(heavy=C,H=0,q=0)",
+        "path_len": 5,
+        "t_attack": 2,
+        "step0_ops": "CLEAVE(H152-O68,owner=O68); FORM(H152-N2,owner=N2)",
+        "attack_ops": "CLEAVE(C67-O69,owner=O69); FORM(N17-C67,owner=N17)"
+      }
+    ],
+    "hyd_act_preserved_direct": [
+      {
+        "shard": 0,
+        "block_idx": 34656,
+        "row_start": 180566,
+        "row_end": 180570,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C1CCOC1.CN(C)C=O.Cc1ccc(-c2ccccc2C(=O)O)cc1.NN.O.O.O=C(Cl)C(=O)Cl>>C1CCOC1.CN(C)C=O.Cc1ccc(-c2ccccc2C(=O)NN)cc1.O.O.O.O=C(Cl)C(=O)Cl",
+        "root_smi": "C1CCOC1.CN(C)C=O.Cc1ccc(-c2ccccc2C(=O)O)cc1.NN.O.O.O=C(Cl)C(=O)Cl",
+        "sink_smi": "C1CCOC1.CN(C)C=O.Cc1ccc(-c2ccccc2C(=O)NN)cc1.O.O.O.O=C(Cl)C(=O)Cl",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "acyl_sulfonyl_anhydride"
+        ],
+        "activator_details": [
+          "oxalyl_Cl"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C14-O15,owner=O15); FORM(C14-N23,owner=N23)",
+        "attack_ops": "CLEAVE(C14-O15,owner=O15); FORM(C14-N23,owner=N23)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 3723,
+        "row_start": 20763,
+        "row_end": 20767,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.NNC=O.O.O=C(O)c1ccc(Cc2cc(C3OC(COCc4ccccc4)C(OCc4ccccc4)C(OCc4ccccc4)C3OCc3ccccc3)ccc2Cl)nn1.On1nnc2ccccc21>>CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.O.O.O=CNNC(=O)c1ccc(Cc2cc(C3OC(COCc4ccccc4)C(OCc4ccccc4)C(OCc4ccccc4)C3OCc3ccccc3)ccc2Cl)nn1.On1nnc2ccccc21",
+        "root_smi": "CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.NNC=O.O.O=C(O)c1ccc(Cc2cc(C3OC(COCc4ccccc4)C(OCc4ccccc4)C(OCc4ccccc4)C3OCc3ccccc3)ccc2Cl)nn1.On1nnc2ccccc21",
+        "sink_smi": "CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.O.O.O=CNNC(=O)c1ccc(Cc2cc(C3OC(COCc4ccccc4)C(OCc4ccccc4)C(OCc4ccccc4)C3OCc3ccccc3)ccc2Cl)nn1.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C74-O75,owner=O75); FORM(N21-C74,owner=N21)",
+        "attack_ops": "CLEAVE(C74-O75,owner=O75); FORM(N21-C74,owner=N21)"
+      },
+      {
+        "shard": 1,
+        "block_idx": 11131,
+        "row_start": 59507,
+        "row_end": 59511,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C1CCOC1.CCN(CC)CC.CCN=C=NCCCN(C)C.CCOC(C)=O.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccc(O)c(Cl)c1.On1nnc2ccccc21>>C1CCOC1.CCN(CC)CC.CCN=C=NCCCN(C)C.CCOC(C)=O.Cc1c(NC(C(=O)NNC(=O)c2ccc(O)c(Cl)c2)C(C)O)ccc(C#N)c1Cl.O.On1nnc2ccccc21",
+        "root_smi": "C1CCOC1.CCN(CC)CC.CCN=C=NCCCN(C)C.CCOC(C)=O.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccc(O)c(Cl)c1.On1nnc2ccccc21",
+        "sink_smi": "C1CCOC1.CCN(CC)CC.CCN=C=NCCCN(C)C.CCOC(C)=O.Cc1c(NC(C(=O)NNC(=O)c2ccc(O)c(Cl)c2)C(C)O)ccc(C#N)c1Cl.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C41-O42,owner=O42); FORM(N25-C41,owner=N25)",
+        "attack_ops": "CLEAVE(C41-O42,owner=O42); FORM(N25-C41,owner=N25)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 24168,
+        "row_start": 126378,
+        "row_end": 126382,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C1CCOC1.CCN(C(C)C)C(C)C.NNc1ccccc1.Nc1cc(Br)ccc1C(=O)O.O=C(n1ccnc1)n1ccnc1>>C1CCOC1.CCN(C(C)C)C(C)C.Nc1cc(Br)ccc1C(=O)NNc1ccccc1.O.O=C(n1ccnc1)n1ccnc1",
+        "root_smi": "C1CCOC1.CCN(C(C)C)C(C)C.NNc1ccccc1.Nc1cc(Br)ccc1C(=O)O.O=C(n1ccnc1)n1ccnc1",
+        "sink_smi": "C1CCOC1.CCN(C(C)C)C(C)C.Nc1cc(Br)ccc1C(=O)NNc1ccccc1.O.O=C(n1ccnc1)n1ccnc1",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "CDI"
+        ],
+        "activator_details": [
+          "CDI/CDT"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C30-O31,owner=O31); FORM(C30-N35,owner=N35)",
+        "attack_ops": "CLEAVE(C30-O31,owner=O31); FORM(C30-N35,owner=N35)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 30586,
+        "row_start": 159105,
+        "row_end": 159109,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)(C)OC(=O)N1C(C)(C)OCC1(C)C(=O)O.CCCCCCCCOc1ccc(C(=O)NN)cc1C(F)(F)F.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.ClCCl.ClCCl.F[P-](F)(F)(F)(F)F>>CCCCCCCCOc1ccc(C(=O)NNC(=O)C2(C)COC(C)(C)N2C(=O)OC(C)(C)C)cc1C(F)(F)F.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.ClCCl.ClCCl.F[P-](F)(F)(F)(F)F.O",
+        "root_smi": "CC(C)(C)OC(=O)N1C(C)(C)OCC1(C)C(=O)O.CCCCCCCCOc1ccc(C(=O)NN)cc1C(F)(F)F.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.ClCCl.ClCCl.F[P-](F)(F)(F)(F)F",
+        "sink_smi": "CCCCCCCCOc1ccc(C(=O)NNC(=O)C2(C)COC(C)(C)N2C(=O)OC(C)(C)C)cc1C(F)(F)F.CCN(C(C)C)C(C)C.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.ClCCl.ClCCl.F[P-](F)(F)(F)(F)F.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C7-O8,owner=O8); FORM(N27-C7,owner=N27)",
+        "attack_ops": "CLEAVE(C7-O8,owner=O8); FORM(N27-C7,owner=N27)"
+      }
+    ],
+    "hyd_act_any_direct": [
+      {
+        "shard": 0,
+        "block_idx": 11476,
+        "row_start": 61387,
+        "row_end": 61391,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)NNC(=O)c1cccc(F)c1.CCN(C(C)C)C(C)C.CCOC(C)=O.CCn1cc(C=CC(=O)O)c2ccccc21.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F>>CCN(C(C)C)C(C)C.CCOC(C)=O.CCn1cc(C=CC(=O)N(NC(=O)c2cccc(F)c2)C(C)C)c2ccccc21.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.O",
+        "root_smi": "CC(C)NNC(=O)c1cccc(F)c1.CCN(C(C)C)C(C)C.CCOC(C)=O.CCn1cc(C=CC(=O)O)c2ccccc21.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F",
+        "sink_smi": "CCN(C(C)C)C(C)C.CCOC(C)=O.CCn1cc(C=CC(=O)N(NC(=O)c2cccc(F)c2)C(C)C)c2ccccc21.CN(C)C(On1nnc2cccnc21)=[N+](C)C.CN(C)C=O.F[P-](F)(F)(F)(F)F.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "substituted_N(alkyl_aryl)",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C12-O13,owner=O13); FORM(C12-N49,owner=N49)",
+        "attack_ops": "CLEAVE(C12-O13,owner=O13); FORM(C12-N49,owner=N49)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 23007,
+        "row_start": 121852,
+        "row_end": 121856,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCN(CC)CC.CN(C)C=O.Cl.NNc1ccc(Cl)cc1.O.O=C(O)c1cnc2c(F)c(F)c(F)cc2c1O.O=C(n1ccnc1)n1ccnc1>>CCN(CC)CC.CN(C)C=O.Cl.O.O.O=C(NNc1ccc(Cl)cc1)c1cnc2c(F)c(F)c(F)cc2c1O.O=C(n1ccnc1)n1ccnc1",
+        "root_smi": "CCN(CC)CC.CN(C)C=O.Cl.NNc1ccc(Cl)cc1.O.O=C(O)c1cnc2c(F)c(F)c(F)cc2c1O.O=C(n1ccnc1)n1ccnc1",
+        "sink_smi": "CCN(CC)CC.CN(C)C=O.Cl.O.O.O=C(NNc1ccc(Cl)cc1)c1cnc2c(F)c(F)c(F)cc2c1O.O=C(n1ccnc1)n1ccnc1",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "CDI"
+        ],
+        "activator_details": [
+          "CDI/CDT"
+        ],
+        "additives": [],
+        "acid_cats": [
+          "Cl"
+        ],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C35-O36,owner=O36); FORM(N19-C35,owner=N19)",
+        "attack_ops": "CLEAVE(C35-O36,owner=O36); FORM(N19-C35,owner=N19)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 30723,
+        "row_start": 161066,
+        "row_end": 161070,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CN(C)C(On1nnc2cccnc21)=[N+](C)C.COc1cc(C(=O)O)ccc1Nc1ncc2c(n1)N(C1CCCCC1)CC(F)(F)C(=O)N2C.F[P-](F)(F)(F)(F)F.NN1CCCC1>>CN(C)C(On1nnc2cccnc21)=[N+](C)C.COc1cc(C(=O)NN2CCCC2)ccc1Nc1ncc2c(n1)N(C1CCCCC1)CC(F)(F)C(=O)N2C.F[P-](F)(F)(F)(F)F.O",
+        "root_smi": "CN(C)C(On1nnc2cccnc21)=[N+](C)C.COc1cc(C(=O)O)ccc1Nc1ncc2c(n1)N(C1CCCCC1)CC(F)(F)C(=O)N2C.F[P-](F)(F)(F)(F)F.NN1CCCC1",
+        "sink_smi": "CN(C)C(On1nnc2cccnc21)=[N+](C)C.COc1cc(C(=O)NN2CCCC2)ccc1Nc1ncc2c(n1)N(C1CCCCC1)CC(F)(F)C(=O)N2C.F[P-](F)(F)(F)(F)F.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "uronium_aminium"
+        ],
+        "activator_details": [
+          "HATU/HBTU/TBTU/etc"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C37-O38,owner=O38); FORM(C37-N59,owner=N59)",
+        "attack_ops": "CLEAVE(C37-O38,owner=O38); FORM(C37-N59,owner=N59)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 5114,
+        "row_start": 27741,
+        "row_end": 27745,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(=O)NN.CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.COC(C)(Cc1csc(Nc2ncc(Br)cc2Oc2ccccc2)n1)C(=O)O.ClCCl.On1nnc2ccccc21>>CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.COC(C)(Cc1csc(Nc2ncc(Br)cc2Oc2ccccc2)n1)C(=O)NNC(C)=O.ClCCl.O.On1nnc2ccccc21",
+        "root_smi": "CC(=O)NN.CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.COC(C)(Cc1csc(Nc2ncc(Br)cc2Oc2ccccc2)n1)C(=O)O.ClCCl.On1nnc2ccccc21",
+        "sink_smi": "CCN=C=NCCCN(C)C.CN(C)C=O.CN1CCOCC1.COC(C)(Cc1csc(Nc2ncc(Br)cc2Oc2ccccc2)n1)C(=O)NNC(C)=O.ClCCl.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "carbodiimide"
+        ],
+        "activator_details": [
+          "DCC/EDC/DIC"
+        ],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C22-O23,owner=O23); FORM(C22-N31,owner=N31)",
+        "attack_ops": "CLEAVE(C22-O23,owner=O23); FORM(C22-N31,owner=N31)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 20290,
+        "row_start": 108138,
+        "row_end": 108142,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "C=CCCOc1ccccc1CC(=O)O.CC(C)(C)OC(=O)NN.CCN(C(C)C)C(C)C.CN(C)C=O.ClCCl.O=C(Cl)C(=O)Cl>>C=CCCOc1ccccc1CC(=O)NNC(=O)OC(C)(C)C.CCN(C(C)C)C(C)C.CN(C)C=O.ClCCl.O.O=C(Cl)C(=O)Cl",
+        "root_smi": "C=CCCOc1ccccc1CC(=O)O.CC(C)(C)OC(=O)NN.CCN(C(C)C)C(C)C.CN(C)C=O.ClCCl.O=C(Cl)C(=O)Cl",
+        "sink_smi": "C=CCCOc1ccccc1CC(=O)NNC(=O)OC(C)(C)C.CCN(C(C)C)C(C)C.CN(C)C=O.ClCCl.O.O=C(Cl)C(=O)Cl",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "carbazate",
+        "att_role": "terminal_N",
+        "activator_status": "yes",
+        "activator_cats": [
+          "acyl_sulfonyl_anhydride"
+        ],
+        "activator_details": [
+          "oxalyl_Cl"
+        ],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "preserved_all",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N39,owner=N39)",
+        "attack_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N39,owner=N39)"
+      }
+    ],
+    "hyd_no_act_direct": [
+      {
+        "shard": 0,
+        "block_idx": 2678,
+        "row_start": 14970,
+        "row_end": 14974,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(NC(=O)Cc1cc(F)cc(F)c1)C(=O)O.CO.ClC(Cl)Cl.NN1C(=O)C(C2CCCCC2)c2ccccc2-c2ccccc21>>CC(NC(=O)Cc1cc(F)cc(F)c1)C(=O)NN1C(=O)C(C2CCCCC2)c2ccccc2-c2ccccc21.CO.ClC(Cl)Cl.O",
+        "root_smi": "CC(NC(=O)Cc1cc(F)cc(F)c1)C(=O)O.CO.ClC(Cl)Cl.NN1C(=O)C(C2CCCCC2)c2ccccc2-c2ccccc21",
+        "sink_smi": "CC(NC(=O)Cc1cc(F)cc(F)c1)C(=O)NN1C(=O)C(C2CCCCC2)c2ccccc2-c2ccccc21.CO.ClC(Cl)Cl.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(O10-C9,owner=O10); FORM(N18-C9,owner=N18)",
+        "attack_ops": "CLEAVE(O10-C9,owner=O10); FORM(N18-C9,owner=N18)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 5978,
+        "row_start": 32554,
+        "row_end": 32558,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCO.Cc1nc(Cl)ccc1C(=O)O.NN>>CCO.Cc1nc(Cl)ccc1C(=O)NN.O",
+        "root_smi": "CCO.Cc1nc(Cl)ccc1C(=O)O.NN",
+        "sink_smi": "CCO.Cc1nc(Cl)ccc1C(=O)NN.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C6-O7,owner=O7); FORM(N12-C6,owner=N12)",
+        "attack_ops": "CLEAVE(C6-O7,owner=O7); FORM(N12-C6,owner=N12)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 20740,
+        "row_start": 110231,
+        "row_end": 110235,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(NC(=O)OC(C)(C)C)C(=O)O.Cc1ccn(N)c1C(=O)Nc1ccccc1>>Cc1ccn(NC(=O)C(C)NC(=O)OC(C)(C)C)c1C(=O)Nc1ccccc1.O",
+        "root_smi": "CC(NC(=O)OC(C)(C)C)C(=O)O.Cc1ccn(N)c1C(=O)Nc1ccccc1",
+        "sink_smi": "Cc1ccn(NC(=O)C(C)NC(=O)OC(C)(C)C)c1C(=O)Nc1ccccc1.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C7-O8,owner=O8); FORM(N14-C7,owner=N14)",
+        "attack_ops": "CLEAVE(C7-O8,owner=O8); FORM(N14-C7,owner=N14)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 40548,
+        "row_start": 210338,
+        "row_end": 210342,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "NN1CCOCC1.O=C(O)c1ccncc1Nc1ccc(I)cc1F>>O.O=C(NN1CCOCC1)c1ccncc1Nc1ccc(I)cc1F",
+        "root_smi": "NN1CCOCC1.O=C(O)c1ccncc1Nc1ccc(I)cc1F",
+        "sink_smi": "O.O=C(NN1CCOCC1)c1ccncc1Nc1ccc(I)cc1F",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N20,owner=N20)",
+        "attack_ops": "CLEAVE(C16-O17,owner=O17); FORM(C16-N20,owner=N20)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 20152,
+        "row_start": 107408,
+        "row_end": 107412,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "Nn1nc(-c2ccccc2)c2c(c1=O)CCCC2.O=C(O)CC12CC3CC(CC(C3)C1)C2>>O.O=C(CC12CC3CC(CC(C3)C1)C2)Nn1nc(-c2ccccc2)c2c(c1=O)CCCC2",
+        "root_smi": "Nn1nc(-c2ccccc2)c2c(c1=O)CCCC2.O=C(O)CC12CC3CC(CC(C3)C1)C2",
+        "sink_smi": "O.O=C(CC12CC3CC(CC(C3)C1)C2)Nn1nc(-c2ccccc2)c2c(c1=O)CCCC2",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_activator",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C3-O4,owner=O4); FORM(N15-C3,owner=N15)",
+        "attack_ops": "CLEAVE(C3-O4,owner=O4); FORM(N15-C3,owner=N15)"
+      }
+    ],
+    "hyd_additive_only": [
+      {
+        "shard": 0,
+        "block_idx": 23287,
+        "row_start": 123328,
+        "row_end": 123332,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C=O.COc1cc(C=CC(=O)O)cnc1-n1cnc(C)c1.ClCCCl.NN1CCCN(c2ccccc2)C1=O.On1nnc2ccccc21>>CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C=O.COc1cc(C=CC(=O)NN2CCCN(c3ccccc3)C2=O)cnc1-n1cnc(C)c1.ClCCCl.O.On1nnc2ccccc21",
+        "root_smi": "CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C=O.COc1cc(C=CC(=O)O)cnc1-n1cnc(C)c1.ClCCCl.NN1CCCN(c2ccccc2)C1=O.On1nnc2ccccc21",
+        "sink_smi": "CCN(C(C)C)C(C)C.CCOC(C)=O.CN(C)C=O.COc1cc(C=CC(=O)NN2CCCN(c3ccccc3)C2=O)cnc1-n1cnc(C)c1.ClCCCl.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "additive_only",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [
+          "ClCCCl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C8-O9,owner=O9); FORM(N29-C8,owner=N29)",
+        "attack_ops": "CLEAVE(C8-O9,owner=O9); FORM(N29-C8,owner=N29)"
+      },
+      {
+        "shard": 0,
+        "block_idx": 29196,
+        "row_start": 153457,
+        "row_end": 153461,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(=O)OC(C)C.CC(C)(C)OC(=O)N1CCC(C(=O)NN)CC1.CCCCCCC.CCc1nn2c(C)cc(C)nc2c1Cc1ccc(C(=O)O)cc1.CN(C)C=O.Cc1cc(C)nc(C)c1.ClCCCl.O.On1nnc2ccccc21>>CC(=O)OC(C)C.CCCCCCC.CCc1nn2c(C)cc(C)nc2c1Cc1ccc(C(=O)NNC(=O)C2CCN(C(=O)OC(C)(C)C)CC2)cc1.CN(C)C=O.Cc1cc(C)nc(C)c1.ClCCCl.O.O.On1nnc2ccccc21",
+        "root_smi": "CC(=O)OC(C)C.CC(C)(C)OC(=O)N1CCC(C(=O)NN)CC1.CCCCCCC.CCc1nn2c(C)cc(C)nc2c1Cc1ccc(C(=O)O)cc1.CN(C)C=O.Cc1cc(C)nc(C)c1.ClCCCl.O.On1nnc2ccccc21",
+        "sink_smi": "CC(=O)OC(C)C.CCCCCCC.CCc1nn2c(C)cc(C)nc2c1Cc1ccc(C(=O)NNC(=O)C2CCN(C(=O)OC(C)(C)C)CC2)cc1.CN(C)C=O.Cc1cc(C)nc(C)c1.ClCCCl.O.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "additive_only",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CC(=O)OC(C)C",
+          "Cc1cc(C)nc(C)c1",
+          "ClCCCl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C29-O30,owner=O30); FORM(N10-C29,owner=N10)",
+        "attack_ops": "CLEAVE(C29-O30,owner=O30); FORM(N10-C29,owner=N10)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 13092,
+        "row_start": 69590,
+        "row_end": 69594,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(Nc1c(C(N)=O)cnn2cc(C(=O)O)cc12)C1(C)CC1.CN(C)C=O.ClCCCl.NN.O.On1nnc2ccccc21>>CC(Nc1c(C(N)=O)cnn2cc(C(=O)NN)cc12)C1(C)CC1.CN(C)C=O.ClCCCl.O.O.On1nnc2ccccc21",
+        "root_smi": "CC(Nc1c(C(N)=O)cnn2cc(C(=O)O)cc12)C1(C)CC1.CN(C)C=O.ClCCCl.NN.O.On1nnc2ccccc21",
+        "sink_smi": "CC(Nc1c(C(N)=O)cnn2cc(C(=O)NN)cc12)C1(C)CC1.CN(C)C=O.ClCCCl.O.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "additive_only",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [
+          "ClCCCl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C14-O15,owner=O15); FORM(C14-N27,owner=N27)",
+        "attack_ops": "CLEAVE(C14-O15,owner=O15); FORM(C14-N27,owner=N27)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 13200,
+        "row_start": 70115,
+        "row_end": 70119,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)(C)OC(=O)N1CCCC(C(=O)O)C1.CO.ClCCCl.ClCCl.NNc1ccc(F)cn1.O.On1nnc2ccccc21>>CC(C)(C)OC(=O)N1CCCC(C(=O)NNc2ccc(F)cn2)C1.CO.ClCCCl.ClCCl.O.O.On1nnc2ccccc21",
+        "root_smi": "CC(C)(C)OC(=O)N1CCCC(C(=O)O)C1.CO.ClCCCl.ClCCl.NNc1ccc(F)cn1.O.On1nnc2ccccc21",
+        "sink_smi": "CC(C)(C)OC(=O)N1CCCC(C(=O)NNc2ccc(F)cn2)C1.CO.ClCCCl.ClCCl.O.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "additive_only",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [
+          "ClCCCl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C7-O8,owner=O8); FORM(N27-C7,owner=N27)",
+        "attack_ops": "CLEAVE(C7-O8,owner=O8); FORM(N27-C7,owner=N27)"
+      },
+      {
+        "shard": 4,
+        "block_idx": 2225,
+        "row_start": 12242,
+        "row_end": 12246,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CCc1cc(C(=O)O)cc(C)n1.Cc1sc(C(=O)NN)c2c1C1C(C2)C1(C)C.ClCCCl.ClCCl.On1nnc2ccccc21>>CCc1cc(C(=O)NNC(=O)c2sc(C)c3c2CC2C3C2(C)C)cc(C)n1.ClCCCl.ClCCl.O.On1nnc2ccccc21",
+        "root_smi": "CCc1cc(C(=O)O)cc(C)n1.Cc1sc(C(=O)NN)c2c1C1C(C2)C1(C)C.ClCCCl.ClCCl.On1nnc2ccccc21",
+        "sink_smi": "CCc1cc(C(=O)NNC(=O)c2sc(C)c3c2CC2C3C2(C)C)cc(C)n1.ClCCCl.ClCCl.O.On1nnc2ccccc21",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "additive_only",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [
+          "HOBt"
+        ],
+        "acid_cats": [],
+        "unrec_frags": [
+          "ClCCCl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C5-O6,owner=O6); FORM(N26-C5,owner=N26)",
+        "attack_ops": "CLEAVE(C5-O6,owner=O6); FORM(N26-C5,owner=N26)"
+      }
+    ],
+    "hyd_unrec_extra": [
+      {
+        "shard": 1,
+        "block_idx": 21572,
+        "row_start": 113909,
+        "row_end": 113913,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=O)O.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccc(Cl)cc1>>CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=[OH+])NNC(=O)c1ccc(Cl)cc1.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "root_smi": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=O)O.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccc(Cl)cc1",
+        "sink_smi": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=[OH+])NNC(=O)c1ccc(Cl)cc1.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C27-O28,owner=O28); FORM(C27-N8,owner=N8)",
+        "attack_ops": "CLEAVE(C27-O28,owner=O28); FORM(C27-N8,owner=N8)"
+      },
+      {
+        "shard": 2,
+        "block_idx": 27158,
+        "row_start": 141232,
+        "row_end": 141236,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "CC(C)(C)OC(=O)NN.CC(C)=C(Cl)N(C)C.CCN(CC)CC.COCCCN1CCOc2ccc(COC3CN(S(=O)(=O)c4ccc(C)cc4)C(CC(=O)O)CC3c3ccc(COCC(C)COC)cc3)cc21.ClCCl>>CC(C)=C(Cl)N(C)C.CCN(CC)CC.COCCCN1CCOc2ccc(COC3CN(S(=O)(=O)c4ccc(C)cc4)C(CC(=O)NNC(=O)OC(C)(C)C)CC3c3ccc(COCC(C)COC)cc3)cc21.ClCCl.O",
+        "root_smi": "CC(C)(C)OC(=O)NN.CC(C)=C(Cl)N(C)C.CCN(CC)CC.COCCCN1CCOc2ccc(COC3CN(S(=O)(=O)c4ccc(C)cc4)C(CC(=O)O)CC3c3ccc(COCC(C)COC)cc3)cc21.ClCCl",
+        "sink_smi": "CC(C)=C(Cl)N(C)C.CCN(CC)CC.COCCCN1CCOc2ccc(COC3CN(S(=O)(=O)c4ccc(C)cc4)C(CC(=O)NNC(=O)OC(C)(C)C)CC3c3ccc(COCC(C)COC)cc3)cc21.ClCCl.O",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "carbazate",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CC(C)=C(Cl)N(C)C"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C55-O56,owner=O56); FORM(C55-N9,owner=N9)",
+        "attack_ops": "CLEAVE(C55-O56,owner=O56); FORM(C55-N9,owner=N9)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 6113,
+        "row_start": 32840,
+        "row_end": 32844,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": false,
+        "multi_sink": false,
+        "chain_key": "NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)cn1.O=C(Cc1ccc(C(F)(F)F)cc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)nn1.O=C(O)Cc1ccc(C(F)(F)F)nc1>>O.O=C(Cc1ccc(C(F)(F)F)cc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)nn1.O=C(Cc1ccc(C(F)(F)F)nc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)cn1",
+        "root_smi": "NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)cn1.O=C(Cc1ccc(C(F)(F)F)cc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)nn1.O=C(O)Cc1ccc(C(F)(F)F)nc1",
+        "sink_smi": "O.O=C(Cc1ccc(C(F)(F)F)cc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)nn1.O=C(Cc1ccc(C(F)(F)F)nc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)cn1",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "alkyl_aryl_or_parent_hydrazine",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "O=C(Cc1ccc(C(F)(F)F)cc1)NNc1cc(-c2ccc(Cl)cc2)c(-c2ccccc2Cl)nn1"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "H2O",
+        "path_len": 4,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C67-O68,owner=O68); FORM(N20-C67,owner=N20)",
+        "attack_ops": "CLEAVE(C67-O68,owner=O68); FORM(N20-C67,owner=N20)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 18231,
+        "row_start": 96279,
+        "row_end": 96283,
+        "n_rows": 4,
+        "n_ge4_rows": 1,
+        "exposed_rows_m2": 5,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1cccc(O)c1>>CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=[OH+])NNC(=O)c2cccc(O)c2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "root_smi": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=O)O)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1cccc(O)c1",
+        "sink_smi": "CCOC(C)=O.CO.Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.Cc1c(NC(C(=[OH+])NNC(=O)c2cccc(O)c2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "Cc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N52,owner=N52)",
+        "attack_ops": "CLEAVE(C11-O12,owner=O12); FORM(C11-N52,owner=N52)"
+      },
+      {
+        "shard": 3,
+        "block_idx": 32386,
+        "row_start": 168289,
+        "row_end": 168293,
+        "n_rows": 4,
+        "n_ge4_rows": 0,
+        "exposed_rows_m2": 4,
+        "in_train_active": true,
+        "clean_tag": "unchanged",
+        "multi_root": true,
+        "multi_sink": true,
+        "chain_key": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=O)O.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccccc1>>CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=[OH+])NNC(=O)c1ccccc1.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "root_smi": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=O)O.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.NNC(=O)c1ccccc1",
+        "sink_smi": "CC(O)C(Nc1ccc(C#N)c(Cl)c1Cl)C(=[OH+])NNC(=O)c1ccccc1.CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl.[OH-]",
+        "acid_form": "free_COOH",
+        "intermolecular": true,
+        "is_hydrazine": true,
+        "nuc_subclass": "acyl_hydrazide",
+        "att_role": "terminal_N",
+        "activator_status": "no_known_but_extra_frag",
+        "activator_cats": [],
+        "activator_details": [],
+        "additives": [],
+        "acid_cats": [],
+        "unrec_frags": [
+          "CCc1c(NC(C(=O)NNC(=O)c2ccccc2)C(C)O)ccc(C#N)c1Cl"
+        ],
+        "forms_activated_intermediate": false,
+        "activated_intermediate_type": "none",
+        "direct_attack_free_acid": true,
+        "alt_branch_activated_in_block": false,
+        "reagent_preserved_in_sink": "n/a",
+        "leave_form": "OH-",
+        "path_len": 3,
+        "t_attack": 0,
+        "step0_ops": "CLEAVE(C26-O27,owner=O27); FORM(C26-N3,owner=N3)",
+        "attack_ops": "CLEAVE(C26-O27,owner=O27); FORM(C26-N3,owner=N3)"
+      }
+    ]
+  },
+  "boundary_samples": [
+    {
+      "shard": 0,
+      "bi": 518,
+      "row_start": 2633,
+      "row_end": 2644,
+      "status": "boundary_carbonyl_altered"
+    },
+    {
+      "shard": 0,
+      "bi": 639,
+      "row_start": 3276,
+      "row_end": 3284,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 731,
+      "row_start": 3733,
+      "row_end": 3743,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 973,
+      "row_start": 5016,
+      "row_end": 5025,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1103,
+      "row_start": 5716,
+      "row_end": 5726,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1320,
+      "row_start": 6917,
+      "row_end": 6927,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1500,
+      "row_start": 8097,
+      "row_end": 8107,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1587,
+      "row_start": 8614,
+      "row_end": 8624,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1652,
+      "row_start": 8979,
+      "row_end": 8989,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1664,
+      "row_start": 9045,
+      "row_end": 9054,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 1984,
+      "row_start": 10858,
+      "row_end": 10867,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2258,
+      "row_start": 12423,
+      "row_end": 12433,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2373,
+      "row_start": 13101,
+      "row_end": 13148,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2386,
+      "row_start": 13197,
+      "row_end": 13206,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2390,
+      "row_start": 13251,
+      "row_end": 13261,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2411,
+      "row_start": 13372,
+      "row_end": 13410,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2588,
+      "row_start": 14410,
+      "row_end": 14431,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2650,
+      "row_start": 14777,
+      "row_end": 14787,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 2822,
+      "row_start": 15795,
+      "row_end": 15804,
+      "status": "boundary_tetrahedral_adduct"
+    },
+    {
+      "shard": 0,
+      "bi": 3300,
+      "row_start": 18304,
+      "row_end": 18320,
+      "status": "boundary_carbonyl_altered"
+    }
+  ]
+}

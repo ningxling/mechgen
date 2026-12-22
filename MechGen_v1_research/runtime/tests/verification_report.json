@@ -1,0 +1,310 @@
+{
+  "static_scan": {
+    "ok": true,
+    "files_scanned": 31,
+    "hits": []
+  },
+  "isolated_origins": {
+    "mechgen_v1": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\mechgen_v1\\__init__.py",
+    "rdkit": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\rdkit\\__init__.py"
+  },
+  "doctor": {
+    "python": "3.14.2",
+    "platform": "win32",
+    "packages": {
+      "numpy": "2.4.0",
+      "torch": "2.14.1+cpu",
+      "rdkit": "2026.9.3"
+    },
+    "weights": {
+      "path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\pkg_src\\weights\\g26_ep2.0.pt",
+      "sha256": "45688d284e0632b8837db91785a44e349e64c51fc0f4e1c53f020dc203c593f6",
+      "ok": true
+    },
+    "memory_guard": {
+      "limit_MiB": 2048,
+      "peak_commit_MiB": 678,
+      "available_MiB": 11758,
+      "commit_available_MiB": 20711
+    },
+    "rdkit_runtime_version": "2026.09.3",
+    "ok": true
+  },
+  "cases": {
+    "ex01_phenol_sn2": {
+      "reached": true,
+      "reason": "gate_closed_v3",
+      "events": 2,
+      "n_paths": 2,
+      "first_idx": 0,
+      "recommended_idx": 0,
+      "reselected": false,
+      "wall_sec": 0.808,
+      "rec_depth": 2,
+      "rec_ops": [
+        2,
+        2
+      ],
+      "terminal_status": "exact",
+      "witness_len": 0,
+      "has_input_switch": false,
+      "unique_prov_atoms": 30,
+      "ambiguous_prov_atoms": 2,
+      "center_ambiguous": 0,
+      "alt_paths_summary": [
+        {
+          "idx": 0,
+          "role": "recommended_and_first",
+          "depth": 2,
+          "ops": [
+            2,
+            2
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 1,
+          "role": "alternative",
+          "depth": 2,
+          "ops": [
+            2,
+            2
+          ],
+          "status": "exact"
+        }
+      ]
+    },
+    "ex02_reductive_amination": {
+      "reached": true,
+      "reason": "adaptive_v3_expanded",
+      "events": 6,
+      "n_paths": 7,
+      "first_idx": 0,
+      "recommended_idx": 3,
+      "reselected": true,
+      "wall_sec": 0.9236,
+      "rec_depth": 6,
+      "rec_ops": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "terminal_status": "exact",
+      "witness_len": 0,
+      "has_input_switch": false,
+      "unique_prov_atoms": 21,
+      "ambiguous_prov_atoms": 13,
+      "center_ambiguous": 3,
+      "alt_paths_summary": [
+        {
+          "idx": 0,
+          "role": "first_hit_replaced",
+          "depth": 5,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 1,
+          "role": "alternative",
+          "depth": 5,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 2,
+          "role": "alternative",
+          "depth": 5,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 3,
+          "role": "recommended",
+          "depth": 6,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 4,
+          "role": "alternative",
+          "depth": 6,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 5,
+          "role": "alternative",
+          "depth": 6,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        },
+        {
+          "idx": 6,
+          "role": "alternative",
+          "depth": 6,
+          "ops": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            3
+          ],
+          "status": "exact"
+        }
+      ]
+    },
+    "ex03_resonance_kekule": {
+      "reached": true,
+      "reason": "gate_closed_v3",
+      "events": 2,
+      "n_paths": 2,
+      "first_idx": 0,
+      "recommended_idx": 0,
+      "reselected": false,
+      "wall_sec": 0.8495,
+      "rec_depth": 2,
+      "rec_ops": [
+        2,
+        2
+      ],
+      "terminal_status": "resonance",
+      "witness_len": 8,
+      "has_input_switch": false,
+      "unique_prov_atoms": 20,
+      "ambiguous_prov_atoms": 15,
+      "center_ambiguous": 0,
+      "alt_paths_summary": [
+        {
+          "idx": 0,
+          "role": "recommended_and_first",
+          "depth": 2,
+          "ops": [
+            2,
+            2
+          ],
+          "status": "resonance"
+        },
+        {
+          "idx": 1,
+          "role": "alternative",
+          "depth": 2,
+          "ops": [
+            2,
+            2
+          ],
+          "status": "resonance"
+        }
+      ]
+    },
+    "ex04_boc_deprotection": {
+      "reached": true,
+      "reason": "gate_closed_v3",
+      "events": 6,
+      "n_paths": 1,
+      "first_idx": 0,
+      "recommended_idx": 0,
+      "reselected": false,
+      "wall_sec": 0.7077,
+      "rec_depth": 6,
+      "rec_ops": [
+        2,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "terminal_status": "exact",
+      "witness_len": 0,
+      "has_input_switch": false,
+      "unique_prov_atoms": 18,
+      "ambiguous_prov_atoms": 16,
+      "center_ambiguous": 3,
+      "alt_paths_summary": [
+        {
+          "idx": 0,
+          "role": "recommended_and_first",
+          "depth": 6,
+          "ops": [
+            2,
+            3,
+            3,
+            2,
+            2,
+            2
+          ],
+          "status": "exact"
+        }
+      ]
+    }
+  },
+  "budget_exhaustion": {
+    "out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz",
+    "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz.sha256",
+    "reached": false,
+    "reason": "expansions",
+    "events": 2,
+    "n_paths": 0,
+    "first_idx": null,
+    "recommended_idx": null,
+    "wall_sec": 0.2212,
+    "record_sha256": "6f61c2fa9bd47cc6572513e26a2fb3240b367285f48b20226b5302a122c5728d"
+  },
+  "incompatible_and_localize": {
+    "ex05_rejected": true,
+    "ex06_raw_rejected": true,
+    "ex06_localized_reached": true
+  },
+  "tamper_tests": {
+    "tamper_sidecar": "REJECTED_OK",
+    "tamper_gzip_bytes": "REJECTED_OK",
+    "tamper_ops": "REJECTED_OK",
+    "tamper_witness": "REJECTED_OK",
+    "tamper_choice_idx": "REJECTED_OK",
+    "tamper_wrong_input": "REJECTED_OK"
+  },
+  "ok": true
+}

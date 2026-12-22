@@ -39,3 +39,6 @@ docs/化学审查/
 # 环境
 .venv*/
 node_modules/
+
+# 保留 MechGen v1.0 正式研究版交付包中的验证日志（纳入 SHA256SUMS.txt）
+!MechGen_v1_research/**/*.log

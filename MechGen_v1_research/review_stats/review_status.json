@@ -1,0 +1,57 @@
+{
+  "schema": "mechgen_v1_review_status_v1",
+  "status": "ADOPTED_AI_REVIEW_CLOSED_FOR_V1",
+  "human_blind_review": "WAIVED_BY_USER_FOR_V1",
+  "adopted_v1_review_source": "Codex_AI_group_review",
+  "adopted_v1_review_note": "Per user confirmation (2026-12-22), MechGen v1.0 adopts the Codex AI review (150 grouped electronic-operation reviews backfilled across 254 unique paths / 372 recommended runs + 12 unreached=0) as the final accepted review result to close v1.0 without waiting for external human blind review. It is faithfully attributed as AI review and NOT labeled as human review.",
+  "primary_metric_definition": "recommended_acceptable_runs / 384 (equal weight across 2 seeds per case; 12 unreached runs scored 0)",
+  "adopted_ai_review_result": {
+    "source": "review_G26_final_Codex/独立复核.md",
+    "score_file": "review_G26_final_Codex/private/model/model_only_score.json",
+    "model_votes_sha256": "3f2672c1e7917ab46b002d22b0f67ec5e5e51bbff08ae3597f3bf510f2546a58",
+    "first_hit_acceptable": "314/384 (81.77%)",
+    "first_hit_ci95_bootstrap": [0.763021, 0.869792],
+    "recommended_acceptable": "336/384 (87.50%)",
+    "recommended_ci95_bootstrap": [0.828125, 0.919271],
+    "paired_delta_rec_minus_first": "+5.73 pp",
+    "paired_delta_ci95_bootstrap": [0.028646, 0.091146],
+    "recommended_counts": {
+      "acceptable": 336,
+      "unreasonable": 12,
+      "missing_conditions": 5,
+      "insufficient_evidence": 19,
+      "unreached": 12
+    },
+    "recommended_by_case_acceptable_count": {
+      "2": 167,
+      "1": 2,
+      "0": 23
+    },
+    "sensitivity_upper_bound_A_M_U": "360/384 (93.75%)",
+    "attribution": "Codex_AI_REVIEW_NOT_HUMAN"
+  },
+  "reviewer_package_retained_for_optional_future_use": [
+    {
+      "path": "review_G26_final_Codex/blind/cards.html",
+      "sha256": "ded3c0541168a947552a32ae88fd60324ddb35b943839a6c6aa7990404723826",
+      "deck": "anon_final_v1_254f6c1144dd",
+      "cases": 187,
+      "paths": 254,
+      "steps": 959
+    },
+    {
+      "path": "review_G26_final_Codex/blind/评审口径.md",
+      "sha256": "6f305e5675ed072e2b7015a2031a70e2a4c537a8ebe577af9cb812c9be3a3e51"
+    }
+  ],
+  "pipeline_verification": {
+    "script": "MechGen_v1_research/review_stats/review_pipeline.py",
+    "self_test_script": "MechGen_v1_research/review_stats/test_review_pipeline.py",
+    "self_test_log": "MechGen_v1_research/review_stats/pipeline_self_test.log",
+    "self_test_status": "PASSED",
+    "torch_imported": false,
+    "verified_compare_kappa4": 0.791547,
+    "verified_compare_kappa2": 0.829378,
+    "verified_score_exact_match_outside_blind_review": true
+  }
+}

@@ -1,0 +1,4 @@
+COMPARE_STDOUT: COMPARE_OK pairs=1 disagreements_4class=20
+COMPARE_EXACT_AND_NO_LEAK_OK k4=0.791547 k2=0.829378
+SCORE_STDOUT: SCORE_PIPELINE_OK C:\Users\erich\AppData\Local\Temp\mechgen_rev_test_qa0k0e65\score_out\human_score_selftest01.json rec_A=288/384
+SCORE_PIPELINE_SELF_TEST_OK rec_counts={'acceptable': 288, 'insufficient_evidence': 25, 'missing_conditions': 21, 'unreasonable': 38, 'unreached': 12} first_counts={'acceptable': 288, 'insufficient_evidence': 25, 'missing_conditions': 21, 'unreasonable': 38, 'unreached': 12} delta={'n_cases': 192, 'mean': 0.0, 'se': 0.0, 'ci95_normal': [0.0, 0.0], 'ci95_bootstrap': [0.0, 0.0]} reselected_transitions={'A->A': 21, 'R->R': 3, 'U->U': 2, 'M->M': 1}

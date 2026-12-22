@@ -1,0 +1,12 @@
+{
+  "file": "g26_ep2.0.pt",
+  "bytes": 20931033,
+  "sha256": "45688d284e0632b8837db91785a44e349e64c51fc0f4e1c53f020dc203c593f6",
+  "model_cfg": {
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 8,
+    "n_params": 5224038,
+    "minimality": false
+  }
+}

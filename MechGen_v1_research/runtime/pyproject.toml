@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mechgen-v1"
+version = "1.0.0"
+description = "MechGen v1.0 standalone closed-shell unmapped reaction mechanism search runtime (G2.6 ep2.0 + F0_v2 + adaptive_v3)"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "numpy==2.4.0",
+    "torch==2.14.1",
+    "rdkit==2026.9.3",
+]
+
+[project.scripts]
+mechgen-v1 = "mechgen_v1.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mechgen_v1*"]
