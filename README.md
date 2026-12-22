@@ -66,13 +66,14 @@
 ## 仓库怎么读
 
 ```text
-mechgen/           产品代码：Graph/Delta/apply_checked、Encoder、Proposer、Ranker、CB适配等
-probes/            复现探针、审计、配对评估；入口见 probes/README.md
-docs/              设计、验收与阶段报告；先读 docs/README.md 的导航
-  archive/         被取代的旧设计和旧说明（保留决策演进）
-data/              小型、经验证的结果/模型/证据包；哪些保留、哪些需重建见 data/README.md
-reference/         外部参考源码，不是本项目已经实现的机理结果
-tools/             检查点、任务记录等辅助工具
+MechGen_v1_research/  v1.0 正式研究版交付目录（报告、数据审计、计分工具、独立运行包与 SHA256SUMS.txt）
+mechgen/              产品代码：Graph/Delta/apply_checked、Encoder、Proposer、Ranker、CB适配等
+probes/               复现探针、审计、配对评估；入口见 probes/README.md
+docs/                 设计、验收与阶段报告；先读 docs/README.md 的导航
+  archive/            被取代的旧设计和旧说明（保留决策演进）
+data/                 小型、经验证的结果/模型/证据包；哪些保留、哪些需重建见 data/README.md
+reference/            外部参考源码，不是本项目已经实现的机理结果
+tools/                检查点、任务记录等辅助工具
 ```
 
 ### 先从哪一个文件审阅？
@@ -116,4 +117,4 @@ python -X utf8 mechgen/selftest_apply.py
 
 ## 项目边界与许可访问
 
-当前为**私人研究仓库**。欢迎具备访问权限的合作者通过 Issue 提出具体建议；公开仓库可见性、数据再分发和开源协议不在本次文档整理中自动改变。
+当前仓库已**公开**，用于学术评审、导师指导与协作提 PR（提交流程与目录冻结边界见 [CONTRIBUTING.md](CONTRIBUTING.md)）。本仓库**暂未附加开源协议**，公开可见不构成对第三方参考实现或衍生数据集的再分发授权。

@@ -5,8 +5,8 @@
     "hits": []
   },
   "isolated_origins": {
-    "mechgen_v1": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\mechgen_v1\\__init__.py",
-    "rdkit": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\rdkit\\__init__.py"
+    "mechgen_v1": "<TEMP>\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\mechgen_v1\\__init__.py",
+    "rdkit": "<TEMP>\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\rdkit\\__init__.py"
   },
   "doctor": {
     "python": "3.14.2",
@@ -17,7 +17,7 @@
       "rdkit": "2026.9.3"
     },
     "weights": {
-      "path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\pkg_src\\weights\\g26_ep2.0.pt",
+      "path": "<TEMP>\\mechgen_v1_iso_ja07p186\\pkg_src\\weights\\g26_ep2.0.pt",
       "sha256": "45688d284e0632b8837db91785a44e349e64c51fc0f4e1c53f020dc203c593f6",
       "ok": true
     },
@@ -282,8 +282,8 @@
     }
   },
   "budget_exhaustion": {
-    "out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz",
-    "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz.sha256",
+    "out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz",
+    "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz.sha256",
     "reached": false,
     "reason": "expansions",
     "events": 2,

@@ -1,3 +1,5 @@
-numpy==2.4.0
-torch==2.14.1+cpu
-rdkit==2026.9.3
+# Portable runtime dependencies (Python >=3.10, CPU or CUDA PyTorch).
+# Exact Windows CPU verification baseline: see ../ENVIRONMENT.md and ../requirements.txt.
+numpy>=1.26
+torch>=2.1
+rdkit>=2023.9

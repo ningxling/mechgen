@@ -10,9 +10,15 @@
 
 ## 2. 环境与安装
 
-基准环境：Python `3.14.2`、`numpy==2.4.0`、`torch==2.14.1+cpu`、`rdkit==2026.9.3`。
+兼容环境：Python `>=3.10`（支持 CPU 或 CUDA 版 PyTorch）。  
+精确复现基准环境（Windows CPU 验收记录）：Python `3.14.2`、`numpy==2.4.0`、`torch==2.14.1+cpu`、`rdkit==2026.9.3`（详见 `../ENVIRONMENT.md` 与 `../requirements.txt`）。
 
 ```bash
+# 方式 A：可编辑安装（推荐用于开发与提交 PR）
+python -m pip install -e .
+mechgen-v1 doctor
+
+# 方式 B：离线/无隔离构建安装
 python -m pip install -r requirements.txt
 python -m pip install --no-deps --no-build-isolation .
 mechgen-v1 doctor

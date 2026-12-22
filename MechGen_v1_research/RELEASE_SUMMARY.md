@@ -8,11 +8,11 @@
 
 | 模块 | 目录 / 文件 | 状态 |
 | --- | --- | --- |
-| 正式研究主报告 | [reports/MechGen_v1.0_正式研究报告.md](file:///D:/机理生成/MechGen_v1_research/reports/MechGen_v1.0_正式研究报告.md) | 已完成 |
-| 训练数据审计 | [data_audit/训练数据审计_羧酸酰胺化与肼类.md](file:///D:/机理生成/MechGen_v1_research/data_audit/训练数据审计_羧酸酰胺化与肼类.md) · [audit_results.json](file:///D:/机理生成/MechGen_v1_research/data_audit/audit_results.json) | 已完成（零 `torch`，精确匹配 `plan.json`） |
-| 盲评统计与计分工具 | [review_stats/review_pipeline.py](file:///D:/机理生成/MechGen_v1_research/review_stats/review_pipeline.py) · [盲评状态与计分说明.md](file:///D:/机理生成/MechGen_v1_research/review_stats/盲评状态与计分说明.md) | **v1.0 已采信 Codex AI 评审（`336/384`）结项**；卡组与零 `torch` 计分工具保留备查 |
-| 独立运行包与示例 | [runtime/](file:///D:/机理生成/MechGen_v1_research/runtime)（`mechgen-v1 1.0.0` + `g26_ep2.0.pt` + 6 个新开发例） | 已完成（3 例逐字对齐 + 隔离 venv E2E + 6 项防篡改全过） |
-| 环境清单与依赖 | [ENVIRONMENT.md](file:///D:/机理生成/MechGen_v1_research/ENVIRONMENT.md) · [requirements.txt](file:///D:/机理生成/MechGen_v1_research/requirements.txt) | 已完成 |
+| 正式研究主报告 | [reports/MechGen_v1.0_正式研究报告.md](reports/MechGen_v1.0_正式研究报告.md) | 已完成 |
+| 训练数据审计 | [data_audit/训练数据审计_羧酸酰胺化与肼类.md](data_audit/训练数据审计_羧酸酰胺化与肼类.md) · [audit_results.json](data_audit/audit_results.json) | 已完成（零 `torch`，精确匹配 `plan.json`） |
+| 盲评统计与计分工具 | [review_stats/review_pipeline.py](review_stats/review_pipeline.py) · [盲评状态与计分说明.md](review_stats/盲评状态与计分说明.md) | **v1.0 已采信 Codex AI 评审（`336/384`）结项**；卡组与零 `torch` 计分工具保留备查 |
+| 独立运行包与示例 | [runtime/](runtime/README.md)（`mechgen-v1 1.0.0` + `g26_ep2.0.pt` + 6 个新开发例） | 已完成（3 例逐字对齐 + 隔离 venv E2E + 6 项防篡改全过） |
+| 环境清单与依赖 | [ENVIRONMENT.md](ENVIRONMENT.md) · [requirements.txt](requirements.txt) | 已完成 |
 | 交付封存清单 | `SHA256SUMS.txt` | 本次收尾生成并校验 |
 
 ## 关键哈希锚点

@@ -17,7 +17,7 @@ MechGen v1.0 研究版旨在完成从“反应初态 + 完整目标末态（无�
 | 候选模型权重 | `g26_ep2.0.pt`（`256d / 6L / 8H / 5,224,038` 参数，`minimality=False`）<br>`45688d284e0632b8837db91785a44e349e64c51fc0f4e1c53f020dc203c593f6` |
 | 运行时与控制器 | `F0_v2`（sound sigma-skeleton 分桶、`self_resonance_forms`、`merged_form_goals`、`stalled` 最小电荷、`no_undo` 校准采样）+ `adaptive_v3` / `choice_v3`（`max` 对称池化、`eps=1e-5`、单氢往返拦截、`tie_first`、`protect=True`） |
 | 推理预算与环境 | `max_depth=10`, `max_expansions=10`, `16` 抽/批, `batches_per_node=2`, `90s`, `capacity=128`, `proof_moves=256`, `max_forms=256`, `extra_cap=2`；CPU `8` 线程、确定性算法、`2,048 MiB` 内存保护、`Local\MechGen793Heavy` 互斥 |
-| 最终 192 题封存包 | [final192_ep2_adaptive_v3_r1](file:///D:/机理生成/MechGen_G26/final192_ep2_adaptive_v3_r1)（`776` 项）<br>`freeze_sha256`: `53ae572c2ccc9aea31ff742a88024e83824bbda42e173bd16e8b909c8f068571`<br>`SHA256SUMS.txt`: `67bc88880c9cc0a776ae4bd18671a3f3dbb0ce3d15442b3f4539cb653fc118c0` |
+| 最终 192 题封存包 | `MechGen_G26/final192_ep2_adaptive_v3_r1`（`776` 项）<br>`freeze_sha256`: `53ae572c2ccc9aea31ff742a88024e83824bbda42e173bd16e8b909c8f068571`<br>`SHA256SUMS.txt`: `67bc88880c9cc0a776ae4bd18671a3f3dbb0ce3d15442b3f4539cb653fc118c0` |
 | 适用范围 | 完整原子/氢/总电荷守恒、闭壳层（无自由基）、无立体化学、总原子数 `1..192`、初末态编号空间互斥的无映射自由模式 |
 
 ---
@@ -37,7 +37,7 @@ MechGen v1.0 研究版旨在完成从“反应初态 + 完整目标末态（无�
 
 ## 3. 最终 192 题一次性封存验收结果
 
-数据源自只读封存包与独立复核（[最终192题验收报告](file:///D:/机理生成/MechGen_G26/final192_scoring/最终192题验收报告_G26_ep2_adaptive_v3.md)、[score_192_raw.json](file:///D:/机理生成/MechGen_G26/final192_scoring/score_192_raw.json)、[独立复核.md](file:///D:/机理生成/review_G26_final_Codex/独立复核.md)）。
+数据源自只读封存包与独立复核（`MechGen_G26/final192_scoring/最终192题验收报告_G26_ep2_adaptive_v3.md`、`MechGen_G26/final192_scoring/score_192_raw.json`、`review_G26_final_Codex/独立复核.md`）。
 
 ### 3.1 总体客观指标（`192` 题 × `2` 种子 = `384` 次）
 
@@ -70,17 +70,17 @@ MechGen v1.0 研究版旨在完成从“反应初态 + 完整目标末态（无�
 
 ## 4. 化学机理评审结项（Codex AI 评审）与工具保留
 
-- **v1.0 最终采信评审结果（`ADOPTED_AI_REVIEW_CLOSED_FOR_V1`）**：经用户确认，本版采信 **Codex AI 评审**（按 `150` 组电子操作评审并逐路径回填，已通过原 `score_final_v3.py` 独立输出至 [model_only_score.json](file:///D:/机理生成/review_G26_final_Codex/private/model/model_only_score.json)），不再等待外部人工盲评（`human_blind_review = WAIVED_BY_USER_FOR_V1`）。**如实保留其 AI 评审属性，不标为人工盲评。**
+- **v1.0 最终采信评审结果（`ADOPTED_AI_REVIEW_CLOSED_FOR_V1`）**：经用户确认，本版采信 **Codex AI 评审**（按 `150` 组电子操作评审并逐路径回填，已通过原 `score_final_v3.py` 独立输出至 `review_G26_final_Codex/private/model/model_only_score.json`），不再等待外部人工盲评（`human_blind_review = WAIVED_BY_USER_FOR_V1`）。**如实保留其 AI 评审属性，不标为人工盲评。**
   - **推荐可接受**：**`336 / 384`（`87.50%`）**（题级 bootstrap 95% CI `[82.81%, 91.93%]`；双通过 `167` 题、单通过 `2` 题、均未判通过 `23` 题；明细：`A=336, R=12, M=5, U=19, unreached=12`；敏感性上界 `A+M+U = 360/384 = 93.75%`，仅作边界参考）。
   - **首达对照与配对增幅**：首达 `314 / 384`（`81.77%`）→ 推荐 `336 / 384`（`87.50%`），净增 **`+5.73` 个百分点**（题级成对 bootstrap 95% CI `[2.86%, 9.11%]`）；27 次改选中 `19` 次从 R 转为 A（含 `16` 次还原胺化拆开脱水与还原）、`3` 次 U→A、`5` 次同档。剩余 `12` 次 R 集中于 **`h113/h118/h149/h153/h170`（`10` 次）** 及 `h044`、`h116`。
   - **局限披露**：Codex 评审按反应中心一跳环境与操作模式分组（`150` 组）回填至 `254` 条唯一路径，组内远端取代基、共振表达与酸碱顺序仍可能影响个别判定；`h044`、`h111`、`h116` 等高操作数路径保留记录备查。
-- **匿名卡组与回票计分工具保留**：[cards.html](file:///D:/机理生成/review_G26_final_Codex/blind/cards.html) 与 [评审口径.md](file:///D:/机理生成/review_G26_final_Codex/blind/评审口径.md)（`187` 题 / `254` 条唯一路径 / `959` 步）及零 `torch` 流水线 [review_pipeline.py](file:///D:/机理生成/MechGen_v1_research/review_stats/review_pipeline.py)（合成自检日志 [pipeline_self_test.log](file:///D:/机理生成/MechGen_v1_research/review_stats/pipeline_self_test.log)）均已完整保留，后续若需补充外部人工盲评可一键计算一致率/Cohen κ 并调用原 `score_final_v3.py` 独立另存计分（详见[盲评状态与计分说明.md](file:///D:/机理生成/MechGen_v1_research/review_stats/盲评状态与计分说明.md)）。
+- **匿名卡组与回票计分工具保留**：`review_G26_final_Codex/blind/cards.html` 与 `review_G26_final_Codex/blind/评审口径.md`（`187` 题 / `254` 条唯一路径 / `959` 步）及零 `torch` 流水线 [review_pipeline.py](../review_stats/review_pipeline.py)（合成自检日志 [pipeline_self_test.log](../review_stats/pipeline_self_test.log)）均已完整保留，后续若需补充外部人工盲评可一键计算一致率/Cohen κ 并调用原 `score_final_v3.py` 独立另存计分（详见[盲评状态与计分说明.md](../review_stats/盲评状态与计分说明.md)）。
 
 ---
 
 ## 5. 训练数据审计摘要（羧酸酰胺化与肼类）
 
-详见独立审计报告 [训练数据审计_羧酸酰胺化与肼类.md](file:///D:/机理生成/MechGen_v1_research/data_audit/训练数据审计_羧酸酰胺化与肼类.md)。在零 `torch` 下对 5 个 `FlowER_clean v3` 训练分片（`1,044,705` 行 / `201,860` 块，监控划分与 `plan.json` 精确匹配，29,820 候选块零失败）完成去重审计：
+详见独立审计报告 [训练数据审计_羧酸酰胺化与肼类.md](../data_audit/训练数据审计_羧酸酰胺化与肼类.md)。在零 `torch` 下对 5 个 `FlowER_clean v3` 训练分片（`1,044,705` 行 / `201,860` 块，监控划分与 `plan.json` 精确匹配，29,820 候选块零失败）完成去重审计：
 
 - **极端双峰标注分裂**：全语料可识别 **`12,024` 块 / `11,871` 条独立羧酸酰胺化链**（其中 `12,017` 块在 `FlowER_clean v3` 中未改动，系上游源标注继承）。
   - 非肼类胺（`10,826` 链）：游离酸直接进攻 **`0 / 10,826`（`0.00%`）**；含化学计量活化剂的 `10,733` 链 **100.00% 形成活化中间体**。
@@ -91,11 +91,11 @@ MechGen v1.0 研究版旨在完成从“反应初态 + 完整目标末态（无�
 
 ## 6. 独立运行包交付与验证摘要
 
-已交付完全解耦的独立 Python 包 [runtime/](file:///D:/机理生成/MechGen_v1_research/runtime)（`mechgen-v1 1.0.0`，内置 `g26_ep2.0.pt` 权重与 SHA-256 校验清单），统一提供 `doctor`、`localize`、`search`、`verify`、`replay`、`inspect` 六个 CLI 子命令。
+已交付完全解耦的独立 Python 包 [runtime/](../runtime/README.md)（`mechgen-v1 1.0.0`，内置 `g26_ep2.0.pt` 权重与 SHA-256 校验清单），统一提供 `doctor`、`localize`、`search`、`verify`、`replay`、`inspect` 六个 CLI 子命令。
 
 - **静态隔离审计**：扫描 `31` 个包内文件，对盘符硬编码、旧目录、历史阶段、留出题、私钥、模型票据、`.npz` 缓存 **零命中**。
 - **逐字对齐验证（Parity）**：在 3 个授权开发排演例（`n722_041`、`h2p_028`、`n722_052`）上与冻结 `eval_final_v3.py` 的步序列、得分、种子、证明、`choice_idx`、`choice_trace`、`competing` 100% 逐字一致。
-- **独立虚拟环境 + 6 个全新开发例 E2E 验证**（[verification.log](file:///D:/机理生成/MechGen_v1_research/runtime/tests/verification.log) · [verification_report.json](file:///D:/机理生成/MechGen_v1_research/runtime/tests/verification_report.json)）：
+- **独立虚拟环境 + 6 个全新开发例 E2E 验证**（[verification.log](../runtime/tests/verification.log) · [verification_report.json](../runtime/tests/verification_report.json)）：
   - 在临时独立目录与隔离 venv 中完成非 editable 安装与 `origin_check`（零 `torch` 校验模块严格位于 venv 内）。
   - `ex01_phenol_sn2`（2 路径，`exact`）、`ex02_reductive_amination`（**自动触发 `adaptive_v3` 展开，7 路径中将 `[2,2,2,2,3]` 改选为亚胺鎓+还原 `[2,2,2,2,2,3]`**）、`ex03_resonance_kekule`（间甲酚体系，`resonance` 8 步见证证明）、`ex04_boc_deprotection`（6 步教科书级脱 Boc）全部成功到达并通过零 `torch` `verify`、`replay`、`inspect`（核验中间体、成断键、电子归属、共振、对称轨道原子来源歧义与推荐/备选）。
   - `ex04 --max-expansions 2` 正确报告预算耗尽（`reached=False, reason="expansions"`）。
@@ -106,7 +106,7 @@ MechGen v1.0 研究版旨在完成从“反应初态 + 完整目标末态（无�
 
 ## 7. 来源、隔离与已知缺口如实披露
 
-承接 [provenance_and_isolation.md](file:///D:/机理生成/MechGen_G26/final_eval/provenance_and_isolation.md)：
+承接 `MechGen_G26/final_eval/provenance_and_isolation.md`：
 
 1. `review_791/ac.json` 扫描的 `262,280` 条源记录中，**`228` 条缺少 `reaction_sha256` 指纹**，无法仅凭指纹排除该部分重合。
 2. 单向精确/去立体规范 SMILES 摘要**不能从理论上排除**近同构反应、盐型/反离子差异、互变异构、共振等价或跨库重复。

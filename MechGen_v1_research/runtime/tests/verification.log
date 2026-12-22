@@ -1,19 +1,19 @@
 [static_scan] ok=True files=31 hits=[]
 [venv_create] rc=0 dt=8.99s
 [pip_install] rc=0 dt=5.17s
-  STDOUT: Processing c:\users\erich\appdata\local\temp\mechgen_v1_iso_ja07p186\pkg_src
+  STDOUT: Processing <TEMP>\mechgen_v1_iso_ja07p186\pkg_src
     Preparing metadata (pyproject.toml): started
     Preparing metadata (pyproject.toml): finished with status 'done'
   Building wheels for collected packages: mechgen-v1
     Building wheel for mechgen-v1 (pyproject.toml): started
     Building wheel for mechgen-v1 (pyproject.toml): finished with status 'done'
     Created wheel for mechgen-v1: filename=mechgen_v1-1.0.0-py3-none-any.whl size=98792 sha256=2e77b952ffa531c180f7b263e7af507a6ac0cf4681c8e815ba07deaf4931cd82
-    Stored in directory: C:\Users\erich\AppData\Local\Temp\pip-ephem-wheel-cache-cf00mvkr\wheels\01\23\77\390a1c2bc850e24b3061221a273d2e0dbb94e5a67da1bfcbaf
+    Stored in directory: <TEMP>\pip-ephem-wheel-cache-cf00mvkr\wheels\01\23\77\390a1c2bc850e24b3061221a273d2e0dbb94e5a67da1bfcbaf
   Successfully built mechgen-v1
   Installing collected packages: mechgen-v1
   Successfully installed mechgen-v1-1.0.0
 [origin_check] rc=0 dt=1.4s
-  STDOUT: {"mechgen_v1": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\mechgen_v1\\__init__.py", "rdkit": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\rdkit\\__init__.py"}
+  STDOUT: {"mechgen_v1": "<TEMP>\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\mechgen_v1\\__init__.py", "rdkit": "<TEMP>\\mechgen_v1_iso_ja07p186\\venv\\Lib\\site-packages\\rdkit\\__init__.py"}
 [doctor] rc=0 dt=0.61s
   STDOUT: {
     "python": "3.14.2",
@@ -24,7 +24,7 @@
       "rdkit": "2026.9.3"
     },
     "weights": {
-      "path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\pkg_src\\weights\\g26_ep2.0.pt",
+      "path": "<TEMP>\\mechgen_v1_iso_ja07p186\\pkg_src\\weights\\g26_ep2.0.pt",
       "sha256": "45688d284e0632b8837db91785a44e349e64c51fc0f4e1c53f020dc203c593f6",
       "ok": true
     },
@@ -38,11 +38,11 @@
     "ok": true
   }
 [search_ex01_phenol_sn2] rc=0 dt=5.54s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.808, "record_sha256": "daf5a8a882308aeab445491f15e2a094ad3066d61d8c9ac914ba5a2f1ffb9710"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.808, "record_sha256": "daf5a8a882308aeab445491f15e2a094ad3066d61d8c9ac914ba5a2f1ffb9710"}
 [verify_ex01_phenol_sn2] rc=0 dt=0.45s
   STDOUT: {
     "ok": true,
-    "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz",
+    "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz",
     "record_sha256": "daf5a8a882308aeab445491f15e2a094ad3066d61d8c9ac914ba5a2f1ffb9710",
     "reached": true,
     "reason": "gate_closed_v3",
@@ -73,7 +73,7 @@
   STDOUT: {
     "verified": {
       "ok": true,
-      "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz",
+      "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex01_phenol_sn2.json.gz",
       "record_sha256": "daf5a8a882308aeab445491f15e2a094ad3066d61d8c9ac914ba5a2f1ffb9710",
       "reached": true,
       "reason": "gate_closed_v3",
@@ -124,11 +124,11 @@
             "smi": "ClCc1ccccc1.O=C([O-])[O-].Oc1cc ...<truncated>
   INSPECT_SUMMARY ex01_phenol_sn2: {"reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "reselected": false, "wall_sec": 0.808, "rec_depth": 2, "rec_ops": [2, 2], "terminal_status": "exact", "witness_len": 0, "has_input_switch": false, "unique_prov_atoms": 30, "ambiguous_prov_atoms": 2, "center_ambiguous": 0, "alt_paths_summary": [{"idx": 0, "role": "recommended_and_first", "depth": 2, "ops": [2, 2], "status": "exact"}, {"idx": 1, "role": "alternative", "depth": 2, "ops": [2, 2], "status": "exact"}]}
 [search_ex02_reductive_amination] rc=0 dt=5.66s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz.sha256", "reached": true, "reason": "adaptive_v3_expanded", "events": 6, "n_paths": 7, "first_idx": 0, "recommended_idx": 3, "wall_sec": 0.9236, "record_sha256": "becff1b2453b42a86a6e096118b18b67c2628dfc5041841856346c1de926f7c3"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz.sha256", "reached": true, "reason": "adaptive_v3_expanded", "events": 6, "n_paths": 7, "first_idx": 0, "recommended_idx": 3, "wall_sec": 0.9236, "record_sha256": "becff1b2453b42a86a6e096118b18b67c2628dfc5041841856346c1de926f7c3"}
 [verify_ex02_reductive_amination] rc=0 dt=0.5s
   STDOUT: {
     "ok": true,
-    "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz",
+    "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz",
     "record_sha256": "becff1b2453b42a86a6e096118b18b67c2628dfc5041841856346c1de926f7c3",
     "reached": true,
     "reason": "adaptive_v3_expanded",
@@ -189,7 +189,7 @@
   STDOUT: {
     "verified": {
       "ok": true,
-      "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz",
+      "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex02_reductive_amination.json.gz",
       "record_sha256": "becff1b2453b42a86a6e096118b18b67c2628dfc5041841856346c1de926f7c3",
       "reached": true,
       "reason": "adaptive_v3_expanded",
@@ -246,11 +246,11 @@
         "role": "first_ ...<truncated>
   INSPECT_SUMMARY ex02_reductive_amination: {"reached": true, "reason": "adaptive_v3_expanded", "events": 6, "n_paths": 7, "first_idx": 0, "recommended_idx": 3, "reselected": true, "wall_sec": 0.9236, "rec_depth": 6, "rec_ops": [2, 2, 2, 2, 2, 3], "terminal_status": "exact", "witness_len": 0, "has_input_switch": false, "unique_prov_atoms": 21, "ambiguous_prov_atoms": 13, "center_ambiguous": 3, "alt_paths_summary": [{"idx": 0, "role": "first_hit_replaced", "depth": 5, "ops": [2, 2, 2, 2, 3], "status": "exact"}, {"idx": 1, "role": "alternative", "depth": 5, "ops": [2, 2, 2, 2, 3], "status": "exact"}, {"idx": 2, "role": "alternative", "depth": 5, "ops": [2, 2, 2, 2, 3], "status": "exact"}, {"idx": 3, "role": "recommended", "depth": 6, "ops": [2, 2, 2, 2, 2, 3], "status": "exact"}, {"idx": 4, "role": "alternative", "depth": 6, "ops": [2, 2, 2, 2, 2, 3], "status": "exact"}, {"idx": 5, "role": "alternative", "depth": 6, "ops": [2, 2, 2, 2, 2, 3], "status": "exact"}, {"idx": 6, "role": "alternative", "depth": 6, "ops": [2, 2, 2, 2, 2, 3], "status": "exact"}]}
 [search_ex03_resonance_kekule] rc=0 dt=5.45s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.8495, "record_sha256": "fbfb072ace016c8c374b14a592a49e3f2ff40193c0e08e65ba49931f788cd557"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.8495, "record_sha256": "fbfb072ace016c8c374b14a592a49e3f2ff40193c0e08e65ba49931f788cd557"}
 [verify_ex03_resonance_kekule] rc=0 dt=0.44s
   STDOUT: {
     "ok": true,
-    "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz",
+    "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz",
     "record_sha256": "fbfb072ace016c8c374b14a592a49e3f2ff40193c0e08e65ba49931f788cd557",
     "reached": true,
     "reason": "gate_closed_v3",
@@ -281,7 +281,7 @@
   STDOUT: {
     "verified": {
       "ok": true,
-      "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz",
+      "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex03_resonance_kekule.json.gz",
       "record_sha256": "fbfb072ace016c8c374b14a592a49e3f2ff40193c0e08e65ba49931f788cd557",
       "reached": true,
       "reason": "gate_closed_v3",
@@ -332,11 +332,11 @@
             "smi": "Cc1cccc(O)c1.ClCc1ccc ...<truncated>
   INSPECT_SUMMARY ex03_resonance_kekule: {"reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "reselected": false, "wall_sec": 0.8495, "rec_depth": 2, "rec_ops": [2, 2], "terminal_status": "resonance", "witness_len": 8, "has_input_switch": false, "unique_prov_atoms": 20, "ambiguous_prov_atoms": 15, "center_ambiguous": 0, "alt_paths_summary": [{"idx": 0, "role": "recommended_and_first", "depth": 2, "ops": [2, 2], "status": "resonance"}, {"idx": 1, "role": "alternative", "depth": 2, "ops": [2, 2], "status": "resonance"}]}
 [search_ex04_boc_deprotection] rc=0 dt=5.53s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 6, "n_paths": 1, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.7077, "record_sha256": "2ad430fdfffba7ae03f8966eb75ad11b541d63cf0efd70341158f7e20948e067"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 6, "n_paths": 1, "first_idx": 0, "recommended_idx": 0, "wall_sec": 0.7077, "record_sha256": "2ad430fdfffba7ae03f8966eb75ad11b541d63cf0efd70341158f7e20948e067"}
 [verify_ex04_boc_deprotection] rc=0 dt=0.46s
   STDOUT: {
     "ok": true,
-    "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz",
+    "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz",
     "record_sha256": "2ad430fdfffba7ae03f8966eb75ad11b541d63cf0efd70341158f7e20948e067",
     "reached": true,
     "reason": "gate_closed_v3",
@@ -361,7 +361,7 @@
   STDOUT: {
     "verified": {
       "ok": true,
-      "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz",
+      "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_boc_deprotection.json.gz",
       "record_sha256": "2ad430fdfffba7ae03f8966eb75ad11b541d63cf0efd70341158f7e20948e067",
       "reached": true,
       "reason": "gate_closed_v3",
@@ -410,11 +410,11 @@
             "sm ...<truncated>
   INSPECT_SUMMARY ex04_boc_deprotection: {"reached": true, "reason": "gate_closed_v3", "events": 6, "n_paths": 1, "first_idx": 0, "recommended_idx": 0, "reselected": false, "wall_sec": 0.7077, "rec_depth": 6, "rec_ops": [2, 3, 3, 2, 2, 2], "terminal_status": "exact", "witness_len": 0, "has_input_switch": false, "unique_prov_atoms": 18, "ambiguous_prov_atoms": 16, "center_ambiguous": 3, "alt_paths_summary": [{"idx": 0, "role": "recommended_and_first", "depth": 6, "ops": [2, 3, 3, 2, 2, 2], "status": "exact"}]}
 [search_ex04_budget_exhaust] rc=0 dt=4.81s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz.sha256", "reached": false, "reason": "expansions", "events": 2, "n_paths": 0, "first_idx": null, "recommended_idx": null, "wall_sec": 0.2212, "record_sha256": "6f61c2fa9bd47cc6572513e26a2fb3240b367285f48b20226b5302a122c5728d"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz.sha256", "reached": false, "reason": "expansions", "events": 2, "n_paths": 0, "first_idx": null, "recommended_idx": null, "wall_sec": 0.2212, "record_sha256": "6f61c2fa9bd47cc6572513e26a2fb3240b367285f48b20226b5302a122c5728d"}
 [verify_ex04_budget_exhaust] rc=0 dt=0.44s
   STDOUT: {
     "ok": true,
-    "result_path": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz",
+    "result_path": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex04_budget_exhaust.json.gz",
     "record_sha256": "6f61c2fa9bd47cc6572513e26a2fb3240b367285f48b20226b5302a122c5728d",
     "reached": false,
     "reason": "expansions",
@@ -427,13 +427,13 @@
 [reject_ex06_shared_ids] rc=2 dt=0.57s
   STDERR: ERROR: ValueError: use independent ID namespaces (e.g. run localize first)
 [localize_ex06] rc=0 dt=0.4s
-  STDOUT: LOCALIZE_OK C:\Users\erich\AppData\Local\Temp\mechgen_v1_iso_ja07p186\work\ex06_localized.json atoms=32
+  STDOUT: LOCALIZE_OK <TEMP>\mechgen_v1_iso_ja07p186\work\ex06_localized.json atoms=32
 [search_ex06_localized] rc=0 dt=6.71s
-  STDOUT: {"out": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex06_fixed.json.gz", "sidecar": "C:\\Users\\erich\\AppData\\Local\\Temp\\mechgen_v1_iso_ja07p186\\work\\ex06_fixed.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 1.0567, "record_sha256": "91f526820908a2e40fe07791a6dd4f57a45064a7de8bd9e20a383f7a6c82933d"}
+  STDOUT: {"out": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex06_fixed.json.gz", "sidecar": "<TEMP>\\mechgen_v1_iso_ja07p186\\work\\ex06_fixed.json.gz.sha256", "reached": true, "reason": "gate_closed_v3", "events": 2, "n_paths": 2, "first_idx": 0, "recommended_idx": 0, "wall_sec": 1.0567, "record_sha256": "91f526820908a2e40fe07791a6dd4f57a45064a7de8bd9e20a383f7a6c82933d"}
 [tamper_sidecar] rc=2 dt=3.15s
   STDERR: ERROR: IntegrityError: Sidecar SHA-256 mismatch: 5be06a6c9ba1b1a67aa6d5b16f23d104c821dafc06d75b2bf9adb6801b83fdfe != 0be06a6c9ba1b1a67aa6d5b16f23d104c821dafc06d75b2bf9adb6801b83fdfe
 [tamper_gzip_bytes] rc=2 dt=2.04s
-  STDERR: ERROR: IntegrityError: Corrupt result payload in C:\Users\erich\AppData\Local\Temp\mechgen_v1_iso_ja07p186\work\tamper\tamper_gzip_bytes.json.gz: CRC check failed
+  STDERR: ERROR: IntegrityError: Corrupt result payload in <TEMP>\mechgen_v1_iso_ja07p186\work\tamper\tamper_gzip_bytes.json.gz: CRC check failed
 [tamper_ops] rc=2 dt=0.68s
   STDERR: ERROR: IntegrityError: Path 0 replay/proof verification failed: illegal edit
 [tamper_witness] rc=2 dt=0.65s
@@ -441,4 +441,4 @@
 [tamper_choice_idx] rc=2 dt=0.63s
   STDERR: ERROR: IntegrityError: choice_v3 mismatch: recomputed idx=0 vs recorded 99
 [tamper_wrong_input] rc=2 dt=0.49s
-  STDERR: ERROR: IntegrityError: input_sha256 mismatch against C:\Users\erich\AppData\Local\Temp\mechgen_v1_iso_ja07p186\work\examples\ex04_boc_deprotection.json: 201e9b96aa3807a28a8ec8829bda7a6552d3022657a2e9ec31db5c416bbcf9b7 != ed0083d71d0182d97084437ea4ef71fbde1734c273b89994889d4a65bdaa2500
+  STDERR: ERROR: IntegrityError: input_sha256 mismatch against <TEMP>\mechgen_v1_iso_ja07p186\work\examples\ex04_boc_deprotection.json: 201e9b96aa3807a28a8ec8829bda7a6552d3022657a2e9ec31db5c416bbcf9b7 != ed0083d71d0182d97084437ea4ef71fbde1734c273b89994889d4a65bdaa2500
