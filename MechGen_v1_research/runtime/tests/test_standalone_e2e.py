@@ -139,6 +139,14 @@ def main() -> None:
         vpy = venv_dir / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
         sp = venv_dir / ("Lib/site-packages" if sys.platform == "win32" else f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages")
 
+        dep_cp = _run([str(vpy), "-B", "-c", "import numpy, torch"], cwd=tmp, expect_rc=None, label="sys_deps_check", log_lines=log_lines)
+        if dep_cp.returncode != 0:
+            raise RuntimeError(
+                "Child venv created with --system-site-packages cannot import numpy/torch. "
+                "Launch test_standalone_e2e.py from a Python interpreter whose base/system site-packages "
+                "has numpy and torch installed (not from a nested venv whose base interpreter lacks torch)."
+            )
+
         # Install RDKit into isolated venv site-packages (simulating pip install rdkit==2026.9.3)
         for item in ("rdkit", "rdkit.libs", "rdkit-2026.9.3.dist-info"):
             src_it = args.rdkit_dir / item

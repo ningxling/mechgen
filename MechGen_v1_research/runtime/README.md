@@ -99,12 +99,13 @@ python -m mechgen_v1 inspect result.json.gz --out inspect.json
 
 - `ex01_phenol_sn2.json`：酚 + 苄氯 + 碳酸根（标准成功到达）
 - `ex02_reductive_amination.json`：还原胺化（验证多步与备选路径）
+  - 跨平台提示：候选枚举路径数与索引可能随操作系统/PyTorch 版本略有差异（如 Windows `torch 2.14.1+cpu` 基线为 `7` 条路径、`recommended_idx=3`；Linux `torch 2.16.0+cpu` 实测为 `8` 条路径、`recommended_idx=4`），推荐路径的化学内容一致（`[2,2,2,2,2,3]`）；`tests/verification_report.json` 记录的是上述 Windows 基线。
 - `ex03_resonance_kekule.json`：目标苯环翻转 Kekulé 共振式（验证 `resonance` 证明与 `witness`）
 - `ex04_boc_deprotection.json`：酸性脱 Boc（验证 6 步成功与 `--max-expansions 2` 预算耗尽）
 - `ex05_incompatible_inventory.json`：原子不守恒非法输入（验证明确拒绝）
 - `ex06_shared_ids.json`：初末态共享编号（验证直接运行被拒、`localize` 修复后可通过）
 
-运行独立隔离验证：
+运行独立隔离验证（注意：脚本使用 `python -m venv --system-site-packages`，请从自身/系统 `site-packages` 已安装 `torch` 与 `numpy` 的解释器启动，勿在缺少系统 `torch` 的嵌套 venv 中运行）：
 
 ```bash
 python tests/test_standalone_e2e.py --rdkit-dir <path-to-rdkit-site-packages>

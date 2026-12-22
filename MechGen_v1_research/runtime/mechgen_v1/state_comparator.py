@@ -42,6 +42,7 @@ losses.find_gold_idx 用的是 `next_state.signature() == gold_next.signature()`
 """
 from __future__ import annotations
 
+from collections import deque
 import enum
 import sys
 from pathlib import Path
@@ -114,7 +115,7 @@ def graph_index(g: C.Graph):
     O(N·deg)。p 轨道判定、π 体系划分、op 排序都要用，先算一次存起来。
     """
     adj = {k: [] for k in g.atoms}
-    for (i, j), o in g.bonds.items():
+    for (i, j), o in sorted(g.bonds.items()):
         adj[i].append((j, o))
         adj[j].append((i, o))
     bsum = {k: sum(o for _n, o in adj[k]) for k in adj}
@@ -153,7 +154,7 @@ def _resonance_moves(g: C.Graph, region):
     from .op_decomposer import _atom_state, _atom_ok
     st = {k: _atom_state(g, k) for k in g.atoms}
     out = []
-    for (i, j), o in g.bonds.items():
+    for (i, j), o in sorted(g.bonds.items()):
         if region is not None and (i, j) not in region:
             continue
         for kind, delta_o, delta_b in (("FORM", 1, 1), ("CLEAVE", -1, -1)):
@@ -269,10 +270,10 @@ def resonance_equivalent(a: C.Graph, b: C.Graph,
                   if i in region_atoms and j in region_atoms}
     target = state_key(b)
     seen = {state_key(a)}
-    frontier = [(a, 0)]
+    frontier = deque([(a, 0)])
     explored = 0
     while frontier:
-        g, depth = frontier.pop()
+        g, depth = frontier.popleft()
         if depth >= RESONANCE_MAX_DEPTH:
             continue
         for move in _resonance_moves(g, region):
@@ -396,7 +397,10 @@ def pi_systems(g: C.Graph, idx=None):
 def resonance_invariant_key(g: C.Graph) -> Tuple:
     """共振不变表示：两态相同 ⟺ 表示相同。
 
-        ( σ 骨架, 非 π 原子的字段, 每个 π 体系 (原子集合, Σ E_π), 总电荷 )
+        ( σ 骨架, 非 π 原子的字段, π 原子的不变字段, 每个 π 体系 (原子集合, Σ E_π), 总电荷 )
+
+    其中 π 原子的不变字段保留 elem / radicals / n_h / isotope / chiral，仅抽象掉可随共振
+    重排的 charge 与 π 体系内部键级，避免不同元素或氢数的物种被误判为相同。
 
     **为什么用总量而不是分布**：共振式之间变化的正是 π 键/孤对的**分布**，
     而每个体系的电子**总量**不变。所以总量是共振不变量。
@@ -420,8 +424,11 @@ def resonance_invariant_key(g: C.Graph) -> Tuple:
     non_pi = tuple(sorted(
         (k, a.elem, a.charge, a.radicals, a.n_h, a.isotope, a.chiral)
         for k, a in g.atoms.items() if k not in pi_atoms))
+    pi_meta = tuple(sorted(
+        (k, a.elem, a.radicals, a.n_h, a.isotope, a.chiral)
+        for k, a in g.atoms.items() if k in pi_atoms))
     sys_key = tuple((tuple(sorted(comp)), total) for comp, total in systems)
-    return (bonds, stereo, non_pi, sys_key, C.total_charge(g))
+    return (bonds, stereo, non_pi, pi_meta, sys_key, C.total_charge(g))
 
 
 def compare_invariant(a: C.Graph, b: C.Graph

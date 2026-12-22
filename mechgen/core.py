@@ -474,12 +474,34 @@ def resonance_equivalent(a: Graph, b: Graph) -> Tuple[bool, str]:
 
     changed_bonds = [k for k in a.bonds if a.bonds[k] != b.bonds.get(k, 0)]
     if not changed_bonds:
-        # 只有电荷变化、没有键级变化
+        # 只有电荷变化、没有键级变化（例如 S(2-)+S(2+) ↔ S+S 氧化还原）不是共振
         if any(a.atoms[k].charge != b.atoms[k].charge for k in a.atoms):
-            return True, "仅电荷迁移（无键级变化）"
+            return False, "无键级变化的纯电荷迁移不是共振"
         # ★ 两个图完全一样：见上面「返回值语义」。
         #   调用方本应已判 signature 相等，这里是防御性返回。
         return False, "完全相同（调用方应先判 signature）"
+
+    # 共振只能在各自连通分量内部重新分配电子，不能跨分量转移电荷
+    adj = {k: [] for k in a.atoms}
+    for (i, j) in a.bonds:
+        adj[i].append(j)
+        adj[j].append(i)
+    seen = set()
+    for start in a.atoms:
+        if start in seen:
+            continue
+        comp = []
+        stack = [start]
+        seen.add(start)
+        while stack:
+            u = stack.pop()
+            comp.append(u)
+            for nb in adj[u]:
+                if nb not in seen:
+                    seen.add(nb)
+                    stack.append(nb)
+        if sum(a.atoms[k].charge for k in comp) != sum(b.atoms[k].charge for k in comp):
+            return False, "存在跨分量电荷迁移，不是共振"
 
     for pair in changed_bonds:
         da = abs(a.bonds[pair] - b.bonds[pair])
@@ -1341,6 +1363,7 @@ _STRICT_TABLE = {
     ("F", 0): {1}, ("F", -1): {0},
     ("Si", 0): {4}, ("Si", 1): {3},
 }
+_STRICT_ELEMS = frozenset(elem for elem, _ in _STRICT_TABLE)
 _LENIENT_TABLE = {"S": 6, "P": 6, "Cl": 7, "Br": 7, "I": 7,
                   "Se": 6, "As": 5}
 
@@ -1370,6 +1393,10 @@ def _atom_valence_problem(g: Graph, k: str, a: Atom) -> Optional[str]:
             return (f"{k}({a.elem}{a.charge:+d}) valence={total} "
                     f"allowed={sorted(vals)}")
         return None
+
+    if a.elem in _STRICT_ELEMS:
+        return (f"{k}({a.elem}{a.charge:+d}) 电荷不在严格价态表内"
+                f"（valence={total}）")
 
     vmax = _LENIENT_TABLE.get(a.elem)
     if vmax is not None:
