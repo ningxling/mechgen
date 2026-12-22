@@ -13,7 +13,7 @@ from unittest.mock import patch
 from . import core as C
 from .chem import validate
 from .routes import _context, verify
-from .state_comparator import MAIN_GROUP_VALENCE, malformed_problems
+from .state_comparator import MAIN_GROUP_VALENCE, filter_problems, malformed_problems
 from .terminal import Endpoint, Unsupported, check, decode, encode, key, remap
 
 _METALS = (
@@ -44,6 +44,13 @@ def check_source(g) -> None:
     bad = malformed_problems(g) + C.check_atom_fields(g)
     if bad:
         raise ValueError(("UNCOMPARABLE", bad[:3]))
+    # 闭壳层入口闸：apply_op 只保证 E 的奇偶性不变（ΔE ∈ {-2, 0, +2}），
+    # 所以「所有可达状态都是闭壳层」这个结论的前提是**初末态本身闭壳层**。
+    # radicals 字段为 0 并不蕴含这一点：E 为奇数的隐藏自由基与超八隅的第二周期
+    # 原子都能通过上面的检查。这里按 filter_problems 的同一判据把它们挡在入口。
+    shell = filter_problems(g)
+    if shell:
+        raise ValueError(("NOT_CLOSED_SHELL", shell[:3]))
 
 
 def localize(g, target: bool = False):
