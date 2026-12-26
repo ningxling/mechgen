@@ -8,6 +8,7 @@ Subcommands:
   replay   Zero-torch standalone path certificate replay
   inspect  Zero-torch chemical inspection (intermediates, bonds, ownership, resonance,
            atom provenance/ambiguity, recommended vs alternatives)
+  render   Zero-torch offline HTML/SVG visualization (input check & verified result report)
 """
 from __future__ import annotations
 
@@ -164,6 +165,27 @@ def _cmd_inspect(args) -> int:
     return 0
 
 
+def _cmd_render(args) -> int:
+    from .render import render_input_check, render_result_report
+
+    assert "torch" not in sys.modules
+    if args.result is not None:
+        if args.start_smiles or args.goal_smiles:
+            raise ValueError("Do not combine positional result file with --start-smiles/--goal-smiles")
+        res = render_result_report(args.result, args.out, input_path=args.input, max_maps=args.max_maps)
+    elif args.input is not None:
+        if args.start_smiles or args.goal_smiles:
+            raise ValueError("Do not combine --input with --start-smiles/--goal-smiles")
+        res = render_input_check(args.out, input_path=args.input)
+    elif args.start_smiles and args.goal_smiles:
+        res = render_input_check(args.out, start_smiles=args.start_smiles, goal_smiles=args.goal_smiles)
+    else:
+        raise ValueError("Provide a result file OR --input case.json OR both --start-smiles and --goal-smiles")
+    assert "torch" not in sys.modules
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="mechgen-v1", description="MechGen v1.0 standalone reaction mechanism search runtime.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -205,6 +227,14 @@ def main(argv=None) -> int:
     p_ins.add_argument("--max-maps", type=int, default=64)
     p_ins.add_argument("--out", type=Path, default=None)
 
+    p_ren = sub.add_parser("render")
+    p_ren.add_argument("result", type=Path, nargs="?", default=None)
+    p_ren.add_argument("--input", type=Path, default=None)
+    p_ren.add_argument("--start-smiles", default=None)
+    p_ren.add_argument("--goal-smiles", default=None)
+    p_ren.add_argument("--out", type=Path, required=True)
+    p_ren.add_argument("--max-maps", type=int, default=64)
+
     args = ap.parse_args(argv)
     dispatch = {
         "doctor": _cmd_doctor,
@@ -213,6 +243,7 @@ def main(argv=None) -> int:
         "verify": _cmd_verify,
         "replay": _cmd_replay,
         "inspect": _cmd_inspect,
+        "render": _cmd_render,
     }
     try:
         return dispatch[args.cmd](args)
