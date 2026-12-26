@@ -989,7 +989,11 @@ def _full_atom_provenance(ep, g_end: C.Graph, match_dict: dict, center_atoms: se
         for s_id in cands:
             src_to_goals[s_id].append(goal_id)
 
+    center = [v for v in goal_to_prov.values() if v["is_center"]]
+    n_ambiguous = sum(v["ambiguous"] for v in center)
     return dict(
+        center_unique_count=len(center) - n_ambiguous,
+        center_ambiguous_count=n_ambiguous,
         skeleton_mode=skeleton,
         goal_to_prov=goal_to_prov,
         src_to_goals={k: sorted(v) for k, v in sorted(src_to_goals.items())},
@@ -1755,7 +1759,7 @@ function render() {{
         <td>${{v.ambiguous ? `<span class="badge badge-sym">对称等效 (${{v.source_candidates.length}})</span>` : `<span class="badge badge-ok">唯一</span>`}}</td>
       </tr>`).join("");
     centerTableHtml = `<details class="box">
-      <summary>反应中心原子溯源（唯一 ${{ovPath.provenance.unique_count}} / 对称等效 ${{ovPath.provenance.ambiguous_count}} · 悬停行联动高亮）</summary>
+      <summary>反应中心原子溯源（唯一 ${{ovPath.provenance.center_unique_count}} / 对称等效 ${{ovPath.provenance.center_ambiguous_count}} · 悬停行联动高亮）</summary>
       <table class="ops-table"><thead><tr><th>终态原子</th><th>主映射初态</th><th>等价轨道全部候选</th><th>状态</th></tr></thead><tbody>${{centerRows || '<tr><td colspan="4">无</td></tr>'}}</tbody></table>
     </details>`;
   }}

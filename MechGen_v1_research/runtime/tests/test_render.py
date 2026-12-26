@@ -412,6 +412,17 @@ def _test_result_report(tmp: Path) -> None:
     assert meta1["verified"] is True and meta1["reselected"] is True, meta1
     assert meta1["recommended_idx"] == 1 and meta1["first_idx"] == 0, meta1
     txt1 = out1.read_text(encoding="utf-8")
+    # Count only the C, O, Cl center. The methyl H and spectator N orbits
+    # remain available for hover, but do not occur in the center table.
+    payload = json.JSONDecoder().raw_decode(txt1.split("const DATA = ", 1)[1])[0]
+    for path in payload["paths"]:
+        prov = path["provenance"]
+        rows = [v for v in prov["goal_to_prov"].values() if v["is_center"]]
+        assert sorted(v["elem"] for v in rows) == ["C", "Cl", "O"]
+        assert prov["center_unique_count"] == 3 and prov["center_ambiguous_count"] == 0
+        assert any(v["ambiguous"] for v in prov["goal_to_prov"].values())
+    assert "ovPath.provenance.center_unique_count" in txt1
+    assert "ovPath.provenance.center_ambiguous_count" in txt1
     _assert_offline_html(txt1, "reselect_sym")
     for needle in (
         "VERIFIED (zero-torch)",
